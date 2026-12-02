@@ -153,12 +153,12 @@ export function M3AppShell({
   }, [drawerOpen]);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)]">
+    <div className="min-h-dvh bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)]">
       <a href="#main-content" className="m3-skip-link">
         {skipToMainLabel}
       </a>
 
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 bg-[var(--md-sys-color-surface-container)] px-3 sm:px-5">
+      <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between gap-3 bg-[var(--md-sys-color-surface-container)] px-3 sm:px-5">
         <div className="flex items-center gap-2">
           <div className="lg:hidden">
             <M3IconButton
@@ -207,11 +207,11 @@ export function M3AppShell({
         </div>
       </header>
 
-      <div className="flex flex-1 gap-0 px-0 pb-16 sm:gap-4 sm:px-4 sm:pb-4">
+      <div className="flex min-h-dvh flex-col pt-16 pb-16 sm:pb-4 sm:pl-28 sm:pr-4 lg:pl-[17rem]">
         {/* Tablet navigation rail */}
         <nav
           aria-label={navigationAriaLabel}
-          className="hidden w-20 shrink-0 flex-col items-center gap-2 py-2 sm:sticky sm:top-16 sm:flex sm:h-[calc(100dvh-4rem)] sm:overflow-y-auto lg:hidden"
+          className="fixed top-16 bottom-4 left-4 z-20 hidden w-20 flex-col items-center gap-2 overflow-y-auto overscroll-contain py-2 sm:flex lg:hidden"
         >
           {navItems.map((item) => (
             <Link
@@ -245,7 +245,7 @@ export function M3AppShell({
         {/* Desktop permanent navigation drawer */}
         <aside
           aria-label={navigationAriaLabel}
-          className="hidden w-60 shrink-0 flex-col py-2 lg:sticky lg:top-16 lg:flex lg:h-[calc(100dvh-4rem)] lg:overflow-y-auto"
+          className="fixed top-16 bottom-4 left-4 z-20 hidden w-60 flex-col overflow-y-auto overscroll-contain py-2 lg:flex"
         >
           <nav>
             <M3DrawerList items={navItems} />

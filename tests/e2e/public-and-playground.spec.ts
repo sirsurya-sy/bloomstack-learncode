@@ -180,15 +180,38 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
       );
     }
 
-    // Ensure desktop navigation drawer stays sticky when scrolling down
+    // Ensure desktop header and navigation drawer stay fixed in place when scrolling down
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.evaluate(() => window.scrollTo(0, 750));
-    const sidebarTopAfterScroll = await page.evaluate(() => {
-      const aside = document.querySelector("aside");
-      return aside ? aside.getBoundingClientRect().top : -999;
+    const navRectsBeforeScroll = await page.evaluate(() => {
+      const h = document.querySelector("header")?.getBoundingClientRect();
+      const a = document.querySelector("aside")?.getBoundingClientRect();
+      const firstItem = document
+        .querySelector("aside md-list-item, aside a")
+        ?.getBoundingClientRect();
+      return {
+        headerTop: h ? Math.round(h.top) : -999,
+        asideTop: a ? Math.round(a.top) : -999,
+        asideLeft: a ? Math.round(a.left) : -999,
+        firstItemTop: firstItem ? Math.round(firstItem.top) : -999,
+      };
     });
-    expect(sidebarTopAfterScroll).toBeGreaterThanOrEqual(48);
-    expect(sidebarTopAfterScroll).toBeLessThanOrEqual(80);
+    await page.evaluate(() => window.scrollTo(0, 750));
+    const navRectsAfterScroll = await page.evaluate(() => {
+      const h = document.querySelector("header")?.getBoundingClientRect();
+      const a = document.querySelector("aside")?.getBoundingClientRect();
+      const firstItem = document
+        .querySelector("aside md-list-item, aside a")
+        ?.getBoundingClientRect();
+      return {
+        headerTop: h ? Math.round(h.top) : -999,
+        asideTop: a ? Math.round(a.top) : -999,
+        asideLeft: a ? Math.round(a.left) : -999,
+        firstItemTop: firstItem ? Math.round(firstItem.top) : -999,
+      };
+    });
+    expect(navRectsBeforeScroll.headerTop).toBe(0);
+    expect(navRectsBeforeScroll.asideTop).toBe(64);
+    expect(navRectsAfterScroll).toEqual(navRectsBeforeScroll);
     await page.evaluate(() => window.scrollTo(0, 0));
 
     // Keyboard Tab focuses skip-to-main-content first

@@ -57,9 +57,14 @@ export function SearchClient({
           onValueChange={setQuery}
           placeholder={dictionary.search.inputPlaceholder}
           leadingIcon="search"
-          className="w-full sm:max-w-lg"
+          className="w-full sm:flex-1 sm:max-w-lg"
         />
-        <M3Button type="submit" variant="filled" leadingIcon="search">
+        <M3Button
+          type="submit"
+          variant="filled"
+          leadingIcon="search"
+          className="self-start sm:self-auto"
+        >
           {dictionary.search.submitButton}
         </M3Button>
       </form>

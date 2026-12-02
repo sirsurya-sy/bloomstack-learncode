@@ -40,9 +40,14 @@ export function HomeSearchBox({
         onValueChange={setQuery}
         placeholder={placeholder}
         leadingIcon="search"
-        className="w-full sm:max-w-md"
+        className="w-full sm:flex-1 sm:max-w-md"
       />
-      <M3Button type="submit" variant="filled" leadingIcon="search">
+      <M3Button
+        type="submit"
+        variant="filled"
+        leadingIcon="search"
+        className="self-start sm:self-auto"
+      >
         {submitLabel}
       </M3Button>
     </form>

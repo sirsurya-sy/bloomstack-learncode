@@ -4,10 +4,37 @@ import { notFound } from "next/navigation";
 import { HomeSearchBox } from "@/components/learning/HomeSearchBox";
 import { M3Button, M3Card, M3Divider, M3Icon } from "@/components/m3";
 import { getContentRepository } from "@/db/repositories";
+import type { PublishedLessonSummary } from "@/db/repositories/content-repository";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
 import { buildLocaleMetadata } from "@/lib/seo/metadata";
+
+function selectFeaturedLessons(
+  lessons: readonly PublishedLessonSummary[],
+  limit = 6,
+): PublishedLessonSummary[] {
+  const picked: PublishedLessonSummary[] = [];
+  const countsByTech = new Map<string, number>();
+
+  for (const item of lessons) {
+    if (picked.length >= limit) break;
+    const count = countsByTech.get(item.technology.slug) ?? 0;
+    if (count < 2) {
+      picked.push(item);
+      countsByTech.set(item.technology.slug, count + 1);
+    }
+  }
+
+  for (const item of lessons) {
+    if (picked.length >= limit) break;
+    if (!picked.some((existing) => existing.translation.id === item.translation.id)) {
+      picked.push(item);
+    }
+  }
+
+  return picked;
+}
 
 export const dynamic = "force-dynamic";
 
@@ -47,60 +74,104 @@ export default async function PublicHomePage({
     repo.listPublishedLessons({ locale }),
   ]);
 
+  const featuredLessons = selectFeaturedLessons(lessons, 6);
+
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-10">
-      <section className="flex flex-col gap-5">
-        <div className="inline-flex w-fit items-center gap-2 rounded-full bg-[var(--md-sys-color-tertiary-container)] px-3.5 py-1 text-xs font-medium text-[var(--md-sys-color-on-tertiary-container)]">
-          <M3Icon name="eco" className="text-base" />
-          <span>{dictionary.home.badge}</span>
+    <div className="mx-auto flex max-w-6xl flex-col gap-12">
+      <section className="grid grid-cols-1 items-center gap-8 rounded-[24px] border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] p-6 sm:p-8 lg:grid-cols-12 lg:p-10">
+        <div className="flex flex-col gap-5 lg:col-span-7">
+          <div className="inline-flex w-fit items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-3.5 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">
+            <M3Icon name="eco" className="text-base" />
+            <span>{dictionary.home.badge}</span>
+          </div>
+
+          <h1 className="md-typescale-display-small text-balance font-medium tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-[2.25rem] sm:leading-[1.16]">
+            {dictionary.home.heroTitle}
+          </h1>
+
+          <p className="md-typescale-body-large max-w-[56ch] leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+            {dictionary.home.heroSubtitle}
+          </p>
+
+          <div className="pt-1">
+            <HomeSearchBox
+              locale={locale}
+              label={dictionary.search.inputLabel}
+              placeholder={dictionary.home.searchPlaceholder}
+              submitLabel={dictionary.home.searchCta}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <M3Button
+              variant="tonal"
+              href={localePath(locale, "/learn")}
+              leadingIcon="menu_book"
+            >
+              {dictionary.home.exploreTracks}
+            </M3Button>
+            <M3Button
+              variant="outlined"
+              href={localePath(locale, "/paths")}
+              leadingIcon="route"
+            >
+              {dictionary.home.viewPaths}
+            </M3Button>
+          </div>
         </div>
 
-        <h1 className="md-typescale-display-small max-w-[26ch] text-[var(--md-sys-color-on-surface)]">
-          {dictionary.home.heroTitle}
-        </h1>
+        <M3Card
+          variant="outlined"
+          className="hidden flex-col justify-between gap-4 border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-5 lg:col-span-5 lg:flex"
+        >
+          <div className="flex items-center justify-between gap-3 text-xs font-medium text-[var(--md-sys-color-primary)]">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <M3Icon name="code" className="text-base" />
+              <span>{dictionary.nav.playground}</span>
+            </span>
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[var(--md-sys-color-on-secondary-container)]">
+              HTML · CSS · JS
+            </span>
+          </div>
 
-        <p className="md-typescale-body-large max-w-[66ch] text-[var(--md-sys-color-on-surface-variant)]">
-          {dictionary.home.heroSubtitle}
-        </p>
+          <pre className="overflow-x-auto rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-4 text-xs leading-relaxed text-[var(--md-sys-color-on-surface)]">
+            <code>{`<main class="card">\n  <h2>BloomStack</h2>\n  <button id="run">Count: 1</button>\n</main>`}</code>
+          </pre>
 
-        <HomeSearchBox
-          locale={locale}
-          label={dictionary.search.inputLabel}
-          placeholder={dictionary.home.searchPlaceholder}
-          submitLabel={dictionary.home.searchCta}
-        />
+          <div className="flex items-center justify-end">
+            <M3Button
+              variant="outlined"
+              href={localePath(locale, "/playground")}
+              leadingIcon="play_arrow"
+            >
+              {dictionary.lesson.openInPlayground}
+            </M3Button>
+          </div>
+        </M3Card>
+      </section>
 
-        <div className="flex flex-wrap gap-3">
+      <M3Divider />
+
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="md-typescale-headline-medium font-medium">
+              {dictionary.home.technologiesTitle}
+            </h2>
+            <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+              {dictionary.home.technologiesSubtitle}
+            </p>
+          </div>
           <M3Button
-            variant="tonal"
+            variant="text"
             href={localePath(locale, "/learn")}
             leadingIcon="menu_book"
           >
             {dictionary.home.exploreTracks}
           </M3Button>
-          <M3Button
-            variant="outlined"
-            href={localePath(locale, "/paths")}
-            leadingIcon="route"
-          >
-            {dictionary.home.viewPaths}
-          </M3Button>
-        </div>
-      </section>
-
-      <M3Divider />
-
-      <section className="space-y-4">
-        <div>
-          <h2 className="md-typescale-headline-medium">
-            {dictionary.home.technologiesTitle}
-          </h2>
-          <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
-            {dictionary.home.technologiesSubtitle}
-          </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {technologies.map((tech) => {
             const description =
               locale === "id" ? tech.descriptionId : tech.descriptionEn;
@@ -108,22 +179,26 @@ export default async function PublicHomePage({
               <M3Card
                 key={tech.id}
                 variant="outlined"
-                className="m3-hover-surface flex flex-col justify-between overflow-hidden"
+                className="m3-hover-surface flex h-full flex-col justify-between overflow-hidden"
               >
-                <div>
-                  <div className="flex h-36 items-center justify-center bg-[var(--md-sys-color-surface-container-low)] p-4">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={tech.iconAsset}
-                      alt=""
-                      width={112}
-                      height={112}
-                      className="h-28 w-28 rounded-xl object-contain"
-                    />
+                <div className="flex flex-1 flex-col">
+                  <div className="flex h-36 items-center justify-center border-b border-[var(--md-sys-color-outline-variant)]/50 bg-[var(--md-sys-color-surface-container-low)] p-4">
+                    <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface)] p-3 shadow-xs">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={tech.iconAsset}
+                        alt=""
+                        width={72}
+                        height={72}
+                        className="h-18 w-18 object-contain"
+                      />
+                    </div>
                   </div>
-                  <div className="space-y-2 p-5">
-                    <h3 className="md-typescale-title-large">{tech.name}</h3>
-                    <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+                  <div className="flex-1 space-y-2 p-5">
+                    <h3 className="md-typescale-title-large font-semibold">
+                      {tech.name}
+                    </h3>
+                    <p className="md-typescale-body-medium leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
                       {description}
                     </p>
                   </div>
@@ -143,39 +218,50 @@ export default async function PublicHomePage({
         </div>
       </section>
 
-      <section className="space-y-4">
-        <div>
-          <h2 className="md-typescale-headline-medium">
-            {dictionary.home.featuredPathsTitle}
-          </h2>
-          <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
-            {dictionary.home.featuredPathsSubtitle}
-          </p>
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="md-typescale-headline-medium font-medium">
+              {dictionary.home.featuredPathsTitle}
+            </h2>
+            <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+              {dictionary.home.featuredPathsSubtitle}
+            </p>
+          </div>
+          <M3Button
+            variant="text"
+            href={localePath(locale, "/paths")}
+            leadingIcon="route"
+          >
+            {dictionary.home.viewPaths}
+          </M3Button>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {paths.map((item) => (
             <M3Card
               key={item.path.id}
-              variant="filled"
-              className="flex flex-col justify-between gap-4 p-5"
+              variant="elevated"
+              className="flex h-full flex-col justify-between gap-5 border border-[var(--md-sys-color-outline-variant)]/70 p-6"
             >
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+              <div className="space-y-3">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">
                   <M3Icon name="route" className="text-base" />
                   <span>
                     {item.steps.length} {dictionary.home.stepsCount} ·{" "}
                     {item.path.estimatedMinutes} {dictionary.home.minutesUnit}
                   </span>
                 </div>
-                <h3 className="md-typescale-title-large">{item.path.title}</h3>
-                <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+                <h3 className="md-typescale-title-large font-semibold">
+                  {item.path.title}
+                </h3>
+                <p className="md-typescale-body-medium leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
                   {item.path.description}
                 </p>
               </div>
               <div>
                 <M3Button
-                  variant="filled"
+                  variant="tonal"
                   href={localePath(locale, `/paths/${item.path.slug}`)}
                   leadingIcon="play_arrow"
                 >
@@ -187,35 +273,44 @@ export default async function PublicHomePage({
         </div>
       </section>
 
-      <section className="space-y-4">
-        <div>
-          <h2 className="md-typescale-headline-medium">
-            {dictionary.home.recentLessonsTitle}
-          </h2>
-          <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
-            {dictionary.home.recentLessonsSubtitle}
-          </p>
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="md-typescale-headline-medium font-medium">
+              {dictionary.home.recentLessonsTitle}
+            </h2>
+            <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+              {dictionary.home.recentLessonsSubtitle}
+            </p>
+          </div>
+          <M3Button
+            variant="text"
+            href={localePath(locale, "/learn")}
+            leadingIcon="arrow_forward"
+          >
+            {dictionary.home.browseLessons}
+          </M3Button>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {lessons.map((item) => (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {featuredLessons.map((item) => (
             <M3Card
               key={item.translation.id}
               variant="outlined"
-              className="flex flex-col justify-between gap-3 p-5"
+              className="m3-hover-surface flex h-full flex-col justify-between gap-4 p-5"
             >
-              <div className="space-y-1.5">
-                <span className="inline-block rounded-full bg-[var(--md-sys-color-secondary-container)] px-2.5 py-0.5 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">
+              <div className="space-y-2.5">
+                <span className="inline-block rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-0.5 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">
                   {item.technology.name}
                 </span>
                 <h3 className="md-typescale-title-medium font-semibold">
                   {item.translation.title}
                 </h3>
-                <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+                <p className="md-typescale-body-medium leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
                   {item.translation.summary}
                 </p>
               </div>
-              <div className="flex items-center justify-between pt-2">
+              <div className="flex items-center justify-between gap-2 pt-2">
                 <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
                   {dictionary.difficulty[item.lesson.difficulty]} ·{" "}
                   {item.lesson.estimatedMinutes} {dictionary.home.minutesUnit}

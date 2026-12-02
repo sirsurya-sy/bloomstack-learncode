@@ -71,29 +71,36 @@ export default async function TechnologyCatalogPage({
         </p>
       </header>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {technologies.map((tech) => (
-          <M3Card key={tech.id} variant="outlined" className="flex flex-col justify-between gap-3 p-5">
-            <div className="flex items-center gap-3">
+          <M3Card
+            key={tech.id}
+            variant="outlined"
+            className="flex h-full flex-col justify-between gap-4 p-5"
+          >
+            <div className="flex items-start gap-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={tech.iconAsset}
                 alt=""
-                width={48}
-                height={48}
-                className="h-12 w-12 rounded-lg bg-[var(--md-sys-color-surface-container-low)] object-contain p-1"
+                width={52}
+                height={52}
+                className="h-13 w-13 shrink-0 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] object-contain p-1.5"
               />
-              <div>
-                <h2 className="md-typescale-title-large">{tech.name}</h2>
-                <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
+              <div className="space-y-1">
+                <h2 className="md-typescale-title-large font-semibold">
+                  {tech.name}
+                </h2>
+                <p className="md-typescale-body-small leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
                   {locale === "id" ? tech.descriptionId : tech.descriptionEn}
                 </p>
               </div>
             </div>
-            <div className="flex justify-end">
+            <div className="flex justify-start pt-1">
               <M3Button
-                variant="text"
+                variant="tonal"
                 href={localePath(locale, `/learn/${tech.slug}`)}
+                leadingIcon="arrow_forward"
               >
                 {dictionary.home.browseLessons}
               </M3Button>

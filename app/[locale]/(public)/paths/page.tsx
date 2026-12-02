@@ -65,25 +65,27 @@ export default async function LearningPathsIndexPage({
           {paths.map((item) => (
             <M3Card
               key={item.path.id}
-              variant="filled"
-              className="flex flex-col justify-between gap-4 p-6"
+              variant="elevated"
+              className="flex h-full flex-col justify-between gap-5 border border-[var(--md-sys-color-outline-variant)]/70 p-6"
             >
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+              <div className="space-y-3">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">
                   <M3Icon name="route" className="text-base" />
                   <span>
                     {item.steps.length} {dictionary.home.stepsCount} ·{" "}
                     {item.path.estimatedMinutes} {dictionary.home.minutesUnit}
                   </span>
                 </div>
-                <h2 className="md-typescale-title-large">{item.path.title}</h2>
-                <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+                <h2 className="md-typescale-title-large font-semibold">
+                  {item.path.title}
+                </h2>
+                <p className="md-typescale-body-medium leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
                   {item.path.description}
                 </p>
               </div>
-              <div>
+              <div className="pt-1">
                 <M3Button
-                  variant="filled"
+                  variant="tonal"
                   href={localePath(locale, `/paths/${item.path.slug}`)}
                   leadingIcon="play_arrow"
                 >

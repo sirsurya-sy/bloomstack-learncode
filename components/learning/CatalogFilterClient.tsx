@@ -98,11 +98,11 @@ export function CatalogFilterClient({
             <M3Card
               key={item.id}
               variant="outlined"
-              className="m3-hover-surface flex flex-col justify-between gap-4 p-5"
+              className="m3-hover-surface flex h-full flex-col justify-between gap-4 p-5"
             >
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-                  <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-2.5 py-0.5 text-[var(--md-sys-color-on-secondary-container)]">
+                  <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-0.5 text-[var(--md-sys-color-on-secondary-container)]">
                     {item.technologyName}
                   </span>
                   <span>{item.categoryName}</span>
@@ -113,13 +113,15 @@ export function CatalogFilterClient({
                     {item.estimatedMinutes} {dictionary.home.minutesUnit}
                   </span>
                 </div>
-                <h3 className="md-typescale-title-large">{item.title}</h3>
-                <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+                <h3 className="md-typescale-title-large font-semibold">
+                  {item.title}
+                </h3>
+                <p className="md-typescale-body-medium leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
                   {item.summary}
                 </p>
               </div>
 
-              <div className="flex justify-end">
+              <div className="flex justify-start pt-1">
                 <M3Button
                   variant="tonal"
                   href={localePath(

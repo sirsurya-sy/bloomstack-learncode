@@ -174,7 +174,7 @@ export function M3AppShell({
         {/* Tablet navigation rail */}
         <nav
           aria-label={navigationAriaLabel}
-          className="hidden w-20 shrink-0 flex-col items-center gap-2 py-2 sm:flex lg:hidden"
+          className="hidden w-20 shrink-0 flex-col items-center gap-2 py-2 sm:sticky sm:top-16 sm:flex sm:h-[calc(100dvh-4rem)] sm:overflow-y-auto lg:hidden"
         >
           {navItems.map((item) => (
             <a
@@ -208,7 +208,7 @@ export function M3AppShell({
         {/* Desktop permanent navigation drawer */}
         <aside
           aria-label={navigationAriaLabel}
-          className="hidden w-64 shrink-0 flex-col py-2 lg:flex"
+          className="hidden w-60 shrink-0 flex-col py-2 lg:sticky lg:top-16 lg:flex lg:h-[calc(100dvh-4rem)] lg:overflow-y-auto"
         >
           <nav>
             <M3DrawerList items={navItems} />
@@ -251,7 +251,7 @@ export function M3AppShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 bg-[var(--md-sys-color-surface)] px-4 py-6 text-[var(--md-sys-color-on-surface)] outline-none sm:rounded-[28px] sm:px-8 sm:py-8"
+          className="min-w-0 flex-1 bg-[var(--md-sys-color-surface)] px-4 py-6 text-[var(--md-sys-color-on-surface)] outline-none sm:rounded-[28px] sm:px-8 sm:py-8 lg:px-10 lg:py-9"
         >
           {children}
         </main>

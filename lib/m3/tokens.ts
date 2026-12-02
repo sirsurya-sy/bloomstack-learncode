@@ -79,19 +79,27 @@ function serializeDeclarations(tokens: M3ColorTokenMap): string {
     .join("\n");
 }
 
+const defaultThemeCssCache = new Map<string, string>();
+
 /**
  * Produces CSS custom property blocks for light, dark, and system preference
  * color schemes without duplicating literal hex colors in component styles.
  */
 export function formatM3ThemeCss(sourceHex: string = BLOOM_SOURCE_COLOR): string {
+  const cached = defaultThemeCssCache.get(sourceHex);
+  if (cached) return cached;
+
   const light = generateM3ColorTokens(sourceHex, false);
   const dark = generateM3ColorTokens(sourceHex, true);
   const lightDecls = serializeDeclarations(light);
   const darkDecls = serializeDeclarations(dark);
 
-  return [
+  const css = [
     `:root, [data-theme="light"] {\n  color-scheme: light;\n${lightDecls}\n}`,
     `[data-theme="dark"] {\n  color-scheme: dark;\n${darkDecls}\n}`,
     `@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) {\n    color-scheme: dark;\n${darkDecls}\n  }\n}`,
   ].join("\n\n");
+
+  defaultThemeCssCache.set(sourceHex, css);
+  return css;
 }

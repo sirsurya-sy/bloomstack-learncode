@@ -1,10 +1,42 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
 import { ThemeProvider } from "@/components/m3/ThemeProvider";
 import { BLOOM_SOURCE_COLOR, formatM3ThemeCss } from "@/lib/m3/tokens";
 
 import "./globals.css";
+
+const robotoFlex = localFont({
+  src: "../node_modules/@fontsource-variable/roboto-flex/files/roboto-flex-latin-wght-normal.woff2",
+  variable: "--font-roboto-flex",
+  weight: "100 1000",
+  style: "normal",
+  display: "swap",
+});
+
+const robotoMono = localFont({
+  src: [
+    {
+      path: "../node_modules/@fontsource/roboto-mono/files/roboto-mono-latin-400-normal.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../node_modules/@fontsource/roboto-mono/files/roboto-mono-latin-500-normal.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../node_modules/@fontsource/roboto-mono/files/roboto-mono-latin-700-normal.woff2",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-roboto-mono",
+  display: "swap",
+  preload: false,
+});
 
 export const metadata: Metadata = {
   title: "BloomStack",
@@ -30,7 +62,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const tokenStyles = formatM3ThemeCss(BLOOM_SOURCE_COLOR);
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${robotoFlex.variable} ${robotoMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <style id="m3-theme-tokens">{tokenStyles}</style>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

@@ -1,0 +1,381 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import {
+  LessonCurriculumSidebar,
+  type CurriculumLinkItem,
+} from "@/components/learning/LessonCurriculumSidebar";
+import { MissingTranslationNotice } from "@/components/learning/MissingTranslationNotice";
+import { M3Button, M3Card, M3Divider, M3Icon } from "@/components/m3";
+import { InlinePlayground } from "@/components/playground/InlinePlayground";
+import { getContentRepository } from "@/db/repositories";
+import { ValidatedMdxContent } from "@/lib/content/mdx-renderer";
+import { extractMdxToc } from "@/lib/content/mdx-validator";
+import { getServerEnv } from "@/lib/env";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { isSupportedLocale } from "@/lib/i18n/locales";
+import { localePath } from "@/lib/i18n/routing";
+import {
+  buildBreadcrumbJsonLd,
+  buildLocaleMetadata,
+  buildTechArticleJsonLd,
+} from "@/lib/seo/metadata";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; tech: string; lessonSlug: string }>;
+}): Promise<Metadata> {
+  const { locale, tech, lessonSlug } = await params;
+  if (!isSupportedLocale(locale)) return {};
+
+  const dictionary = getDictionary(locale);
+  const detail = await getContentRepository().getPublishedLessonBySlug(
+    lessonSlug,
+    locale,
+  );
+  if (!detail.lesson || detail.technology?.slug !== tech) return {};
+
+  if (!detail.translation) {
+    return buildLocaleMetadata({
+      locale,
+      path: `/learn/${tech}/${lessonSlug}`,
+      title: `${dictionary.lesson.missingTranslationTitle} — ${dictionary.brand.name}`,
+      description: dictionary.lesson.missingTranslationBody,
+    });
+  }
+
+  return buildLocaleMetadata({
+    locale,
+    path: `/learn/${tech}/${lessonSlug}`,
+    title: `${detail.translation.title} — ${detail.technology.name} | ${dictionary.brand.name}`,
+    description: detail.translation.summary,
+    type: "article",
+  });
+}
+
+export default async function LessonReaderPage({
+  params,
+}: {
+  params: Promise<{ locale: string; tech: string; lessonSlug: string }>;
+}) {
+  const { locale, tech, lessonSlug } = await params;
+  if (!isSupportedLocale(locale)) {
+    notFound();
+  }
+
+  const dictionary = getDictionary(locale);
+  const repo = getContentRepository();
+
+  const [detail, allLocaleLessons, techLessons] = await Promise.all([
+    repo.getPublishedLessonBySlug(lessonSlug, locale),
+    repo.listPublishedLessons({ locale }),
+    repo.listPublishedLessons({ locale, technologySlug: tech }),
+  ]);
+
+  if (
+    !detail.lesson ||
+    !detail.technology ||
+    detail.technology.slug !== tech ||
+    detail.availableLocales.length === 0
+  ) {
+    notFound();
+  }
+
+  if (!detail.translation) {
+    return (
+      <MissingTranslationNotice
+        locale={locale}
+        dictionary={dictionary}
+        availableLocales={detail.availableLocales}
+        techSlug={tech}
+        lessonSlug={lessonSlug}
+      />
+    );
+  }
+
+  const { lesson, translation, technology, category, codeExamples } = detail;
+  const categoryName =
+    category && (locale === "id" ? category.nameId : category.nameEn);
+
+  const tocHeadings = extractMdxToc(translation.mdxBody);
+
+  const curriculumItems: CurriculumLinkItem[] = techLessons.map((item) => ({
+    slug: item.lesson.slug,
+    title: item.translation.title,
+    href: localePath(locale, `/learn/${tech}/${item.lesson.slug}`),
+    active: item.lesson.slug === lesson.slug,
+  }));
+
+  const currentIndex = allLocaleLessons.findIndex(
+    (item) => item.lesson.slug === lesson.slug,
+  );
+  const previousItem =
+    currentIndex > 0 ? allLocaleLessons[currentIndex - 1] : null;
+  const nextItem =
+    currentIndex >= 0 && currentIndex < allLocaleLessons.length - 1
+      ? allLocaleLessons[currentIndex + 1]
+      : null;
+
+  const publishedBySlug = new Map(
+    allLocaleLessons.map((item) => [item.lesson.slug, item]),
+  );
+  const prerequisites = lesson.prerequisites
+    .map((slug) => publishedBySlug.get(slug))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const related = lesson.relatedSlugs
+    .map((slug) => publishedBySlug.get(slug))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+  const baseUrl = getServerEnv().NEXT_PUBLIC_APP_URL.replace(/\/+$/, "");
+  const canonicalUrl = `${baseUrl}${localePath(locale, `/learn/${tech}/${lesson.slug}`)}`;
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: dictionary.nav.home, url: `${baseUrl}${localePath(locale, "/")}` },
+    {
+      name: dictionary.nav.learn,
+      url: `${baseUrl}${localePath(locale, "/learn")}`,
+    },
+    {
+      name: technology.name,
+      url: `${baseUrl}${localePath(locale, `/learn/${tech}`)}`,
+    },
+    { name: translation.title, url: canonicalUrl },
+  ]);
+  const articleJsonLd = buildTechArticleJsonLd({
+    title: translation.title,
+    description: translation.summary,
+    url: canonicalUrl,
+    locale,
+    publishedAt: translation.publishedAt,
+    updatedAt: translation.updatedAt,
+  });
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+
+      <nav
+        aria-label={dictionary.lesson.breadcrumbsLabel}
+        className="flex flex-wrap items-center gap-1.5 text-sm text-[var(--md-sys-color-on-surface-variant)]"
+      >
+        <a href={localePath(locale, "/")} className="hover:underline">
+          {dictionary.nav.home}
+        </a>
+        <M3Icon name="chevron_right" className="text-base" />
+        <a href={localePath(locale, "/learn")} className="hover:underline">
+          {dictionary.nav.learn}
+        </a>
+        <M3Icon name="chevron_right" className="text-base" />
+        <a
+          href={localePath(locale, `/learn/${tech}`)}
+          className="hover:underline"
+        >
+          {technology.name}
+        </a>
+        {categoryName ? (
+          <>
+            <M3Icon name="chevron_right" className="text-base" />
+            <span>{categoryName}</span>
+          </>
+        ) : null}
+        <M3Icon name="chevron_right" className="text-base" />
+        <span className="font-medium text-[var(--md-sys-color-on-surface)]">
+          {translation.title}
+        </span>
+      </nav>
+
+      <div className="flex flex-col items-start gap-6 xl:flex-row">
+        <LessonCurriculumSidebar
+          title={`${technology.name} · ${dictionary.lesson.curriculumTitle}`}
+          openLabel={dictionary.lesson.openCurriculum}
+          closeLabel={dictionary.lesson.closeCurriculum}
+          items={curriculumItems}
+        />
+
+        <article className="min-w-0 flex-1 space-y-6">
+          <header className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+              <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[var(--md-sys-color-on-secondary-container)]">
+                {dictionary.lesson.difficultyLabel}:{" "}
+                {dictionary.difficulty[lesson.difficulty]}
+              </span>
+              <span className="rounded-full bg-[var(--md-sys-color-tertiary-container)] px-3 py-1 text-[var(--md-sys-color-on-tertiary-container)]">
+                {dictionary.lesson.estimatedTimeLabel}:{" "}
+                {lesson.estimatedMinutes} {dictionary.home.minutesUnit}
+              </span>
+            </div>
+
+            <h1 className="md-typescale-headline-medium text-[var(--md-sys-color-on-surface)]">
+              {translation.title}
+            </h1>
+
+            <p className="md-typescale-body-large max-w-[68ch] text-[var(--md-sys-color-on-surface-variant)]">
+              {translation.summary}
+            </p>
+          </header>
+
+          {prerequisites.length > 0 ? (
+            <M3Card variant="outlined" className="p-4">
+              <h2 className="md-typescale-title-small font-semibold">
+                {dictionary.lesson.prerequisitesTitle}
+              </h2>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {prerequisites.map((prereq) => (
+                  <M3Button
+                    key={prereq.lesson.slug}
+                    variant="outlined"
+                    href={localePath(
+                      locale,
+                      `/learn/${prereq.technology.slug}/${prereq.lesson.slug}`,
+                    )}
+                    leadingIcon="check"
+                  >
+                    {prereq.translation.title}
+                  </M3Button>
+                ))}
+              </div>
+            </M3Card>
+          ) : null}
+
+          <ValidatedMdxContent
+            source={translation.mdxBody}
+            ctx={{ locale, dictionary }}
+          />
+
+          {codeExamples.length > 0 ? (
+            <section className="space-y-3">
+              <h2 className="md-typescale-title-large font-semibold">
+                {dictionary.lesson.codeExamplesTitle}
+              </h2>
+              {codeExamples.map((example) => (
+                <InlinePlayground
+                  key={example.id}
+                  locale={locale}
+                  dictionary={dictionary}
+                  title={example.title}
+                  slug={lesson.slug}
+                  initialHtml={example.html}
+                  initialCss={example.css}
+                  initialJs={example.js}
+                />
+              ))}
+            </section>
+          ) : null}
+
+          <M3Card variant="outlined" className="p-5">
+            <div className="flex items-center gap-2 text-[var(--md-sys-color-primary)]">
+              <M3Icon name="task_alt" />
+              <h2 className="md-typescale-title-medium font-semibold">
+                {dictionary.lesson.expectedOutputTitle}
+              </h2>
+            </div>
+            <p className="md-typescale-body-medium mt-2 text-[var(--md-sys-color-on-surface-variant)]">
+              {translation.expectedOutput}
+            </p>
+          </M3Card>
+
+          {related.length > 0 ? (
+            <section className="space-y-2">
+              <h2 className="md-typescale-title-medium font-semibold">
+                {dictionary.lesson.relatedTopicsTitle}
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {related.map((rel) => (
+                  <M3Button
+                    key={rel.lesson.slug}
+                    variant="tonal"
+                    href={localePath(
+                      locale,
+                      `/learn/${rel.technology.slug}/${rel.lesson.slug}`,
+                    )}
+                    leadingIcon="link"
+                  >
+                    {rel.translation.title}
+                  </M3Button>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          <M3Divider />
+
+          <nav className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {previousItem ? (
+              <M3Card variant="outlined" className="p-4">
+                <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
+                  {dictionary.lesson.previousLesson}
+                </span>
+                <div className="mt-1">
+                  <M3Button
+                    variant="text"
+                    href={localePath(
+                      locale,
+                      `/learn/${previousItem.technology.slug}/${previousItem.lesson.slug}`,
+                    )}
+                    leadingIcon="arrow_back"
+                  >
+                    {previousItem.translation.title}
+                  </M3Button>
+                </div>
+              </M3Card>
+            ) : (
+              <div />
+            )}
+
+            {nextItem ? (
+              <M3Card variant="outlined" className="p-4 sm:text-right">
+                <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
+                  {dictionary.lesson.nextLesson}
+                </span>
+                <div className="mt-1 flex sm:justify-end">
+                  <M3Button
+                    variant="text"
+                    href={localePath(
+                      locale,
+                      `/learn/${nextItem.technology.slug}/${nextItem.lesson.slug}`,
+                    )}
+                    leadingIcon="arrow_forward"
+                  >
+                    {nextItem.translation.title}
+                  </M3Button>
+                </div>
+              </M3Card>
+            ) : null}
+          </nav>
+        </article>
+
+        {tocHeadings.length > 0 ? (
+          <aside
+            aria-label={dictionary.lesson.tocTitle}
+            className="hidden w-52 shrink-0 rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4 lg:block"
+          >
+            <h2 className="md-typescale-title-small mb-3 font-semibold">
+              {dictionary.lesson.tocTitle}
+            </h2>
+            <ul className="space-y-2 text-sm">
+              {tocHeadings.map((h) => (
+                <li key={h.id} className={h.depth === 3 ? "pl-3" : ""}>
+                  <a
+                    href={`#${h.id}`}
+                    className="text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-primary)] hover:underline"
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        ) : null}
+      </div>
+    </div>
+  );
+}

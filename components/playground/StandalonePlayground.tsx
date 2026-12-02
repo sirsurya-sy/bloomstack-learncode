@@ -1,0 +1,294 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+import {
+  M3Button,
+  M3Card,
+  M3Icon,
+  M3IconButton,
+  M3LinearProgress,
+  M3Select,
+  M3Snackbar,
+  M3Tabs,
+} from "@/components/m3";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import type { Locale } from "@/lib/i18n/locales";
+import { localePath } from "@/lib/i18n/routing";
+
+import { LazyMonacoEditor } from "./LazyMonacoEditor";
+import {
+  SandboxPreviewFrame,
+  type ConsoleEntry,
+  type SandboxRunRequest,
+  type SandboxRunStatus,
+} from "./SandboxPreviewFrame";
+
+export interface PlaygroundPreset {
+  id: string;
+  label: string;
+  html: string;
+  css: string;
+  js: string;
+}
+
+export function StandalonePlayground({
+  locale,
+  dictionary,
+  presets,
+  initialPresetId,
+}: {
+  locale: Locale;
+  dictionary: Dictionary;
+  presets: readonly PlaygroundPreset[];
+  initialPresetId?: string;
+}) {
+  const initialPreset =
+    presets.find((p) => p.id === initialPresetId) ?? presets[0];
+
+  const [presetId, setPresetId] = useState(initialPreset?.id ?? "blank");
+  const [html, setHtml] = useState(initialPreset?.html ?? "");
+  const [css, setCss] = useState(initialPreset?.css ?? "");
+  const [js, setJs] = useState(initialPreset?.js ?? "");
+  const [activeTab, setActiveTab] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [run, setRun] = useState<SandboxRunRequest | null>(null);
+  const [status, setStatus] = useState<SandboxRunStatus>("idle");
+  const [logs, setLogs] = useState<ConsoleEntry[]>([]);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFullscreen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [fullscreen]);
+
+  const handleLog = useCallback((entry: ConsoleEntry) => {
+    setLogs((prev) => [...prev.slice(-99), entry]);
+  }, []);
+
+  function applyPreset(nextId: string) {
+    const found = presets.find((p) => p.id === nextId);
+    setPresetId(nextId);
+    setHtml(found?.html ?? "");
+    setCss(found?.css ?? "");
+    setJs(found?.js ?? "");
+    setLogs([]);
+    setRun(null);
+    setStatus("idle");
+  }
+
+  function runCode() {
+    setLogs([]);
+    setStatus("running");
+    setRun({
+      runId: crypto.randomUUID(),
+      html,
+      css,
+      js,
+    });
+  }
+
+  function resetCode() {
+    applyPreset(presetId);
+  }
+
+  async function copyAll() {
+    const combined = [
+      html ? `<!-- HTML -->\n${html}` : "",
+      css ? `/* CSS */\n${css}` : "",
+      js ? `// JavaScript\n${js}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+    try {
+      await navigator.clipboard.writeText(combined);
+      setCopied(true);
+    } catch {
+      // Ignore clipboard failures in restricted environments.
+    }
+  }
+
+  const tabs = [
+    { id: "html", label: "HTML" },
+    { id: "css", label: "CSS" },
+    { id: "js", label: "JavaScript" },
+  ];
+
+  return (
+    <div
+      className={
+        fullscreen
+          ? "fixed inset-0 z-50 flex flex-col gap-4 overflow-y-auto bg-[var(--md-sys-color-background)] p-4 sm:p-6"
+          : "mx-auto flex max-w-6xl flex-col gap-5"
+      }
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="md-typescale-headline-small">
+            {dictionary.playground.title}
+          </h1>
+          <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+            {dictionary.playground.sandboxNotice}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <M3Select
+            label={dictionary.playground.presetLabel}
+            value={presetId}
+            options={presets.map((p) => ({ value: p.id, label: p.label }))}
+            onValueChange={applyPreset}
+          />
+          <M3Button variant="filled" leadingIcon="play_arrow" onClick={runCode}>
+            {dictionary.playground.runButton}
+          </M3Button>
+          <M3Button variant="outlined" leadingIcon="refresh" onClick={resetCode}>
+            {dictionary.playground.resetButton}
+          </M3Button>
+          <M3Button
+            variant="tonal"
+            leadingIcon="content_copy"
+            onClick={() => void copyAll()}
+          >
+            {dictionary.playground.copyButton}
+          </M3Button>
+          <M3IconButton
+            icon={fullscreen ? "fullscreen_exit" : "fullscreen"}
+            ariaLabel={
+              fullscreen
+                ? dictionary.playground.fullscreenExit
+                : dictionary.playground.fullscreenEnter
+            }
+            onClick={() => setFullscreen((prev) => !prev)}
+          />
+          {!fullscreen ? (
+            <M3Button
+              variant="text"
+              href={localePath(locale, "/learn")}
+              leadingIcon="menu_book"
+            >
+              {dictionary.playground.backToLessons}
+            </M3Button>
+          ) : null}
+        </div>
+      </div>
+
+      {status === "running" ? (
+        <M3LinearProgress
+          indeterminate
+          ariaLabel={dictionary.playground.statusRunning}
+        />
+      ) : null}
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <M3Card variant="outlined" className="space-y-3 p-4 lg:col-span-6">
+          <M3Tabs
+            tabs={tabs}
+            activeIndex={activeTab}
+            onTabChange={setActiveTab}
+            ariaLabel={dictionary.playground.title}
+          />
+          {activeTab === 0 ? (
+            <LazyMonacoEditor
+              language="html"
+              value={html}
+              onChange={setHtml}
+              height={fullscreen ? "62dvh" : "380px"}
+              ariaLabel="HTML code"
+            />
+          ) : activeTab === 1 ? (
+            <LazyMonacoEditor
+              language="css"
+              value={css}
+              onChange={setCss}
+              height={fullscreen ? "62dvh" : "380px"}
+              ariaLabel="CSS code"
+            />
+          ) : (
+            <LazyMonacoEditor
+              language="javascript"
+              value={js}
+              onChange={setJs}
+              height={fullscreen ? "62dvh" : "380px"}
+              ariaLabel="JavaScript code"
+            />
+          )}
+        </M3Card>
+
+        <div className="flex flex-col gap-4 lg:col-span-6">
+          <M3Card variant="outlined" className="space-y-2 p-4">
+            <div className="flex items-center justify-between text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+              <span className="inline-flex items-center gap-1.5">
+                <M3Icon name="preview" className="text-base" />
+                {dictionary.playground.previewTitle}
+              </span>
+              <span>
+                {status === "timeout"
+                  ? dictionary.playground.statusTimeout
+                  : status === "error"
+                    ? dictionary.playground.statusError
+                    : status === "ready"
+                      ? dictionary.playground.statusReady
+                      : status === "running"
+                        ? dictionary.playground.statusRunning
+                        : ""}
+              </span>
+            </div>
+            <SandboxPreviewFrame
+              run={run}
+              previewTitle={dictionary.playground.previewTitle}
+              timeoutMessage={dictionary.playground.statusTimeout}
+              heightClass={fullscreen ? "h-[38dvh]" : "h-60"}
+              onLog={handleLog}
+              onStatus={setStatus}
+            />
+          </M3Card>
+
+          <M3Card variant="outlined" className="flex flex-1 flex-col overflow-hidden p-4">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="md-typescale-title-small font-semibold">
+                {dictionary.playground.consoleTitle}
+              </span>
+              <M3Button
+                variant="text"
+                onClick={() => setLogs([])}
+              >
+                {dictionary.playground.clearConsole}
+              </M3Button>
+            </div>
+            <div className="h-36 overflow-y-auto rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-3 font-mono text-xs">
+              {logs.length === 0 ? (
+                <p className="text-[var(--md-sys-color-on-surface-variant)]">
+                  {dictionary.playground.consoleEmpty}
+                </p>
+              ) : (
+                logs.map((entry) => (
+                  <p
+                    key={entry.id}
+                    className={
+                      entry.level === "error"
+                        ? "text-[var(--md-sys-color-error)]"
+                        : "text-[var(--md-sys-color-on-surface)]"
+                    }
+                  >
+                    [{entry.level}] {entry.text}
+                  </p>
+                ))
+              )}
+            </div>
+          </M3Card>
+        </div>
+      </div>
+
+      <M3Snackbar
+        open={copied}
+        message={dictionary.lesson.copiedFeedback}
+        onClose={() => setCopied(false)}
+      />
+    </div>
+  );
+}

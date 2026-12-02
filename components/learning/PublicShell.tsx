@@ -1,0 +1,96 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { Suspense, type ReactNode } from "react";
+
+import { M3AppShell, type M3NavItem } from "@/components/m3";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import type { Locale } from "@/lib/i18n/locales";
+import { localePath } from "@/lib/i18n/routing";
+
+import { LocaleSwitcher } from "./LocaleSwitcher";
+
+export function PublicShell({
+  locale,
+  dictionary,
+  children,
+}: {
+  locale: Locale;
+  dictionary: Dictionary;
+  children: ReactNode;
+}) {
+  const pathname = usePathname() || localePath(locale, "/");
+
+  const homeHref = localePath(locale, "/");
+  const learnHref = localePath(locale, "/learn");
+  const pathsHref = localePath(locale, "/paths");
+  const searchHref = localePath(locale, "/search");
+  const playgroundHref = localePath(locale, "/playground");
+
+  const navItems: readonly M3NavItem[] = [
+    {
+      id: "home",
+      label: dictionary.nav.home,
+      icon: "home",
+      href: homeHref,
+      active: pathname === homeHref || pathname === `${homeHref}/`,
+    },
+    {
+      id: "learn",
+      label: dictionary.nav.learn,
+      icon: "menu_book",
+      href: learnHref,
+      active: pathname.startsWith(learnHref),
+    },
+    {
+      id: "paths",
+      label: dictionary.nav.paths,
+      icon: "route",
+      href: pathsHref,
+      active: pathname.startsWith(pathsHref),
+    },
+    {
+      id: "search",
+      label: dictionary.nav.search,
+      icon: "search",
+      href: searchHref,
+      active: pathname.startsWith(searchHref),
+    },
+    {
+      id: "playground",
+      label: dictionary.nav.playground,
+      icon: "code",
+      href: playgroundHref,
+      active: pathname.startsWith(playgroundHref),
+    },
+  ];
+
+  const headerActions = (
+    <div className="flex items-center gap-1.5">
+      <Suspense fallback={null}>
+        <LocaleSwitcher
+          locale={locale}
+          switchLabel={dictionary.locale.switchLabel}
+          englishName={dictionary.locale.englishName}
+          indonesianName={dictionary.locale.indonesianName}
+        />
+      </Suspense>
+    </div>
+  );
+
+  return (
+    <M3AppShell
+      navItems={navItems}
+      brandHref={homeHref}
+      brandTitle={dictionary.brand.name}
+      skipToMainLabel={dictionary.nav.skipToMain}
+      openMenuLabel={dictionary.nav.openMenu}
+      closeMenuLabel={dictionary.nav.closeMenu}
+      navigationAriaLabel={dictionary.nav.ariaLabel}
+      themeLabels={dictionary.theme}
+      headerActions={headerActions}
+    >
+      {children}
+    </M3AppShell>
+  );
+}

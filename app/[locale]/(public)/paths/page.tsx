@@ -1,0 +1,99 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import { M3Button, M3Card, M3Icon } from "@/components/m3";
+import { getContentRepository } from "@/db/repositories";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { isSupportedLocale } from "@/lib/i18n/locales";
+import { localePath } from "@/lib/i18n/routing";
+import { buildLocaleMetadata } from "@/lib/seo/metadata";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isSupportedLocale(locale)) return {};
+  const dictionary = getDictionary(locale);
+
+  return buildLocaleMetadata({
+    locale,
+    path: "/paths",
+    title: `${dictionary.paths.title} — ${dictionary.brand.name}`,
+    description: dictionary.paths.subtitle,
+  });
+}
+
+export default async function LearningPathsIndexPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isSupportedLocale(locale)) {
+    notFound();
+  }
+
+  const dictionary = getDictionary(locale);
+  const paths = await getContentRepository().listPublishedPaths(locale);
+
+  return (
+    <div className="mx-auto flex max-w-5xl flex-col gap-8">
+      <header className="space-y-2">
+        <h1 className="md-typescale-headline-medium">
+          {dictionary.paths.title}
+        </h1>
+        <p className="md-typescale-body-large text-[var(--md-sys-color-on-surface-variant)]">
+          {dictionary.paths.subtitle}
+        </p>
+      </header>
+
+      {paths.length === 0 ? (
+        <M3Card variant="outlined" className="p-6">
+          <h2 className="md-typescale-title-medium">
+            {dictionary.paths.emptyTitle}
+          </h2>
+          <p className="md-typescale-body-medium mt-1 text-[var(--md-sys-color-on-surface-variant)]">
+            {dictionary.paths.emptyDescription}
+          </p>
+        </M3Card>
+      ) : (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          {paths.map((item) => (
+            <M3Card
+              key={item.path.id}
+              variant="filled"
+              className="flex flex-col justify-between gap-4 p-6"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+                  <M3Icon name="route" className="text-base" />
+                  <span>
+                    {item.steps.length} {dictionary.home.stepsCount} ·{" "}
+                    {item.path.estimatedMinutes} {dictionary.home.minutesUnit}
+                  </span>
+                </div>
+                <h2 className="md-typescale-title-large">{item.path.title}</h2>
+                <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+                  {item.path.description}
+                </p>
+              </div>
+              <div>
+                <M3Button
+                  variant="filled"
+                  href={localePath(locale, `/paths/${item.path.slug}`)}
+                  leadingIcon="play_arrow"
+                >
+                  {dictionary.paths.startPath}
+                </M3Button>
+              </div>
+            </M3Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

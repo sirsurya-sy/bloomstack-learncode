@@ -7,8 +7,8 @@ and SVG visual assets licensed under the Apache License, Version 2.0:
    Copyright Google LLC
    https://github.com/material-components/material-web
    License: Apache-2.0
-   Includes `@material/web` components and SVG brand/favicon references
-   adapted under `public/assets/material/`.
+   Includes `@material/web` components and Material reference SVGs stored
+   under `public/assets/material/`.
 
 2. Material Components Web Catalog (`material-components/material-components-web-catalog`)
    Copyright Google LLC

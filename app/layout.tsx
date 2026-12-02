@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     "Bilingual HTML, CSS, and JavaScript learning platform built with Material You.",
   icons: {
-    icon: "/assets/material/bloomstack-mark.svg",
+    icon: "/assets/bloomstack-logo.svg",
   },
 };
 

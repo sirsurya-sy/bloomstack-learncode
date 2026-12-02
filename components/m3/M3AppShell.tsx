@@ -135,14 +135,43 @@ export function M3AppShell({
             href={brandHref}
             className="inline-flex items-center gap-2.5 rounded-full px-2 py-1 text-[var(--md-sys-color-on-surface)] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/material/bloomstack-mark.svg"
-              alt=""
+            <svg
               width={32}
               height={32}
+              viewBox="0 0 64 64"
+              fill="none"
+              aria-hidden="true"
               className="h-8 w-8 shrink-0"
-            />
+            >
+              <rect
+                x="2"
+                y="2"
+                width="60"
+                height="60"
+                rx="18"
+                fill="var(--md-sys-color-primary)"
+              />
+              <path
+                d="M23 22L13 32L23 42"
+                stroke="var(--md-sys-color-on-primary)"
+                strokeWidth="5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M35 19L29 45"
+                stroke="var(--md-sys-color-primary-container)"
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M41 22L51 32L41 42"
+                stroke="var(--md-sys-color-on-primary)"
+                strokeWidth="5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
             <span className="md-typescale-title-large font-semibold tracking-tight text-[var(--md-sys-color-primary)]">
               {brandTitle}
             </span>

@@ -27,6 +27,73 @@ body {
   font-family: var(--md-ref-typeface-plain);
 }
 
+/*
+ * Tailwind Preflight applies `padding: 0; margin: 0;` via `*`, and in CSS Scoping
+ * outer-document rules override Shadow DOM `:host` padding rules. Restore M3
+ * host spacing inside `@layer base` so utility classes in `@layer utilities`
+ * can still override when needed.
+ */
+@layer base {
+  md-filled-button,
+  md-filled-tonal-button,
+  md-outlined-button,
+  md-elevated-button {
+    flex-shrink: 0;
+    min-height: 40px;
+    padding-block: 10px;
+    padding-inline: 24px;
+  }
+
+  md-filled-button[has-icon]:not([trailing-icon]),
+  md-filled-tonal-button[has-icon]:not([trailing-icon]),
+  md-outlined-button[has-icon]:not([trailing-icon]),
+  md-elevated-button[has-icon]:not([trailing-icon]) {
+    padding-inline-start: 16px;
+    padding-inline-end: 24px;
+  }
+
+  md-filled-button[has-icon][trailing-icon],
+  md-filled-tonal-button[has-icon][trailing-icon],
+  md-outlined-button[has-icon][trailing-icon],
+  md-elevated-button[has-icon][trailing-icon] {
+    padding-inline-start: 24px;
+    padding-inline-end: 16px;
+  }
+
+  md-text-button {
+    flex-shrink: 0;
+    min-height: 40px;
+    padding-block: 10px;
+    padding-inline: 12px;
+  }
+
+  md-text-button[has-icon]:not([trailing-icon]) {
+    padding-inline-start: 12px;
+    padding-inline-end: 16px;
+  }
+
+  md-text-button[has-icon][trailing-icon] {
+    padding-inline-start: 16px;
+    padding-inline-end: 12px;
+  }
+
+  md-primary-tab,
+  md-secondary-tab {
+    padding-block: 0;
+    padding-inline: 16px;
+  }
+
+  md-list {
+    padding-block: 8px;
+    padding-inline: 0;
+  }
+
+  md-filter-chip,
+  md-assist-chip {
+    flex-shrink: 0;
+  }
+}
+
 code,
 pre,
 kbd,

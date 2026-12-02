@@ -74,7 +74,7 @@ export function M3Button({
   const Tag = entry.tag;
 
   if (!defined) {
-    const sharedFallback = `inline-flex h-10 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium transition-opacity ${entry.fallbackClass} ${disabled ? "pointer-events-none opacity-40" : ""} ${className ?? ""}`;
+    const sharedFallback = `inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-sm font-medium transition-opacity ${entry.fallbackClass} ${disabled ? "pointer-events-none opacity-40" : ""} ${className ?? ""}`;
 
     if (href) {
       return (
@@ -108,12 +108,17 @@ export function M3Button({
     <Tag
       href={href}
       target={target}
-      type={href ? undefined : type}
+      type={href ? undefined : type === "submit" ? "button" : type}
       disabled={disabled || undefined}
       has-icon={leadingIcon ? true : undefined}
       aria-label={ariaLabel}
-      className={className}
-      onClick={onClick}
+      className={`shrink-0 ${className ?? ""}`}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!href && type === "submit" && !event.defaultPrevented) {
+          event.currentTarget.closest("form")?.requestSubmit();
+        }
+      }}
     >
       {leadingIcon ? <M3Icon slot="icon" name={leadingIcon} /> : null}
       {children}

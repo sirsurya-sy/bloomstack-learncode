@@ -42,15 +42,27 @@ export function M3Card({
   const defined = useMaterialWebElement(entry.tag, entry.load);
   const Tag = entry.tag;
 
+  const hasDisplayClass =
+    Boolean(className) &&
+    /\b(flex|inline-flex|grid|inline-grid|block|inline-block)\b/.test(
+      className ?? "",
+    );
+
   if (!defined) {
     return (
       <div
-        className={`rounded-xl ${entry.surfaceClass} ${className ?? ""}`}
+        className={`rounded-2xl ${entry.surfaceClass} ${className ?? ""}`}
       >
         {children}
       </div>
     );
   }
 
-  return <Tag className={`block rounded-xl ${className ?? ""}`}>{children}</Tag>;
+  return (
+    <Tag
+      className={`rounded-2xl ${hasDisplayClass ? "" : "flex flex-col"} ${className ?? ""}`}
+    >
+      {children}
+    </Tag>
+  );
 }

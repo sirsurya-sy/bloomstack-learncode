@@ -90,6 +90,7 @@ export function AdminLoginClient({
         ) : null}
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+          <button type="submit" hidden tabIndex={-1} aria-hidden="true" />
           {authMode === "local-dev" ? (
             <M3Select
               label={dictionary.admin.loginRoleLabel}

@@ -136,38 +136,24 @@ export function M3AppShell({
             className="inline-flex items-center gap-2.5 rounded-full px-2 py-1 text-[var(--md-sys-color-on-surface)] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
           >
             <svg
-              width={32}
-              height={32}
+              width={30}
+              height={30}
               viewBox="0 0 64 64"
               fill="none"
               aria-hidden="true"
-              className="h-8 w-8 shrink-0"
+              className="h-7 w-7 shrink-0"
             >
-              <rect
-                x="2"
-                y="2"
-                width="60"
-                height="60"
-                rx="18"
-                fill="var(--md-sys-color-primary)"
-              />
               <path
-                d="M23 22L13 32L23 42"
-                stroke="var(--md-sys-color-on-primary)"
-                strokeWidth="5"
+                d="M26 10C20 10 18 13 18 18V26C18 30 14 32 11 32C14 32 18 34 18 38V46C18 51 20 54 26 54"
+                stroke="var(--md-sys-color-primary)"
+                strokeWidth="6"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
               <path
-                d="M35 19L29 45"
-                stroke="var(--md-sys-color-primary-container)"
-                strokeWidth="5"
-                strokeLinecap="round"
-              />
-              <path
-                d="M41 22L51 32L41 42"
-                stroke="var(--md-sys-color-on-primary)"
-                strokeWidth="5"
+                d="M38 10C44 10 46 13 46 18V26C46 30 50 32 53 32C50 32 46 34 46 38V46C46 51 44 54 38 54"
+                stroke="var(--md-sys-color-primary)"
+                strokeWidth="6"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />

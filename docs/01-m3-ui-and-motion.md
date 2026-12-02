@@ -40,7 +40,7 @@ Semua ikon, logo mark, favicon, dan ilustrasi awal bersumber dari ekosistem resm
    - Gunakan `@material/web/icon/icon.js` dengan **Material Symbols Outlined** (`material-symbols`) sesuai panduan `docs/components/icon.md` pada `material-components/material-web`.
    - Ikon kustom atau merek dirender sebagai inline `<svg>` di dalam `<md-icon>` menggunakan `fill="currentColor"` agar otomatis mengikuti token `on-*`.
 2. **Logo Kustom & Ilustrasi Material (`public/assets/`):**
-   - **Logo & Favicon Brand BloomStack:** ikon mark orisinal bergaya `< / >` di `public/assets/bloomstack-logo.svg` (serta komponen inline adaptif di `M3AppShell.tsx`) memakai skema warna Material You BloomStack (`#356A45` / `--md-sys-color-primary`).
+   - **Logo & Favicon Brand BloomStack:** simbol kurung kurawal `{}` minimalis tanpa border di `public/assets/bloomstack-logo.svg` (serta komponen SVG inline adaptif di `M3AppShell.tsx`) memakai warna Material You BloomStack (`#356A45` / `--md-sys-color-primary`).
    - **Ilustrasi Teknologi, Kartu, & Empty State:** menggunakan aset SVG berlisensi Apache-2.0 dari `material-components/material-components-web-catalog` (`src/images/` seperti `ic_code_24px.svg`, `ic_theme_24px.svg`, `ic_component_24px_white.svg`, `cards_180px.svg`, `layout_grid_180px.svg`, `fonts_180px.svg`, `tabs_180px.svg`, `list_180px.svg`) yang disalin lokal ke `public/assets/material/`.
    - Cantumkan atribusi Google LLC / Apache-2.0 pada file `NOTICE` di root repositori; jangan mengambil aset dari sumber tanpa lisensi yang jelas.
 

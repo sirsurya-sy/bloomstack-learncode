@@ -297,6 +297,19 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
       "#356A45",
     );
 
+    // Scroll reveal marks revealed elements as visible and nav underline highlights active link
+    await expect(
+      page.locator("aside .m3-nav-underline[data-active='true']").first(),
+    ).toBeVisible();
+    await expect(page.locator(".reveal-element.is-revealed").first()).toBeVisible();
+
+    const heroCtaRipple = page.locator(".m3-ripple-surface").first();
+    await heroCtaRipple.dispatchEvent("pointerdown", { clientX: 20, clientY: 16 });
+    const hasRippleVars = await heroCtaRipple.evaluate((el) =>
+      Boolean(el.style.getPropertyValue("--ripple-x") && el.style.getPropertyValue("--ripple-size")),
+    );
+    expect(hasRippleVars).toBe(true);
+
     // Responsive overflow check across phone, tablet, and desktop
     for (const viewport of [
       { width: 390, height: 844 },

@@ -1,16 +1,23 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { HomeSearchBox } from "@/components/learning/HomeSearchBox";
 import { M3Button, M3Card, M3Divider, M3Icon } from "@/components/m3";
+import { ScrollReveal } from "@/components/transitions/ScrollReveal";
+import {
+  LessonGridSkeleton,
+  PathCardsSkeleton,
+  TechCardsSkeleton,
+} from "@/components/ui/Skeleton";
 import type { PublishedLessonSummary } from "@/db/repositories/content-repository";
 import {
   getCachedPublishedLessonSummaries,
   getCachedPublishedPaths,
   getCachedPublishedTechnologies,
 } from "@/lib/content/published-cache";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import { isSupportedLocale } from "@/lib/i18n/locales";
+import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
+import { isSupportedLocale, type Locale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
 import { buildLocaleMetadata } from "@/lib/seo/metadata";
 
@@ -59,193 +66,90 @@ export async function generateMetadata({
   });
 }
 
-export default async function PublicHomePage({
-  params,
+async function HomeTechnologiesGrid({
+  locale,
+  dictionary,
 }: {
-  params: Promise<{ locale: string }>;
+  locale: Locale;
+  dictionary: Dictionary;
 }) {
-  const { locale } = await params;
-  if (!isSupportedLocale(locale)) {
-    notFound();
-  }
-
-  const dictionary = getDictionary(locale);
-
-  const [technologies, paths, lessons] = await Promise.all([
-    getCachedPublishedTechnologies(),
-    getCachedPublishedPaths(locale),
-    getCachedPublishedLessonSummaries(locale),
-  ]);
-
-  const featuredLessons = selectFeaturedLessons(lessons, 6);
+  const technologies = await getCachedPublishedTechnologies();
+  const indices = Array.from({ length: technologies.length }, (_, i) => i);
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-12">
-      <section className="grid grid-cols-1 items-center gap-8 rounded-[24px] border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] p-6 sm:p-8 lg:grid-cols-12 lg:p-10">
-        <div className="flex flex-col gap-5 lg:col-span-7">
-          <div className="inline-flex w-fit items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-3.5 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">
-            <M3Icon name="eco" className="text-base" />
-            <span>{dictionary.home.badge}</span>
-          </div>
-
-          <h1 className="md-typescale-display-small text-balance font-medium tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-[2.25rem] sm:leading-[1.16]">
-            {dictionary.home.heroTitle}
-          </h1>
-
-          <p className="md-typescale-body-large max-w-[56ch] leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
-            {dictionary.home.heroSubtitle}
-          </p>
-
-          <div className="pt-1">
-            <HomeSearchBox
-              locale={locale}
-              label={dictionary.search.inputLabel}
-              placeholder={dictionary.home.searchPlaceholder}
-              submitLabel={dictionary.home.searchCta}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <M3Button
-              variant="tonal"
-              href={localePath(locale, "/learn")}
-              leadingIcon="menu_book"
-            >
-              {dictionary.home.exploreTracks}
-            </M3Button>
-            <M3Button
-              variant="outlined"
-              href={localePath(locale, "/paths")}
-              leadingIcon="route"
-            >
-              {dictionary.home.viewPaths}
-            </M3Button>
-          </div>
-        </div>
-
-        <M3Card
-          variant="outlined"
-          className="hidden flex-col justify-between gap-4 border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-5 lg:col-span-5 lg:flex"
-        >
-          <div className="flex items-center justify-between gap-3 text-xs font-medium text-[var(--md-sys-color-primary)]">
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <M3Icon name="code" className="text-base" />
-              <span>{dictionary.nav.playground}</span>
-            </span>
-            <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[var(--md-sys-color-on-secondary-container)]">
-              HTML · CSS · JS
-            </span>
-          </div>
-
-          <pre className="overflow-x-auto rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-4 text-xs leading-relaxed text-[var(--md-sys-color-on-surface)]">
-            <code>{`<main class="card">\n  <h2>BloomStack</h2>\n  <button id="run">Count: 1</button>\n</main>`}</code>
-          </pre>
-
-          <div className="flex items-center justify-end">
-            <M3Button
-              variant="outlined"
-              href={localePath(locale, "/playground")}
-              leadingIcon="play_arrow"
-            >
-              {dictionary.lesson.openInPlayground}
-            </M3Button>
-          </div>
-        </M3Card>
-      </section>
-
-      <M3Divider />
-
-      <section className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="space-y-1">
-            <h2 className="md-typescale-headline-medium font-medium">
-              {dictionary.home.technologiesTitle}
-            </h2>
-            <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
-              {dictionary.home.technologiesSubtitle}
-            </p>
-          </div>
-          <M3Button
-            variant="text"
-            href={localePath(locale, "/learn")}
-            leadingIcon="menu_book"
-          >
-            {dictionary.home.exploreTracks}
-          </M3Button>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-          {technologies.map((tech) => {
-            const description =
-              locale === "id" ? tech.descriptionId : tech.descriptionEn;
-            return (
-              <M3Card
-                key={tech.id}
-                variant="outlined"
-                className="m3-hover-surface flex h-full flex-col justify-between overflow-hidden"
-              >
-                <div className="flex flex-1 flex-col">
-                  <div className="flex h-36 items-center justify-center border-b border-[var(--md-sys-color-outline-variant)]/50 bg-[var(--md-sys-color-surface-container-low)] p-4">
-                    <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface)] p-3 shadow-xs">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={tech.iconAsset}
-                        alt=""
-                        width={72}
-                        height={72}
-                        className="h-18 w-18 object-contain"
-                      />
-                    </div>
-                  </div>
-                  <div className="flex-1 space-y-2 p-5">
-                    <h3 className="md-typescale-title-large font-semibold">
-                      {tech.name}
-                    </h3>
-                    <p className="md-typescale-body-medium leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
-                      {description}
-                    </p>
-                  </div>
-                </div>
-                <div className="px-5 pb-5">
-                  <M3Button
-                    variant="tonal"
-                    href={localePath(locale, `/learn/${tech.slug}`)}
-                    leadingIcon="arrow_forward"
-                  >
-                    {dictionary.home.browseLessons}
-                  </M3Button>
-                </div>
-              </M3Card>
-            );
-          })}
-        </div>
-      </section>
-
-      <section className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="space-y-1">
-            <h2 className="md-typescale-headline-medium font-medium">
-              {dictionary.home.featuredPathsTitle}
-            </h2>
-            <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
-              {dictionary.home.featuredPathsSubtitle}
-            </p>
-          </div>
-          <M3Button
-            variant="text"
-            href={localePath(locale, "/paths")}
-            leadingIcon="route"
-          >
-            {dictionary.home.viewPaths}
-          </M3Button>
-        </div>
-
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {paths.map((item) => (
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+      {indices.map((index) => {
+        const tech = technologies[index];
+        const description =
+          locale === "id" ? tech.descriptionId : tech.descriptionEn;
+        return (
+          <ScrollReveal key={tech.id} delay={index * 100} className="h-full">
             <M3Card
-              key={item.path.id}
+              variant="outlined"
+              className="card-hover-lift m3-hover-surface flex h-full flex-col justify-between overflow-hidden"
+            >
+              <div className="flex flex-1 flex-col">
+                <div className="flex h-36 items-center justify-center border-b border-[var(--md-sys-color-outline-variant)]/50 bg-[var(--md-sys-color-surface-container-low)] p-4">
+                  <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface)] p-3 shadow-xs">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={tech.iconAsset}
+                      alt=""
+                      width={72}
+                      height={72}
+                      className="h-18 w-18 object-contain"
+                    />
+                  </div>
+                </div>
+                <div className="flex-1 space-y-2 p-5">
+                  <h3 className="md-typescale-title-large font-semibold">
+                    {tech.name}
+                  </h3>
+                  <p className="md-typescale-body-medium leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+                    {description}
+                  </p>
+                </div>
+              </div>
+              <div className="px-5 pb-5">
+                <M3Button
+                  variant="tonal"
+                  href={localePath(locale, `/learn/${tech.slug}`)}
+                  leadingIcon="arrow_forward"
+                >
+                  {dictionary.home.browseLessons}
+                </M3Button>
+              </div>
+            </M3Card>
+          </ScrollReveal>
+        );
+      })}
+    </div>
+  );
+}
+
+async function HomePathsGrid({
+  locale,
+  dictionary,
+}: {
+  locale: Locale;
+  dictionary: Dictionary;
+}) {
+  const paths = await getCachedPublishedPaths(locale);
+  const indices = Array.from({ length: paths.length }, (_, i) => i);
+
+  return (
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      {indices.map((index) => {
+        const item = paths[index];
+        return (
+          <ScrollReveal
+            key={item.path.id}
+            delay={index * 150}
+            className="h-full"
+          >
+            <M3Card
               variant="elevated"
-              className="flex h-full flex-col justify-between gap-5 border border-[var(--md-sys-color-outline-variant)]/70 p-6"
+              className="card-hover-lift flex h-full flex-col justify-between gap-5 border border-[var(--md-sys-color-outline-variant)]/70 p-6"
             >
               <div className="space-y-3">
                 <div className="inline-flex items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">
@@ -272,35 +176,37 @@ export default async function PublicHomePage({
                 </M3Button>
               </div>
             </M3Card>
-          ))}
-        </div>
-      </section>
+          </ScrollReveal>
+        );
+      })}
+    </div>
+  );
+}
 
-      <section className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="space-y-1">
-            <h2 className="md-typescale-headline-medium font-medium">
-              {dictionary.home.recentLessonsTitle}
-            </h2>
-            <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
-              {dictionary.home.recentLessonsSubtitle}
-            </p>
-          </div>
-          <M3Button
-            variant="text"
-            href={localePath(locale, "/learn")}
-            leadingIcon="arrow_forward"
+async function HomeFeaturedLessonsGrid({
+  locale,
+  dictionary,
+}: {
+  locale: Locale;
+  dictionary: Dictionary;
+}) {
+  const lessons = await getCachedPublishedLessonSummaries(locale);
+  const featuredLessons = selectFeaturedLessons(lessons, 6);
+  const indices = Array.from({ length: featuredLessons.length }, (_, i) => i);
+
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {indices.map((index) => {
+        const item = featuredLessons[index];
+        return (
+          <ScrollReveal
+            key={item.translation.id}
+            delay={index * 80}
+            className="h-full"
           >
-            {dictionary.home.browseLessons}
-          </M3Button>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {featuredLessons.map((item) => (
             <M3Card
-              key={item.translation.id}
               variant="outlined"
-              className="m3-hover-surface flex h-full flex-col justify-between gap-4 p-5"
+              className="card-hover-lift m3-hover-surface flex h-full flex-col justify-between gap-4 p-5"
             >
               <div className="space-y-2.5">
                 <span className="inline-block rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-0.5 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">
@@ -329,8 +235,173 @@ export default async function PublicHomePage({
                 </M3Button>
               </div>
             </M3Card>
-          ))}
+          </ScrollReveal>
+        );
+      })}
+    </div>
+  );
+}
+
+export default async function PublicHomePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!isSupportedLocale(locale)) {
+    notFound();
+  }
+
+  const dictionary = getDictionary(locale);
+
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-12">
+      <ScrollReveal delay={0}>
+        <section className="grid grid-cols-1 items-center gap-8 rounded-[24px] border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] p-6 sm:p-8 lg:grid-cols-12 lg:p-10">
+          <div className="flex flex-col gap-5 lg:col-span-7">
+            <div className="inline-flex w-fit items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-3.5 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">
+              <M3Icon name="eco" className="text-base" />
+              <span>{dictionary.home.badge}</span>
+            </div>
+
+            <h1 className="md-typescale-display-small text-balance font-medium tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-[2.25rem] sm:leading-[1.16]">
+              {dictionary.home.heroTitle}
+            </h1>
+
+            <p className="md-typescale-body-large max-w-[56ch] leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+              {dictionary.home.heroSubtitle}
+            </p>
+
+            <div className="pt-1">
+              <HomeSearchBox
+                locale={locale}
+                label={dictionary.search.inputLabel}
+                placeholder={dictionary.home.searchPlaceholder}
+                submitLabel={dictionary.home.searchCta}
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <M3Button
+                variant="tonal"
+                href={localePath(locale, "/learn")}
+                leadingIcon="menu_book"
+              >
+                {dictionary.home.exploreTracks}
+              </M3Button>
+              <M3Button
+                variant="outlined"
+                href={localePath(locale, "/paths")}
+                leadingIcon="route"
+              >
+                {dictionary.home.viewPaths}
+              </M3Button>
+            </div>
+          </div>
+
+          <M3Card
+            variant="outlined"
+            className="hidden flex-col justify-between gap-4 border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-5 lg:col-span-5 lg:flex"
+          >
+            <div className="flex items-center justify-between gap-3 text-xs font-medium text-[var(--md-sys-color-primary)]">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <M3Icon name="code" className="text-base" />
+                <span>{dictionary.nav.playground}</span>
+              </span>
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[var(--md-sys-color-on-secondary-container)]">
+                HTML · CSS · JS
+              </span>
+            </div>
+
+            <pre className="overflow-x-auto rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-4 text-xs leading-relaxed text-[var(--md-sys-color-on-surface)]">
+              <code>{`<main class="card">\n  <h2>BloomStack</h2>\n  <button id="run">Count: 1</button>\n</main>`}</code>
+            </pre>
+
+            <div className="flex items-center justify-end">
+              <M3Button
+                variant="outlined"
+                href={localePath(locale, "/playground")}
+                leadingIcon="play_arrow"
+              >
+                {dictionary.lesson.openInPlayground}
+              </M3Button>
+            </div>
+          </M3Card>
+        </section>
+      </ScrollReveal>
+
+      <M3Divider />
+
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="md-typescale-headline-medium font-medium">
+              {dictionary.home.technologiesTitle}
+            </h2>
+            <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+              {dictionary.home.technologiesSubtitle}
+            </p>
+          </div>
+          <M3Button
+            variant="text"
+            href={localePath(locale, "/learn")}
+            leadingIcon="menu_book"
+          >
+            {dictionary.home.exploreTracks}
+          </M3Button>
         </div>
+
+        <Suspense fallback={<TechCardsSkeleton count={3} />}>
+          <HomeTechnologiesGrid locale={locale} dictionary={dictionary} />
+        </Suspense>
+      </section>
+
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="md-typescale-headline-medium font-medium">
+              {dictionary.home.featuredPathsTitle}
+            </h2>
+            <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+              {dictionary.home.featuredPathsSubtitle}
+            </p>
+          </div>
+          <M3Button
+            variant="text"
+            href={localePath(locale, "/paths")}
+            leadingIcon="route"
+          >
+            {dictionary.home.viewPaths}
+          </M3Button>
+        </div>
+
+        <Suspense fallback={<PathCardsSkeleton count={4} />}>
+          <HomePathsGrid locale={locale} dictionary={dictionary} />
+        </Suspense>
+      </section>
+
+      <section className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="md-typescale-headline-medium font-medium">
+              {dictionary.home.recentLessonsTitle}
+            </h2>
+            <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+              {dictionary.home.recentLessonsSubtitle}
+            </p>
+          </div>
+          <M3Button
+            variant="text"
+            href={localePath(locale, "/learn")}
+            leadingIcon="arrow_forward"
+          >
+            {dictionary.home.browseLessons}
+          </M3Button>
+        </div>
+
+        <Suspense fallback={<LessonGridSkeleton count={6} columns={3} />}>
+          <HomeFeaturedLessonsGrid locale={locale} dictionary={dictionary} />
+        </Suspense>
       </section>
     </div>
   );

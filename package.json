@@ -24,6 +24,7 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "drizzle-orm": "^0.45.4",
+    "framer-motion": "^14.14.0",
     "material-symbols": "^0.49.0",
     "next": "^16.4.6",
     "postgres": "^4.2.0",

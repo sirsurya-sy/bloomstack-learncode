@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, type MouseEventHandler, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  type MouseEventHandler,
+  type ReactNode,
+} from "react";
 
 import { M3Icon } from "./M3Icon";
 import { isInternalHref, shouldHandleClientNavigation } from "./navigation";
@@ -60,6 +66,76 @@ export interface M3ButtonProps {
   onClick?: MouseEventHandler<HTMLElement>;
 }
 
+function RippleWrapper({
+  className,
+  disabled,
+  children,
+}: {
+  className?: string;
+  disabled?: boolean;
+  children: ReactNode;
+}) {
+  const surfaceRef = useRef<HTMLSpanElement>(null);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerRipple = useCallback(
+    (clientX: number, clientY: number) => {
+      if (disabled) return;
+      const el = surfaceRef.current;
+      if (!el) return;
+      if (
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        return;
+      }
+
+      const rect = el.getBoundingClientRect();
+      const hasPointerCoords = clientX > 0 || clientY > 0;
+      const x = hasPointerCoords ? clientX - rect.left : rect.width / 2;
+      const y = hasPointerCoords ? clientY - rect.top : rect.height / 2;
+      const size = Math.max(rect.width, rect.height, 40) * 3;
+
+      el.style.setProperty("--ripple-x", `${x}px`);
+      el.style.setProperty("--ripple-y", `${y}px`);
+      el.style.setProperty("--ripple-size", `${size}px`);
+      delete el.dataset.rippling;
+      void el.offsetWidth;
+      el.dataset.rippling = "true";
+
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+      timerRef.current = window.setTimeout(() => {
+        if (surfaceRef.current) {
+          delete surfaceRef.current.dataset.rippling;
+        }
+      }, 400);
+    },
+    [disabled],
+  );
+
+  return (
+    <span
+      ref={surfaceRef}
+      className={`m3-ripple-surface shrink-0 ${className ?? ""}`}
+      onPointerDownCapture={(event) => {
+        triggerRipple(event.clientX, event.clientY);
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
 export function M3Button({
   variant = "filled",
   children,
@@ -77,65 +153,72 @@ export function M3Button({
   const internalHref = isInternalHref(href);
 
   if (!defined) {
-    const sharedFallback = `inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-sm font-medium transition-opacity ${entry.fallbackClass} ${disabled ? "pointer-events-none opacity-40" : ""} ${className ?? ""}`;
+    const sharedFallback = `inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-sm font-medium transition-opacity ${entry.fallbackClass} ${disabled ? "pointer-events-none opacity-40" : ""}`;
 
     if (href) {
       if (internalHref && (!target || target === "_self")) {
         return (
-          <Link
+          <RippleWrapper className={className} disabled={disabled}>
+            <Link
+              href={href}
+              aria-label={ariaLabel}
+              onClick={onClick}
+              className={sharedFallback}
+            >
+              {leadingIcon ? <M3Icon slot="icon" name={leadingIcon} /> : null}
+              <span>{children}</span>
+            </Link>
+          </RippleWrapper>
+        );
+      }
+
+      return (
+        <RippleWrapper className={className} disabled={disabled}>
+          <a
             href={href}
+            target={target}
             aria-label={ariaLabel}
             onClick={onClick}
             className={sharedFallback}
           >
             {leadingIcon ? <M3Icon slot="icon" name={leadingIcon} /> : null}
             <span>{children}</span>
-          </Link>
-        );
-      }
+          </a>
+        </RippleWrapper>
+      );
+    }
 
-      return (
-        <a
-          href={href}
-          target={target}
+    return (
+      <RippleWrapper className={className} disabled={disabled}>
+        <button
+          type={type}
+          disabled={disabled}
           aria-label={ariaLabel}
           onClick={onClick}
           className={sharedFallback}
         >
           {leadingIcon ? <M3Icon slot="icon" name={leadingIcon} /> : null}
           <span>{children}</span>
-        </a>
-      );
-    }
-
-    return (
-      <button
-        type={type}
-        disabled={disabled}
-        aria-label={ariaLabel}
-        onClick={onClick}
-        className={sharedFallback}
-      >
-        {leadingIcon ? <M3Icon slot="icon" name={leadingIcon} /> : null}
-        <span>{children}</span>
-      </button>
+        </button>
+      </RippleWrapper>
     );
   }
 
   return (
-    <DefinedM3Button
-      tag={entry.tag}
-      leadingIcon={leadingIcon}
-      href={href}
-      target={target}
-      type={type}
-      disabled={disabled}
-      className={className}
-      ariaLabel={ariaLabel}
-      onClick={onClick}
-    >
-      {children}
-    </DefinedM3Button>
+    <RippleWrapper className={className} disabled={disabled}>
+      <DefinedM3Button
+        tag={entry.tag}
+        leadingIcon={leadingIcon}
+        href={href}
+        target={target}
+        type={type}
+        disabled={disabled}
+        ariaLabel={ariaLabel}
+        onClick={onClick}
+      >
+        {children}
+      </DefinedM3Button>
+    </RippleWrapper>
   );
 }
 

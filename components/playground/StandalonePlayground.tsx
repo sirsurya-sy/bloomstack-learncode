@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useState } from "react";
 
 import {
@@ -56,6 +57,7 @@ export function StandalonePlayground({
   const [status, setStatus] = useState<SandboxRunStatus>("idle");
   const [logs, setLogs] = useState<ConsoleEntry[]>([]);
   const [copied, setCopied] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (!fullscreen) return;
@@ -267,8 +269,16 @@ export function StandalonePlayground({
                 </p>
               ) : (
                 logs.map((entry) => (
-                  <p
+                  <motion.p
                     key={entry.id}
+                    initial={
+                      prefersReducedMotion ? false : { opacity: 0, x: -12 }
+                    }
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{
+                      duration: prefersReducedMotion ? 0 : 0.15,
+                      ease: [0.23, 1, 0.32, 1],
+                    }}
                     className={
                       entry.level === "error"
                         ? "text-[var(--md-sys-color-error)]"
@@ -276,7 +286,7 @@ export function StandalonePlayground({
                     }
                   >
                     [{entry.level}] {entry.text}
-                  </p>
+                  </motion.p>
                 ))
               )}
             </div>

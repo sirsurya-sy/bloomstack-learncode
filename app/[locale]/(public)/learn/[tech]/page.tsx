@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import {
   CatalogFilterClient,
   type CatalogLessonItem,
 } from "@/components/learning/CatalogFilterClient";
 import { M3Button, M3Icon } from "@/components/m3";
+import { LessonGridSkeleton } from "@/components/ui/Skeleton";
 import {
   getCachedPublishedLessonSummaries,
   getCachedPublishedTechnologies,
 } from "@/lib/content/published-cache";
 import { getServerEnv } from "@/lib/env";
-import { getDictionary } from "@/lib/i18n/dictionaries";
-import { isSupportedLocale } from "@/lib/i18n/locales";
+import { getDictionary, type Dictionary } from "@/lib/i18n/dictionaries";
+import { isSupportedLocale, type Locale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
 import { buildBreadcrumbJsonLd, buildLocaleMetadata } from "@/lib/seo/metadata";
 
@@ -42,26 +44,16 @@ export async function generateMetadata({
   });
 }
 
-export default async function TechnologyDetailPage({
-  params,
+async function TechnologyLessonsSection({
+  locale,
+  tech,
+  dictionary,
 }: {
-  params: Promise<{ locale: string; tech: string }>;
+  locale: Locale;
+  tech: string;
+  dictionary: Dictionary;
 }) {
-  const { locale, tech } = await params;
-  if (!isSupportedLocale(locale)) {
-    notFound();
-  }
-
-  const dictionary = getDictionary(locale);
-  const [technologies, publishedLessons] = await Promise.all([
-    getCachedPublishedTechnologies(),
-    getCachedPublishedLessonSummaries(locale, tech),
-  ]);
-
-  const technology = technologies.find((item) => item.slug === tech);
-  if (!technology) {
-    notFound();
-  }
+  const publishedLessons = await getCachedPublishedLessonSummaries(locale, tech);
 
   const catalogItems: CatalogLessonItem[] = publishedLessons.map((item) => ({
     id: item.translation.id,
@@ -74,6 +66,33 @@ export default async function TechnologyDetailPage({
     technologyName: item.technology.name,
     categoryName: locale === "id" ? item.category.nameId : item.category.nameEn,
   }));
+
+  return (
+    <CatalogFilterClient
+      locale={locale}
+      dictionary={dictionary}
+      lessons={catalogItems}
+    />
+  );
+}
+
+export default async function TechnologyDetailPage({
+  params,
+}: {
+  params: Promise<{ locale: string; tech: string }>;
+}) {
+  const { locale, tech } = await params;
+  if (!isSupportedLocale(locale)) {
+    notFound();
+  }
+
+  const dictionary = getDictionary(locale);
+  const technologies = await getCachedPublishedTechnologies();
+
+  const technology = technologies.find((item) => item.slug === tech);
+  if (!technology) {
+    notFound();
+  }
 
   const baseUrl = getServerEnv().NEXT_PUBLIC_APP_URL.replace(/\/+$/, "");
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
@@ -129,11 +148,13 @@ export default async function TechnologyDetailPage({
         />
       </header>
 
-      <CatalogFilterClient
-        locale={locale}
-        dictionary={dictionary}
-        lessons={catalogItems}
-      />
+      <Suspense fallback={<LessonGridSkeleton count={4} columns={2} />}>
+        <TechnologyLessonsSection
+          locale={locale}
+          tech={tech}
+          dictionary={dictionary}
+        />
+      </Suspense>
 
       <div>
         <M3Button

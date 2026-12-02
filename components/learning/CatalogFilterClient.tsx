@@ -98,7 +98,7 @@ export function CatalogFilterClient({
             <M3Card
               key={item.id}
               variant="outlined"
-              className="m3-hover-surface flex h-full flex-col justify-between gap-4 p-5"
+              className="card-hover-lift m3-hover-surface flex h-full flex-col justify-between gap-4 p-5"
             >
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">

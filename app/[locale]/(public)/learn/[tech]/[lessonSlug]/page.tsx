@@ -9,6 +9,10 @@ import {
 import { MissingTranslationNotice } from "@/components/learning/MissingTranslationNotice";
 import { M3Button, M3Card, M3Divider, M3Icon } from "@/components/m3";
 import { InlinePlayground } from "@/components/playground/InlinePlayground";
+import {
+  LessonMotionBlock,
+  StaggeredContent,
+} from "@/components/transitions/StaggeredContent";
 import { ValidatedMdxContent } from "@/lib/content/mdx-renderer";
 import { extractMdxToc } from "@/lib/content/mdx-validator";
 import {
@@ -163,35 +167,37 @@ export default async function LessonReaderPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
       />
 
-      <nav
-        aria-label={dictionary.lesson.breadcrumbsLabel}
-        className="flex flex-wrap items-center gap-1.5 text-sm text-[var(--md-sys-color-on-surface-variant)]"
-      >
-        <Link href={localePath(locale, "/")} className="hover:underline">
-          {dictionary.nav.home}
-        </Link>
-        <M3Icon name="chevron_right" className="text-base" />
-        <Link href={localePath(locale, "/learn")} className="hover:underline">
-          {dictionary.nav.learn}
-        </Link>
-        <M3Icon name="chevron_right" className="text-base" />
-        <Link
-          href={localePath(locale, `/learn/${tech}`)}
-          className="hover:underline"
+      <LessonMotionBlock variant="instant" delay={0}>
+        <nav
+          aria-label={dictionary.lesson.breadcrumbsLabel}
+          className="flex flex-wrap items-center gap-1.5 text-sm text-[var(--md-sys-color-on-surface-variant)]"
         >
-          {technology.name}
-        </Link>
-        {categoryName ? (
-          <>
-            <M3Icon name="chevron_right" className="text-base" />
-            <span>{categoryName}</span>
-          </>
-        ) : null}
-        <M3Icon name="chevron_right" className="text-base" />
-        <span className="font-medium text-[var(--md-sys-color-on-surface)]">
-          {translation.title}
-        </span>
-      </nav>
+          <Link href={localePath(locale, "/")} className="hover:underline">
+            {dictionary.nav.home}
+          </Link>
+          <M3Icon name="chevron_right" className="text-base" />
+          <Link href={localePath(locale, "/learn")} className="hover:underline">
+            {dictionary.nav.learn}
+          </Link>
+          <M3Icon name="chevron_right" className="text-base" />
+          <Link
+            href={localePath(locale, `/learn/${tech}`)}
+            className="hover:underline"
+          >
+            {technology.name}
+          </Link>
+          {categoryName ? (
+            <>
+              <M3Icon name="chevron_right" className="text-base" />
+              <span>{categoryName}</span>
+            </>
+          ) : null}
+          <M3Icon name="chevron_right" className="text-base" />
+          <span className="font-medium text-[var(--md-sys-color-on-surface)]">
+            {translation.title}
+          </span>
+        </nav>
+      </LessonMotionBlock>
 
       <div className="flex flex-col items-start gap-6 xl:flex-row">
         <LessonCurriculumSidebar
@@ -203,20 +209,24 @@ export default async function LessonReaderPage({
 
         <article className="min-w-0 flex-1 space-y-6">
           <header className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-              <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[var(--md-sys-color-on-secondary-container)]">
-                {dictionary.lesson.difficultyLabel}:{" "}
-                {dictionary.difficulty[lesson.difficulty]}
-              </span>
-              <span className="rounded-full bg-[var(--md-sys-color-tertiary-container)] px-3 py-1 text-[var(--md-sys-color-on-tertiary-container)]">
-                {dictionary.lesson.estimatedTimeLabel}:{" "}
-                {lesson.estimatedMinutes} {dictionary.home.minutesUnit}
-              </span>
-            </div>
+            <LessonMotionBlock delay={0.2} duration={0.2} variant="fadeUp">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+                <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[var(--md-sys-color-on-secondary-container)]">
+                  {dictionary.lesson.difficultyLabel}:{" "}
+                  {dictionary.difficulty[lesson.difficulty]}
+                </span>
+                <span className="rounded-full bg-[var(--md-sys-color-tertiary-container)] px-3 py-1 text-[var(--md-sys-color-on-tertiary-container)]">
+                  {dictionary.lesson.estimatedTimeLabel}:{" "}
+                  {lesson.estimatedMinutes} {dictionary.home.minutesUnit}
+                </span>
+              </div>
+            </LessonMotionBlock>
 
-            <h1 className="md-typescale-headline-medium text-[var(--md-sys-color-on-surface)]">
-              {translation.title}
-            </h1>
+            <LessonMotionBlock delay={0.1} duration={0.2} variant="fadeUp">
+              <h1 className="md-typescale-headline-medium text-[var(--md-sys-color-on-surface)]">
+                {translation.title}
+              </h1>
+            </LessonMotionBlock>
 
             <p className="md-typescale-body-large max-w-[68ch] text-[var(--md-sys-color-on-surface-variant)]">
               {translation.summary}
@@ -256,18 +266,26 @@ export default async function LessonReaderPage({
               <h2 className="md-typescale-title-large font-semibold">
                 {dictionary.lesson.codeExamplesTitle}
               </h2>
-              {codeExamples.map((example) => (
-                <InlinePlayground
-                  key={example.id}
-                  locale={locale}
-                  dictionary={dictionary}
-                  title={example.title}
-                  slug={lesson.slug}
-                  initialHtml={example.html}
-                  initialCss={example.css}
-                  initialJs={example.js}
-                />
-              ))}
+              <StaggeredContent
+                variant="slideLeft"
+                delayPerItem={0.1}
+                baseDelay={0.28}
+                duration={0.25}
+                className="space-y-3"
+              >
+                {codeExamples.map((example) => (
+                  <InlinePlayground
+                    key={example.id}
+                    locale={locale}
+                    dictionary={dictionary}
+                    title={example.title}
+                    slug={lesson.slug}
+                    initialHtml={example.html}
+                    initialCss={example.css}
+                    initialJs={example.js}
+                  />
+                ))}
+              </StaggeredContent>
             </section>
           ) : null}
 
@@ -308,49 +326,59 @@ export default async function LessonReaderPage({
 
           <M3Divider />
 
-          <nav className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {previousItem ? (
-              <M3Card variant="outlined" className="p-4">
-                <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
-                  {dictionary.lesson.previousLesson}
-                </span>
-                <div className="mt-1">
-                  <M3Button
-                    variant="text"
-                    href={localePath(
-                      locale,
-                      `/learn/${previousItem.technology.slug}/${previousItem.lesson.slug}`,
-                    )}
-                    leadingIcon="arrow_back"
-                  >
-                    {previousItem.translation.title}
-                  </M3Button>
-                </div>
-              </M3Card>
-            ) : (
-              <div />
-            )}
+          <LessonMotionBlock
+            variant="fadeUp"
+            duration={0.22}
+            delay={
+              0.4 +
+              0.25 +
+              Math.max(codeExamples.length - 1, 0) * 0.1
+            }
+          >
+            <nav className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {previousItem ? (
+                <M3Card variant="outlined" className="card-hover-lift p-4">
+                  <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
+                    {dictionary.lesson.previousLesson}
+                  </span>
+                  <div className="mt-1">
+                    <M3Button
+                      variant="text"
+                      href={localePath(
+                        locale,
+                        `/learn/${previousItem.technology.slug}/${previousItem.lesson.slug}`,
+                      )}
+                      leadingIcon="arrow_back"
+                    >
+                      {previousItem.translation.title}
+                    </M3Button>
+                  </div>
+                </M3Card>
+              ) : (
+                <div />
+              )}
 
-            {nextItem ? (
-              <M3Card variant="outlined" className="p-4 sm:text-right">
-                <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
-                  {dictionary.lesson.nextLesson}
-                </span>
-                <div className="mt-1 flex sm:justify-end">
-                  <M3Button
-                    variant="text"
-                    href={localePath(
-                      locale,
-                      `/learn/${nextItem.technology.slug}/${nextItem.lesson.slug}`,
-                    )}
-                    leadingIcon="arrow_forward"
-                  >
-                    {nextItem.translation.title}
-                  </M3Button>
-                </div>
-              </M3Card>
-            ) : null}
-          </nav>
+              {nextItem ? (
+                <M3Card variant="outlined" className="card-hover-lift p-4 sm:text-right">
+                  <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
+                    {dictionary.lesson.nextLesson}
+                  </span>
+                  <div className="mt-1 flex sm:justify-end">
+                    <M3Button
+                      variant="text"
+                      href={localePath(
+                        locale,
+                        `/learn/${nextItem.technology.slug}/${nextItem.lesson.slug}`,
+                      )}
+                      leadingIcon="arrow_forward"
+                    >
+                      {nextItem.translation.title}
+                    </M3Button>
+                  </div>
+                </M3Card>
+              ) : null}
+            </nav>
+          </LessonMotionBlock>
         </article>
 
         {tocHeadings.length > 0 ? (

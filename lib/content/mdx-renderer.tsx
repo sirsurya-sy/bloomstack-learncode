@@ -17,6 +17,7 @@ import type {
 import { Fragment, type ReactNode } from "react";
 
 import { M3Divider } from "@/components/m3";
+import { MdxHeadingReveal } from "@/components/transitions/StaggeredContent";
 import {
   MdxCallout,
   MdxCodeBlock,
@@ -49,9 +50,10 @@ function renderNodes(
   nodes: readonly Nodes[],
   ctx: MdxRenderContext,
   headingCounts: Map<string, number>,
+  staggerCounter: { value: number },
 ): ReactNode[] {
   return nodes.map((node, index) =>
-    renderNode(node, `${index}`, ctx, headingCounts),
+    renderNode(node, `${index}`, ctx, headingCounts, staggerCounter),
   );
 }
 
@@ -60,6 +62,7 @@ function renderNode(
   key: string,
   ctx: MdxRenderContext,
   headingCounts: Map<string, number>,
+  staggerCounter: { value: number },
 ): ReactNode {
   switch (node.type) {
     case "heading": {
@@ -69,28 +72,39 @@ function renderNode(
       const count = headingCounts.get(base) ?? 0;
       headingCounts.set(base, count + 1);
       const id = count === 0 ? base : `${base}-${count + 1}`;
-      const children = renderNodes(heading.children, ctx, headingCounts);
+      const children = renderNodes(
+        heading.children,
+        ctx,
+        headingCounts,
+        staggerCounter,
+      );
 
       if (heading.depth === 1 || heading.depth === 2) {
+        const headingIndex = staggerCounter.value++;
         return (
-          <h2
+          <MdxHeadingReveal
             key={key}
+            as="h2"
             id={id}
+            index={headingIndex}
             className="md-typescale-title-large mt-8 mb-3 scroll-mt-24 font-semibold text-[var(--md-sys-color-on-surface)]"
           >
             {children}
-          </h2>
+          </MdxHeadingReveal>
         );
       }
       if (heading.depth === 3) {
+        const headingIndex = staggerCounter.value++;
         return (
-          <h3
+          <MdxHeadingReveal
             key={key}
+            as="h3"
             id={id}
+            index={headingIndex}
             className="md-typescale-title-medium mt-6 mb-2 scroll-mt-24 font-semibold text-[var(--md-sys-color-on-surface)]"
           >
             {children}
-          </h3>
+          </MdxHeadingReveal>
         );
       }
       return (
@@ -111,7 +125,7 @@ function renderNode(
           key={key}
           className="md-typescale-body-large my-3 max-w-[70ch] leading-relaxed text-[var(--md-sys-color-on-surface)]"
         >
-          {renderNodes(p.children, ctx, headingCounts)}
+          {renderNodes(p.children, ctx, headingCounts, staggerCounter)}
         </p>
       );
     }
@@ -123,7 +137,12 @@ function renderNode(
     case "strong": {
       return (
         <strong key={key} className="font-semibold">
-          {renderNodes((node as { children: PhrasingContent[] }).children, ctx, headingCounts)}
+          {renderNodes(
+            (node as { children: PhrasingContent[] }).children,
+            ctx,
+            headingCounts,
+            staggerCounter,
+          )}
         </strong>
       );
     }
@@ -131,7 +150,12 @@ function renderNode(
     case "emphasis": {
       return (
         <em key={key}>
-          {renderNodes((node as { children: PhrasingContent[] }).children, ctx, headingCounts)}
+          {renderNodes(
+            (node as { children: PhrasingContent[] }).children,
+            ctx,
+            headingCounts,
+            staggerCounter,
+          )}
         </em>
       );
     }
@@ -169,7 +193,7 @@ function renderNode(
             list.ordered ? "list-decimal" : "list-disc"
           } md-typescale-body-large`}
         >
-          {renderNodes(list.children, ctx, headingCounts)}
+          {renderNodes(list.children, ctx, headingCounts, staggerCounter)}
         </Tag>
       );
     }
@@ -178,7 +202,7 @@ function renderNode(
       const item = node as ListItem;
       return (
         <li key={key} className="leading-relaxed">
-          {renderNodes(item.children, ctx, headingCounts)}
+          {renderNodes(item.children, ctx, headingCounts, staggerCounter)}
         </li>
       );
     }
@@ -190,7 +214,7 @@ function renderNode(
           key={key}
           className="my-4 rounded-r-xl border-l-4 border-[var(--md-sys-color-primary)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3 text-[var(--md-sys-color-on-surface-variant)]"
         >
-          {renderNodes(quote.children, ctx, headingCounts)}
+          {renderNodes(quote.children, ctx, headingCounts, staggerCounter)}
         </blockquote>
       );
     }
@@ -200,7 +224,7 @@ function renderNode(
       if (!isSafeHref(link.url)) {
         return (
           <span key={key}>
-            {renderNodes(link.children, ctx, headingCounts)}
+            {renderNodes(link.children, ctx, headingCounts, staggerCounter)}
           </span>
         );
       }
@@ -213,7 +237,7 @@ function renderNode(
           rel={external ? "noopener noreferrer" : undefined}
           className="font-medium text-[var(--md-sys-color-primary)] underline underline-offset-4"
         >
-          {renderNodes(link.children, ctx, headingCounts)}
+          {renderNodes(link.children, ctx, headingCounts, staggerCounter)}
         </a>
       );
     }
@@ -232,7 +256,12 @@ function renderNode(
                       key={ci}
                       className="border-b border-[var(--md-sys-color-outline-variant)] px-4 py-2.5 font-semibold"
                     >
-                      {renderNodes((cell as TableCell).children, ctx, headingCounts)}
+                      {renderNodes(
+                        (cell as TableCell).children,
+                        ctx,
+                        headingCounts,
+                        staggerCounter,
+                      )}
                     </th>
                   ))}
                 </tr>
@@ -246,7 +275,12 @@ function renderNode(
                 >
                   {(row as TableRow).children.map((cell, ci) => (
                     <td key={ci} className="px-4 py-2.5">
-                      {renderNodes((cell as TableCell).children, ctx, headingCounts)}
+                      {renderNodes(
+                        (cell as TableCell).children,
+                        ctx,
+                        headingCounts,
+                        staggerCounter,
+                      )}
                     </td>
                   ))}
                 </tr>
@@ -268,7 +302,12 @@ function renderNode(
       ) {
         const jsx = node as unknown as MdxJsxElementNode;
         const props = readStringProps(jsx.attributes);
-        const children = renderNodes(jsx.children, ctx, headingCounts);
+        const children = renderNodes(
+          jsx.children,
+          ctx,
+          headingCounts,
+          staggerCounter,
+        );
 
         switch (jsx.name) {
           case "Callout":
@@ -365,5 +404,10 @@ export function ValidatedMdxContent({
   }
 
   const headingCounts = new Map<string, number>();
-  return <div className="mdx-article">{renderNodes(parsed.tree.children, ctx, headingCounts)}</div>;
+  const staggerCounter = { value: 0 };
+  return (
+    <div className="mdx-article">
+      {renderNodes(parsed.tree.children, ctx, headingCounts, staggerCounter)}
+    </div>
+  );
 }

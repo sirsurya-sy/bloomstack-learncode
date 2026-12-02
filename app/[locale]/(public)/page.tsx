@@ -97,7 +97,7 @@ async function HomeTechnologiesGrid({
                       alt=""
                       width={72}
                       height={72}
-                      className="h-18 w-18 object-contain"
+                      className="h-18 w-18 rounded-lg object-contain"
                     />
                   </div>
                 </div>
@@ -255,7 +255,7 @@ export default async function PublicHomePage({
   const dictionary = getDictionary(locale);
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-12">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-12">
       <ScrollReveal delay={0}>
         <section className="grid grid-cols-1 items-center gap-8 rounded-[24px] border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] p-6 sm:p-8 lg:grid-cols-12 lg:p-10">
           <div className="flex flex-col gap-5 lg:col-span-7">

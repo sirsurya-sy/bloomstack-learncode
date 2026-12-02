@@ -92,8 +92,8 @@ export function PublicShell({
       themeLabels={dictionary.theme}
       headerActions={headerActions}
     >
-      <div className="flex min-h-full flex-col justify-between gap-14">
-        <div className="min-w-0">{children}</div>
+      <div className="flex flex-1 flex-col justify-between gap-14">
+        <div className="flex min-w-0 flex-1 flex-col">{children}</div>
         <PublicFooter locale={locale} dictionary={dictionary} />
       </div>
     </M3AppShell>

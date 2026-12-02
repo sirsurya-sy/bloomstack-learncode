@@ -147,6 +147,13 @@ export function M3AppShell({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerRef = useRef<HTMLElement>(null);
 
+  const cornerCutouts = [
+    "top-16 sm:left-28 lg:left-[17rem]",
+    "top-16 sm:right-4 rotate-90",
+    "bottom-4 sm:right-4 rotate-180",
+    "bottom-4 sm:left-28 lg:left-[17rem] -rotate-90",
+  ] as const;
+
   useEffect(() => {
     if (!drawerOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -277,11 +284,29 @@ export function M3AppShell({
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 bg-[var(--md-sys-color-surface)] px-4 py-6 text-[var(--md-sys-color-on-surface)] outline-none sm:rounded-[28px] sm:px-8 sm:py-8 lg:px-10 lg:py-9"
+          className="flex min-w-0 flex-1 flex-col bg-[var(--md-sys-color-surface)] px-4 py-6 text-[var(--md-sys-color-on-surface)] outline-none sm:rounded-[28px] sm:px-8 sm:py-8 lg:px-10 lg:py-9"
         >
           {children}
         </main>
       </div>
+
+      {/* Persistent outer gutter + curved 28px corner masks keep surface corners rounded during scroll */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed right-0 bottom-0 left-0 z-20 hidden h-4 bg-[var(--md-sys-color-surface-container)] sm:block"
+      />
+      {cornerCutouts.map((positionClass, index) => (
+        <svg
+          key={index}
+          width={28}
+          height={28}
+          viewBox="0 0 28 28"
+          aria-hidden="true"
+          className={`pointer-events-none fixed z-20 hidden h-7 w-7 fill-[var(--md-sys-color-surface-container)] sm:block ${positionClass}`}
+        >
+          <path d="M 0 0 L 28 0 A 28 28 0 0 0 0 28 Z" />
+        </svg>
+      ))}
 
       {/* Mobile bottom navigation bar */}
       <nav

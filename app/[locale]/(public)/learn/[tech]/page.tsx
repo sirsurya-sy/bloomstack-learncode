@@ -8,6 +8,7 @@ import {
   type CatalogLessonItem,
 } from "@/components/learning/CatalogFilterClient";
 import { M3Button, M3Icon } from "@/components/m3";
+import { ScrollReveal } from "@/components/transitions/ScrollReveal";
 import { LessonGridSkeleton } from "@/components/ui/Skeleton";
 import {
   getCachedPublishedLessonSummaries,
@@ -108,45 +109,49 @@ export default async function TechnologyDetailPage({
   ]);
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
-      <nav
-        aria-label={dictionary.lesson.breadcrumbsLabel}
-        className="flex flex-wrap items-center gap-1.5 text-sm text-[var(--md-sys-color-on-surface-variant)]"
-      >
-        <Link href={localePath(locale, "/")} className="hover:underline">
-          {dictionary.nav.home}
-        </Link>
-        <M3Icon name="chevron_right" className="text-base" />
-        <Link href={localePath(locale, "/learn")} className="hover:underline">
-          {dictionary.nav.learn}
-        </Link>
-        <M3Icon name="chevron_right" className="text-base" />
-        <span className="font-medium text-[var(--md-sys-color-on-surface)]">
-          {technology.name}
-        </span>
-      </nav>
+      <ScrollReveal delay={100}>
+        <nav
+          aria-label={dictionary.lesson.breadcrumbsLabel}
+          className="flex flex-wrap items-center gap-1.5 text-sm text-[var(--md-sys-color-on-surface-variant)]"
+        >
+          <Link href={localePath(locale, "/")} className="hover:underline">
+            {dictionary.nav.home}
+          </Link>
+          <M3Icon name="chevron_right" className="text-base" />
+          <Link href={localePath(locale, "/learn")} className="hover:underline">
+            {dictionary.nav.learn}
+          </Link>
+          <M3Icon name="chevron_right" className="text-base" />
+          <span className="font-medium text-[var(--md-sys-color-on-surface)]">
+            {technology.name}
+          </span>
+        </nav>
+      </ScrollReveal>
 
-      <header className="flex flex-col justify-between gap-6 rounded-2xl bg-[var(--md-sys-color-surface-container-low)] p-6 sm:flex-row sm:items-center">
-        <div className="space-y-2">
-          <h1 className="md-typescale-headline-medium">{technology.name}</h1>
-          <p className="md-typescale-body-large max-w-[60ch] text-[var(--md-sys-color-on-surface-variant)]">
-            {locale === "id" ? technology.descriptionId : technology.descriptionEn}
-          </p>
-        </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={technology.iconAsset}
-          alt=""
-          width={96}
-          height={96}
-          className="h-24 w-24 shrink-0 rounded-xl object-contain"
-        />
-      </header>
+      <ScrollReveal delay={160}>
+        <header className="flex flex-col justify-between gap-6 rounded-2xl bg-[var(--md-sys-color-surface-container-low)] p-6 sm:flex-row sm:items-center">
+          <div className="space-y-2">
+            <h1 className="md-typescale-headline-medium">{technology.name}</h1>
+            <p className="md-typescale-body-large max-w-[60ch] text-[var(--md-sys-color-on-surface-variant)]">
+              {locale === "id" ? technology.descriptionId : technology.descriptionEn}
+            </p>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={technology.iconAsset}
+            alt=""
+            width={96}
+            height={96}
+            className="h-24 w-24 shrink-0 rounded-xl object-contain"
+          />
+        </header>
+      </ScrollReveal>
 
       <Suspense fallback={<LessonGridSkeleton count={4} columns={2} />}>
         <TechnologyLessonsSection
@@ -156,15 +161,17 @@ export default async function TechnologyDetailPage({
         />
       </Suspense>
 
-      <div>
-        <M3Button
-          variant="text"
-          href={localePath(locale, "/learn")}
-          leadingIcon="arrow_back"
-        >
-          {dictionary.catalog.allTechnologies}
-        </M3Button>
-      </div>
+      <ScrollReveal delay={220}>
+        <div>
+          <M3Button
+            variant="text"
+            href={localePath(locale, "/learn")}
+            leadingIcon="arrow_back"
+          >
+            {dictionary.catalog.allTechnologies}
+          </M3Button>
+        </div>
+      </ScrollReveal>
     </div>
   );
 }

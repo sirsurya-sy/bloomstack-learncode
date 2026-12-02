@@ -7,6 +7,7 @@ import {
   type CatalogLessonItem,
 } from "@/components/learning/CatalogFilterClient";
 import { M3Button, M3Card, M3Divider } from "@/components/m3";
+import { ScrollReveal } from "@/components/transitions/ScrollReveal";
 import {
   CompactTechCardsSkeleton,
   LessonGridSkeleton,
@@ -47,44 +48,53 @@ async function CatalogTechnologiesSection({
   dictionary: Dictionary;
 }) {
   const technologies = await getCachedPublishedTechnologies();
+  const indices = Array.from({ length: technologies.length }, (_, i) => i);
 
   return (
     <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-      {technologies.map((tech) => (
-        <M3Card
-          key={tech.id}
-          variant="outlined"
-          className="card-hover-lift flex h-full flex-col justify-between gap-4 p-5"
-        >
-          <div className="flex items-start gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={tech.iconAsset}
-              alt=""
-              width={52}
-              height={52}
-              className="h-13 w-13 shrink-0 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] object-contain p-1.5"
-            />
-            <div className="space-y-1">
-              <h2 className="md-typescale-title-large font-semibold">
-                {tech.name}
-              </h2>
-              <p className="md-typescale-body-small leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
-                {locale === "id" ? tech.descriptionId : tech.descriptionEn}
-              </p>
-            </div>
-          </div>
-          <div className="flex justify-start pt-1">
-            <M3Button
-              variant="tonal"
-              href={localePath(locale, `/learn/${tech.slug}`)}
-              leadingIcon="arrow_forward"
+      {indices.map((index) => {
+        const tech = technologies[index];
+        return (
+          <ScrollReveal
+            key={tech.id}
+            delay={100 + index * 100}
+            className="h-full"
+          >
+            <M3Card
+              variant="outlined"
+              className="card-hover-lift flex h-full flex-col justify-between gap-4 p-5"
             >
-              {dictionary.home.browseLessons}
-            </M3Button>
-          </div>
-        </M3Card>
-      ))}
+              <div className="flex items-start gap-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={tech.iconAsset}
+                  alt=""
+                  width={52}
+                  height={52}
+                  className="h-13 w-13 shrink-0 rounded-xl border border-[var(--md-sys-color-outline-variant)]/60 bg-[var(--md-sys-color-surface-container-low)] object-contain p-1.5"
+                />
+                <div className="space-y-1">
+                  <h2 className="md-typescale-title-large font-semibold">
+                    {tech.name}
+                  </h2>
+                  <p className="md-typescale-body-small leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+                    {locale === "id" ? tech.descriptionId : tech.descriptionEn}
+                  </p>
+                </div>
+              </div>
+              <div className="flex justify-start pt-1">
+                <M3Button
+                  variant="tonal"
+                  href={localePath(locale, `/learn/${tech.slug}`)}
+                  leadingIcon="arrow_forward"
+                >
+                  {dictionary.home.browseLessons}
+                </M3Button>
+              </div>
+            </M3Card>
+          </ScrollReveal>
+        );
+      })}
     </div>
   );
 }
@@ -132,15 +142,17 @@ export default async function TechnologyCatalogPage({
   const dictionary = getDictionary(locale);
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8">
-      <header className="space-y-2">
-        <h1 className="md-typescale-headline-medium">
-          {dictionary.catalog.title}
-        </h1>
-        <p className="md-typescale-body-large text-[var(--md-sys-color-on-surface-variant)]">
-          {dictionary.catalog.subtitle}
-        </p>
-      </header>
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
+      <ScrollReveal delay={100}>
+        <header className="space-y-2">
+          <h1 className="md-typescale-headline-medium">
+            {dictionary.catalog.title}
+          </h1>
+          <p className="md-typescale-body-large text-[var(--md-sys-color-on-surface-variant)]">
+            {dictionary.catalog.subtitle}
+          </p>
+        </header>
+      </ScrollReveal>
 
       <Suspense fallback={<CompactTechCardsSkeleton count={3} />}>
         <CatalogTechnologiesSection locale={locale} dictionary={dictionary} />

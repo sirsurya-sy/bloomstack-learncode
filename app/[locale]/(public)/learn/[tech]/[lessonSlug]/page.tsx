@@ -157,7 +157,7 @@ export default async function LessonReaderPage({
   });
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
@@ -167,7 +167,7 @@ export default async function LessonReaderPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
       />
 
-      <LessonMotionBlock variant="instant" delay={0}>
+      <LessonMotionBlock variant="fadeUp" delay={0.1} duration={0.5}>
         <nav
           aria-label={dictionary.lesson.breadcrumbsLabel}
           className="flex flex-wrap items-center gap-1.5 text-sm text-[var(--md-sys-color-on-surface-variant)]"
@@ -209,7 +209,7 @@ export default async function LessonReaderPage({
 
         <article className="min-w-0 flex-1 space-y-6">
           <header className="space-y-3">
-            <LessonMotionBlock delay={0.2} duration={0.2} variant="fadeUp">
+            <LessonMotionBlock delay={0.16} duration={0.5} variant="fadeUp">
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
                 <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-[var(--md-sys-color-on-secondary-container)]">
                   {dictionary.lesson.difficultyLabel}:{" "}
@@ -222,15 +222,17 @@ export default async function LessonReaderPage({
               </div>
             </LessonMotionBlock>
 
-            <LessonMotionBlock delay={0.1} duration={0.2} variant="fadeUp">
+            <LessonMotionBlock delay={0.22} duration={0.5} variant="fadeUp">
               <h1 className="md-typescale-headline-medium text-[var(--md-sys-color-on-surface)]">
                 {translation.title}
               </h1>
             </LessonMotionBlock>
 
-            <p className="md-typescale-body-large max-w-[68ch] text-[var(--md-sys-color-on-surface-variant)]">
-              {translation.summary}
-            </p>
+            <LessonMotionBlock delay={0.28} duration={0.5} variant="fadeUp">
+              <p className="md-typescale-body-large max-w-[68ch] text-[var(--md-sys-color-on-surface-variant)]">
+                {translation.summary}
+              </p>
+            </LessonMotionBlock>
           </header>
 
           {prerequisites.length > 0 ? (
@@ -267,10 +269,10 @@ export default async function LessonReaderPage({
                 {dictionary.lesson.codeExamplesTitle}
               </h2>
               <StaggeredContent
-                variant="slideLeft"
+                variant="fadeUp"
                 delayPerItem={0.1}
                 baseDelay={0.28}
-                duration={0.25}
+                duration={0.5}
                 className="space-y-3"
               >
                 {codeExamples.map((example) => (
@@ -328,12 +330,8 @@ export default async function LessonReaderPage({
 
           <LessonMotionBlock
             variant="fadeUp"
-            duration={0.22}
-            delay={
-              0.4 +
-              0.25 +
-              Math.max(codeExamples.length - 1, 0) * 0.1
-            }
+            duration={0.5}
+            delay={0.4 + Math.max(codeExamples.length - 1, 0) * 0.1}
           >
             <nav className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {previousItem ? (

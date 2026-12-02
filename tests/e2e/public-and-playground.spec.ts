@@ -61,6 +61,12 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
     await expect(
       page.getByRole("heading", { name: "No published results found" }),
     ).toBeVisible();
+
+    // Short pages still anchor the footer at the bottom of the surface container
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const searchFooterBox = await page.locator("footer").boundingBox();
+    expect(searchFooterBox).not.toBeNull();
+    expect((searchFooterBox?.y ?? 0) + (searchFooterBox?.height ?? 0)).toBeGreaterThanOrEqual(750);
   });
 
   test("executes inline and standalone playground code inside isolated null-origin iframe", async ({
@@ -219,6 +225,23 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
     expect(navRectsBeforeScroll.headerTop).toBe(0);
     expect(navRectsBeforeScroll.asideTop).toBe(64);
     expect(navRectsAfterScroll).toEqual(navRectsBeforeScroll);
+
+    // Persistent 28px corner masks stay fixed around <main> edges during scroll
+    const cornerMaskCountWhileScrolled = await page.evaluate(() => {
+      return Array.from(document.querySelectorAll("svg")).filter((svg) => {
+        const rect = svg.getBoundingClientRect();
+        const cs = getComputedStyle(svg);
+        const parentCs = svg.parentElement ? getComputedStyle(svg.parentElement) : cs;
+        const isFixed = cs.position === "fixed" || parentCs.position === "fixed";
+        return (
+          isFixed &&
+          Math.round(rect.width) === 28 &&
+          Math.round(rect.height) === 28 &&
+          (Math.round(rect.top) === 64 || Math.round(rect.bottom) === 784)
+        );
+      }).length;
+    });
+    expect(cornerMaskCountWhileScrolled).toBe(4);
     await page.evaluate(() => window.scrollTo(0, 0));
 
     // Keyboard Tab focuses skip-to-main-content first

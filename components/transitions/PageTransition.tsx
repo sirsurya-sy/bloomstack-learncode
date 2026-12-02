@@ -24,9 +24,8 @@ function FrozenRouter({ children }: { children: ReactNode }) {
 }
 
 /**
- * Animates client-side route transitions inside the public layout with a
- * smooth bottom-to-top reveal on entry and quick fade on exit, bypassing
- * initial page loads, reloads, and reduced-motion preferences.
+ * Coordinates smooth route handoffs across public pages without swipe clipping,
+ * letting each page's fade-up reveal choreography lead cleanly.
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname() || "/";
@@ -39,31 +38,20 @@ export function PageTransition({ children }: { children: ReactNode }) {
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={pathname}
-        initial={
-          shouldAnimate
-            ? { opacity: 0, clipPath: "inset(100% 0% 0% 0%)" }
-            : false
-        }
-        animate={
-          prefersReducedMotion
-            ? { opacity: 1 }
-            : {
-                opacity: 1,
-                clipPath: "inset(0% 0% 0% 0%)",
-                transitionEnd: { clipPath: "none" },
-              }
-        }
+        className="w-full"
+        initial={shouldAnimate ? { opacity: 0 } : false}
+        animate={{ opacity: 1 }}
         exit={
           prefersReducedMotion
             ? { opacity: 0, transition: { duration: 0.01 } }
             : {
                 opacity: 0,
-                transition: { duration: 0.2, ease: TRANSITION_EASE },
+                transition: { duration: 0.16, ease: TRANSITION_EASE },
               }
         }
         transition={
           shouldAnimate
-            ? { duration: 0.4, ease: TRANSITION_EASE }
+            ? { duration: 0.25, ease: TRANSITION_EASE }
             : { duration: 0 }
         }
       >

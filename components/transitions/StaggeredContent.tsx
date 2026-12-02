@@ -21,9 +21,9 @@ export interface StaggeredContentProps {
 export function StaggeredContent({
   children,
   delayPerItem = 0.1,
-  baseDelay = 0,
+  baseDelay = 0.1,
   variant = "fadeUp",
-  duration = 0.25,
+  duration = 0.5,
   className,
 }: StaggeredContentProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -45,7 +45,7 @@ export function StaggeredContent({
       ? { opacity: 0, x: -16, y: 0 }
       : variant === "fade"
         ? { opacity: 0, x: 0, y: 0 }
-        : { opacity: 0, x: 0, y: 12 };
+        : { opacity: 0, x: 0, y: 24 };
 
   const itemVariants: Variants = {
     hidden: hiddenState,
@@ -89,8 +89,8 @@ export interface LessonMotionBlockProps {
  */
 export function LessonMotionBlock({
   children,
-  delay = 0,
-  duration = 0.2,
+  delay = 0.1,
+  duration = 0.5,
   variant = "fadeUp",
   className,
 }: LessonMotionBlockProps) {
@@ -104,7 +104,7 @@ export function LessonMotionBlock({
     hidden:
       variant === "fade"
         ? { opacity: 0 }
-        : { opacity: 0, y: 10 },
+        : { opacity: 0, y: 24 },
     visible: {
       opacity: 1,
       y: 0,
@@ -153,14 +153,14 @@ export function MdxHeadingReveal({
     <Tag
       id={id}
       className={className}
-      initial={prefersReducedMotion ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={
         prefersReducedMotion
           ? { duration: 0 }
           : {
-              duration: 0.2,
-              delay: 0.22 + Math.min(index, 12) * 0.05,
+              duration: 0.5,
+              delay: 0.25 + Math.min(index, 12) * 0.06,
               ease: STANDARD_EASE,
             }
       }

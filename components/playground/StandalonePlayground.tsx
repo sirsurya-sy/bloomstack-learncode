@@ -13,6 +13,7 @@ import {
   M3Snackbar,
   M3Tabs,
 } from "@/components/m3";
+import { ScrollReveal } from "@/components/transitions/ScrollReveal";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
@@ -126,59 +127,61 @@ export function StandalonePlayground({
       className={
         fullscreen
           ? "fixed inset-0 z-50 flex flex-col gap-4 overflow-y-auto bg-[var(--md-sys-color-background)] p-4 sm:p-6"
-          : "mx-auto flex max-w-6xl flex-col gap-5"
+          : "mx-auto flex w-full max-w-6xl flex-col gap-5"
       }
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="md-typescale-headline-small">
-            {dictionary.playground.title}
-          </h1>
-          <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
-            {dictionary.playground.sandboxNotice}
-          </p>
-        </div>
+      <ScrollReveal delay={fullscreen ? 0 : 100}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="md-typescale-headline-small">
+              {dictionary.playground.title}
+            </h1>
+            <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+              {dictionary.playground.sandboxNotice}
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <M3Select
-            label={dictionary.playground.presetLabel}
-            value={presetId}
-            options={presets.map((p) => ({ value: p.id, label: p.label }))}
-            onValueChange={applyPreset}
-          />
-          <M3Button variant="filled" leadingIcon="play_arrow" onClick={runCode}>
-            {dictionary.playground.runButton}
-          </M3Button>
-          <M3Button variant="outlined" leadingIcon="refresh" onClick={resetCode}>
-            {dictionary.playground.resetButton}
-          </M3Button>
-          <M3Button
-            variant="tonal"
-            leadingIcon="content_copy"
-            onClick={() => void copyAll()}
-          >
-            {dictionary.playground.copyButton}
-          </M3Button>
-          <M3IconButton
-            icon={fullscreen ? "fullscreen_exit" : "fullscreen"}
-            ariaLabel={
-              fullscreen
-                ? dictionary.playground.fullscreenExit
-                : dictionary.playground.fullscreenEnter
-            }
-            onClick={() => setFullscreen((prev) => !prev)}
-          />
-          {!fullscreen ? (
-            <M3Button
-              variant="text"
-              href={localePath(locale, "/learn")}
-              leadingIcon="menu_book"
-            >
-              {dictionary.playground.backToLessons}
+          <div className="flex flex-wrap items-center gap-2">
+            <M3Select
+              label={dictionary.playground.presetLabel}
+              value={presetId}
+              options={presets.map((p) => ({ value: p.id, label: p.label }))}
+              onValueChange={applyPreset}
+            />
+            <M3Button variant="filled" leadingIcon="play_arrow" onClick={runCode}>
+              {dictionary.playground.runButton}
             </M3Button>
-          ) : null}
+            <M3Button variant="outlined" leadingIcon="refresh" onClick={resetCode}>
+              {dictionary.playground.resetButton}
+            </M3Button>
+            <M3Button
+              variant="tonal"
+              leadingIcon="content_copy"
+              onClick={() => void copyAll()}
+            >
+              {dictionary.playground.copyButton}
+            </M3Button>
+            <M3IconButton
+              icon={fullscreen ? "fullscreen_exit" : "fullscreen"}
+              ariaLabel={
+                fullscreen
+                  ? dictionary.playground.fullscreenExit
+                  : dictionary.playground.fullscreenEnter
+              }
+              onClick={() => setFullscreen((prev) => !prev)}
+            />
+            {!fullscreen ? (
+              <M3Button
+                variant="text"
+                href={localePath(locale, "/learn")}
+                leadingIcon="menu_book"
+              >
+                {dictionary.playground.backToLessons}
+              </M3Button>
+            ) : null}
+          </div>
         </div>
-      </div>
+      </ScrollReveal>
 
       {status === "running" ? (
         <M3LinearProgress
@@ -188,41 +191,49 @@ export function StandalonePlayground({
       ) : null}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <M3Card variant="outlined" className="space-y-3 p-4 lg:col-span-6">
-          <M3Tabs
-            tabs={tabs}
-            activeIndex={activeTab}
-            onTabChange={setActiveTab}
-            ariaLabel={dictionary.playground.title}
-          />
-          {activeTab === 0 ? (
-            <LazyMonacoEditor
-              language="html"
-              value={html}
-              onChange={setHtml}
-              height={fullscreen ? "62dvh" : "380px"}
-              ariaLabel="HTML code"
+        <ScrollReveal
+          delay={fullscreen ? 0 : 180}
+          className="flex flex-col lg:col-span-6"
+        >
+          <M3Card variant="outlined" className="flex-1 space-y-3 p-4">
+            <M3Tabs
+              tabs={tabs}
+              activeIndex={activeTab}
+              onTabChange={setActiveTab}
+              ariaLabel={dictionary.playground.title}
             />
-          ) : activeTab === 1 ? (
-            <LazyMonacoEditor
-              language="css"
-              value={css}
-              onChange={setCss}
-              height={fullscreen ? "62dvh" : "380px"}
-              ariaLabel="CSS code"
-            />
-          ) : (
-            <LazyMonacoEditor
-              language="javascript"
-              value={js}
-              onChange={setJs}
-              height={fullscreen ? "62dvh" : "380px"}
-              ariaLabel="JavaScript code"
-            />
-          )}
-        </M3Card>
+            {activeTab === 0 ? (
+              <LazyMonacoEditor
+                language="html"
+                value={html}
+                onChange={setHtml}
+                height={fullscreen ? "62dvh" : "380px"}
+                ariaLabel="HTML code"
+              />
+            ) : activeTab === 1 ? (
+              <LazyMonacoEditor
+                language="css"
+                value={css}
+                onChange={setCss}
+                height={fullscreen ? "62dvh" : "380px"}
+                ariaLabel="CSS code"
+              />
+            ) : (
+              <LazyMonacoEditor
+                language="javascript"
+                value={js}
+                onChange={setJs}
+                height={fullscreen ? "62dvh" : "380px"}
+                ariaLabel="JavaScript code"
+              />
+            )}
+          </M3Card>
+        </ScrollReveal>
 
-        <div className="flex flex-col gap-4 lg:col-span-6">
+        <ScrollReveal
+          delay={fullscreen ? 0 : 260}
+          className="flex flex-col gap-4 lg:col-span-6"
+        >
           <M3Card variant="outlined" className="space-y-2 p-4">
             <div className="flex items-center justify-between text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
               <span className="inline-flex items-center gap-1.5">
@@ -295,7 +306,7 @@ export function StandalonePlayground({
               )}
             </div>
           </M3Card>
-        </div>
+        </ScrollReveal>
       </div>
 
       <M3Snackbar

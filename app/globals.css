@@ -1,0 +1,141 @@
+@import "tailwindcss";
+@import "@fontsource-variable/roboto-flex/index.css";
+@import "@fontsource/roboto-mono/400.css";
+@import "@fontsource/roboto-mono/500.css";
+@import "@fontsource/roboto-mono/700.css";
+@import "material-symbols/outlined.css";
+@import "@material/web/typography/md-typescale-styles.css";
+
+:root {
+  --md-ref-typeface-brand: "Roboto Flex Variable", system-ui, -apple-system, sans-serif;
+  --md-ref-typeface-plain: "Roboto Flex Variable", system-ui, -apple-system, sans-serif;
+  --md-ref-typeface-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-full: 9999px;
+
+  --md-motion-easing-standard: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html,
+body {
+  background-color: var(--md-sys-color-background);
+  color: var(--md-sys-color-on-background);
+  font-family: var(--md-ref-typeface-plain);
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--md-ref-typeface-mono);
+}
+
+/* Prevent FOUC before @material/web custom elements define on the client */
+md-filled-button:not(:defined),
+md-filled-tonal-button:not(:defined),
+md-outlined-button:not(:defined),
+md-text-button:not(:defined),
+md-elevated-button:not(:defined),
+md-icon-button:not(:defined),
+md-outlined-text-field:not(:defined),
+md-outlined-select:not(:defined) {
+  visibility: hidden;
+}
+
+.m3-nav-list {
+  --md-list-container-color: transparent;
+}
+
+.m3-skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 60;
+  padding: 0.625rem 1rem;
+  border-radius: var(--md-sys-shape-corner-medium);
+  background-color: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+  transition:
+    opacity 150ms var(--md-motion-easing-standard),
+    transform 150ms var(--md-motion-easing-standard);
+}
+
+.m3-skip-link:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.m3-snackbar {
+  background-color: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  animation: m3-enter-up 180ms var(--md-motion-easing-standard) both;
+}
+
+.m3-scrim {
+  animation: m3-fade-in 180ms ease both;
+}
+
+.m3-drawer-panel {
+  animation: m3-slide-in-start 250ms var(--md-motion-easing-standard) both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .m3-hover-surface {
+    transition: opacity 140ms ease, transform 140ms ease;
+  }
+  .m3-hover-surface:hover {
+    opacity: 0.96;
+  }
+}
+
+@keyframes m3-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes m3-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes m3-slide-in-start {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-skip-link,
+  .m3-snackbar,
+  .m3-drawer-panel,
+  .m3-hover-surface {
+    animation-name: m3-fade-in;
+    animation-duration: 120ms;
+    transition-property: opacity;
+    transition-duration: 120ms;
+    transform: none !important;
+  }
+}

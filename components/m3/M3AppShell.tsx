@@ -1,0 +1,280 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+
+import { M3Icon } from "./M3Icon";
+import { M3IconButton } from "./M3IconButton";
+import { useMaterialWebElement } from "./register";
+import { M3ThemeToggle, type ThemeMode } from "./ThemeProvider";
+
+const loadList = () => import("@material/web/list/list.js");
+const loadListItem = () => import("@material/web/list/list-item.js");
+
+export interface M3NavItem {
+  id: string;
+  label: string;
+  icon: string;
+  href: string;
+  active?: boolean;
+}
+
+export interface M3AppShellProps {
+  navItems: readonly M3NavItem[];
+  brandHref?: string;
+  brandTitle?: string;
+  skipToMainLabel?: string;
+  openMenuLabel?: string;
+  closeMenuLabel?: string;
+  navigationAriaLabel?: string;
+  themeLabels?: Record<ThemeMode, string>;
+  headerActions?: ReactNode;
+  children: ReactNode;
+}
+
+function M3DrawerList({
+  items,
+  onNavigate,
+}: {
+  items: readonly M3NavItem[];
+  onNavigate?: () => void;
+}) {
+  const listDefined = useMaterialWebElement("md-list", loadList);
+  const itemDefined = useMaterialWebElement("md-list-item", loadListItem);
+  const defined = listDefined && itemDefined;
+
+  if (!defined) {
+    return (
+      <ul className="flex flex-col gap-1 px-3 py-2">
+        {items.map((item) => (
+          <li key={item.id}>
+            <a
+              href={item.href}
+              aria-current={item.active ? "page" : undefined}
+              onClick={onNavigate}
+              className={`flex h-12 items-center gap-3 rounded-full px-4 text-sm font-medium ${
+                item.active
+                  ? "bg-[var(--md-sys-color-secondary-container)] font-semibold text-[var(--md-sys-color-on-secondary-container)]"
+                  : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-high)]"
+              }`}
+            >
+              <M3Icon name={item.icon} />
+              <span>{item.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  return (
+    <md-list className="m3-nav-list px-3 py-2">
+      {items.map((item) => (
+        <md-list-item
+          key={item.id}
+          type="link"
+          href={item.href}
+          aria-current={item.active ? "page" : undefined}
+          onClick={onNavigate}
+          className={`mb-1 rounded-full ${
+            item.active
+              ? "bg-[var(--md-sys-color-secondary-container)] font-semibold text-[var(--md-sys-color-on-secondary-container)]"
+              : ""
+          }`}
+        >
+          <M3Icon slot="start" name={item.icon} />
+          <div slot="headline">{item.label}</div>
+        </md-list-item>
+      ))}
+    </md-list>
+  );
+}
+
+export function M3AppShell({
+  navItems,
+  brandHref = "/",
+  brandTitle = "BloomStack",
+  skipToMainLabel = "Skip to main content",
+  openMenuLabel = "Open navigation menu",
+  closeMenuLabel = "Close navigation menu",
+  navigationAriaLabel = "Primary navigation",
+  themeLabels,
+  headerActions,
+  children,
+}: M3AppShellProps) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDrawerOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen]);
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-[var(--md-sys-color-surface-container)] text-[var(--md-sys-color-on-surface)]">
+      <a href="#main-content" className="m3-skip-link">
+        {skipToMainLabel}
+      </a>
+
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 bg-[var(--md-sys-color-surface-container)] px-3 sm:px-5">
+        <div className="flex items-center gap-2">
+          <div className="lg:hidden">
+            <M3IconButton
+              icon={drawerOpen ? "menu_open" : "menu"}
+              ariaLabel={drawerOpen ? closeMenuLabel : openMenuLabel}
+              ariaExpanded={drawerOpen}
+              onClick={() => setDrawerOpen((prev) => !prev)}
+            />
+          </div>
+          <a
+            href={brandHref}
+            className="inline-flex items-center gap-2.5 rounded-full px-2 py-1 text-[var(--md-sys-color-on-surface)] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/material/bloomstack-mark.svg"
+              alt=""
+              width={32}
+              height={32}
+              className="h-8 w-8 shrink-0"
+            />
+            <span className="md-typescale-title-large font-semibold tracking-tight text-[var(--md-sys-color-primary)]">
+              {brandTitle}
+            </span>
+          </a>
+        </div>
+
+        <div className="flex items-center gap-1 sm:gap-2">
+          {headerActions}
+          <M3ThemeToggle labels={themeLabels} />
+        </div>
+      </header>
+
+      <div className="flex flex-1 gap-0 px-0 pb-16 sm:gap-4 sm:px-4 sm:pb-4">
+        {/* Tablet navigation rail */}
+        <nav
+          aria-label={navigationAriaLabel}
+          className="hidden w-20 shrink-0 flex-col items-center gap-2 py-2 sm:flex lg:hidden"
+        >
+          {navItems.map((item) => (
+            <a
+              key={item.id}
+              href={item.href}
+              aria-current={item.active ? "page" : undefined}
+              className="group flex w-full flex-col items-center gap-1 py-1 text-center no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
+            >
+              <span
+                className={`inline-flex h-8 w-14 items-center justify-center rounded-full ${
+                  item.active
+                    ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+                    : "text-[var(--md-sys-color-on-surface-variant)]"
+                }`}
+              >
+                <M3Icon name={item.icon} />
+              </span>
+              <span
+                className={`md-typescale-label-medium truncate px-1 ${
+                  item.active
+                    ? "font-semibold text-[var(--md-sys-color-on-surface)]"
+                    : "text-[var(--md-sys-color-on-surface-variant)]"
+                }`}
+              >
+                {item.label}
+              </span>
+            </a>
+          ))}
+        </nav>
+
+        {/* Desktop permanent navigation drawer */}
+        <aside
+          aria-label={navigationAriaLabel}
+          className="hidden w-64 shrink-0 flex-col py-2 lg:flex"
+        >
+          <nav>
+            <M3DrawerList items={navItems} />
+          </nav>
+        </aside>
+
+        {/* Mobile/tablet modal navigation drawer */}
+        {drawerOpen ? (
+          <div className="fixed inset-0 z-40 flex lg:hidden">
+            <div
+              className="m3-scrim fixed inset-0 bg-black/40"
+              aria-hidden="true"
+              onClick={() => setDrawerOpen(false)}
+            />
+            <aside
+              ref={drawerRef}
+              aria-label={navigationAriaLabel}
+              className="m3-drawer-panel relative z-10 flex h-full w-72 max-w-[85vw] flex-col rounded-r-[28px] bg-[var(--md-sys-color-surface-container-low)] py-4 shadow-xl"
+            >
+              <div className="mb-2 flex items-center justify-between px-4">
+                <span className="md-typescale-title-medium text-[var(--md-sys-color-primary)]">
+                  {brandTitle}
+                </span>
+                <M3IconButton
+                  icon="close"
+                  ariaLabel={closeMenuLabel}
+                  onClick={() => setDrawerOpen(false)}
+                />
+              </div>
+              <nav className="flex-1 overflow-y-auto">
+                <M3DrawerList
+                  items={navItems}
+                  onNavigate={() => setDrawerOpen(false)}
+                />
+              </nav>
+            </aside>
+          </div>
+        ) : null}
+
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="min-w-0 flex-1 bg-[var(--md-sys-color-surface)] px-4 py-6 text-[var(--md-sys-color-on-surface)] outline-none sm:rounded-[28px] sm:px-8 sm:py-8"
+        >
+          {children}
+        </main>
+      </div>
+
+      {/* Mobile bottom navigation bar */}
+      <nav
+        aria-label={navigationAriaLabel}
+        className="fixed inset-x-0 bottom-0 z-30 flex h-16 items-center justify-around border-t border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] px-2 sm:hidden"
+      >
+        {navItems.slice(0, 4).map((item) => (
+          <a
+            key={item.id}
+            href={item.href}
+            aria-current={item.active ? "page" : undefined}
+            className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-1 text-center no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
+          >
+            <span
+              className={`inline-flex h-7 w-14 items-center justify-center rounded-full ${
+                item.active
+                  ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+                  : "text-[var(--md-sys-color-on-surface-variant)]"
+              }`}
+            >
+              <M3Icon name={item.icon} />
+            </span>
+            <span
+              className={`md-typescale-label-small max-w-full truncate ${
+                item.active
+                  ? "font-semibold text-[var(--md-sys-color-on-surface)]"
+                  : "text-[var(--md-sys-color-on-surface-variant)]"
+              }`}
+            >
+              {item.label}
+            </span>
+          </a>
+        ))}
+      </nav>
+    </div>
+  );
+}

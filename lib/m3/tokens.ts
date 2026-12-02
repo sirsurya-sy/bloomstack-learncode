@@ -6,7 +6,14 @@ import {
   SchemeTonalSpot,
 } from "@material/material-color-utilities";
 
-export const BLOOM_SOURCE_COLOR = "#356A45";
+import { BLOOM_SOURCE_COLOR } from "./presets";
+
+export {
+  BLOOM_SOURCE_COLOR,
+  M3_THEME_PRESETS,
+  normalizeHexColor,
+  type M3ThemePreset,
+} from "./presets";
 
 const colorRoleGetters = {
   background: MaterialDynamicColors.background,

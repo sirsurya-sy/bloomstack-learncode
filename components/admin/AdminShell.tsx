@@ -109,6 +109,7 @@ export function AdminShell({
   return (
     <M3AppShell
       navItems={navItems}
+      locale={locale}
       brandHref={queueHref}
       brandTitle={`${dictionary.brand.name} CMS`}
       skipToMainLabel={dictionary.nav.skipToMain}

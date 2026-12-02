@@ -9,6 +9,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
 
 import { LocaleSwitcher } from "./LocaleSwitcher";
+import { PublicFooter } from "./PublicFooter";
 
 export function PublicShell({
   locale,
@@ -81,6 +82,7 @@ export function PublicShell({
   return (
     <M3AppShell
       navItems={navItems}
+      locale={locale}
       brandHref={homeHref}
       brandTitle={dictionary.brand.name}
       skipToMainLabel={dictionary.nav.skipToMain}
@@ -90,7 +92,10 @@ export function PublicShell({
       themeLabels={dictionary.theme}
       headerActions={headerActions}
     >
-      {children}
+      <div className="flex min-h-full flex-col justify-between gap-14">
+        <div className="min-w-0">{children}</div>
+        <PublicFooter locale={locale} dictionary={dictionary} />
+      </div>
     </M3AppShell>
   );
 }

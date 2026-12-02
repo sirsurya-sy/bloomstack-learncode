@@ -27,6 +27,8 @@ export {
   type M3SelectOptionItem,
   type M3SelectProps,
 } from "./M3Select";
+export { BloomLogoMark } from "./BloomLogoMark";
+export { M3ColorSwatchRow } from "./M3ColorSwatchRow";
 export { M3Snackbar, type M3SnackbarProps } from "./M3Snackbar";
 export { M3Tabs, type M3TabItem } from "./M3Tabs";
 export {

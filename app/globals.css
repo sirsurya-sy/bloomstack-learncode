@@ -175,6 +175,11 @@ md-outlined-select:not(:defined) {
   animation: m3-slide-in-start 250ms var(--md-motion-easing-standard) both;
 }
 
+.m3-popover-enter {
+  transform-origin: top right;
+  animation: m3-popover-in 180ms var(--md-motion-easing-standard) both;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .m3-hover-surface {
     transition: opacity 140ms ease, transform 140ms ease;
@@ -215,10 +220,22 @@ md-outlined-select:not(:defined) {
   }
 }
 
+@keyframes m3-popover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .m3-skip-link,
   .m3-snackbar,
   .m3-drawer-panel,
+  .m3-popover-enter,
   .m3-hover-surface {
     animation-name: m3-fade-in;
     animation-duration: 120ms;

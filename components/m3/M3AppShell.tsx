@@ -4,11 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import type { Locale } from "@/lib/i18n/locales";
+
+import { BloomLogoMark } from "./BloomLogoMark";
 import { M3Icon } from "./M3Icon";
 import { M3IconButton } from "./M3IconButton";
 import { isInternalHref, shouldHandleClientNavigation } from "./navigation";
 import { useMaterialWebElement } from "./register";
-import { M3ThemeToggle, type ThemeMode } from "./ThemeProvider";
+import { M3ThemeToggle } from "./ThemeProvider";
 
 const loadList = () => import("@material/web/list/list.js");
 const loadListItem = () => import("@material/web/list/list-item.js");
@@ -23,13 +27,14 @@ export interface M3NavItem {
 
 export interface M3AppShellProps {
   navItems: readonly M3NavItem[];
+  locale?: Locale;
   brandHref?: string;
   brandTitle?: string;
   skipToMainLabel?: string;
   openMenuLabel?: string;
   closeMenuLabel?: string;
   navigationAriaLabel?: string;
-  themeLabels?: Record<ThemeMode, string>;
+  themeLabels?: Partial<Dictionary["theme"]>;
   headerActions?: ReactNode;
   children: ReactNode;
 }
@@ -128,6 +133,7 @@ function DefinedM3DrawerList({
 
 export function M3AppShell({
   navItems,
+  locale = "en",
   brandHref = "/",
   brandTitle = "BloomStack",
   skipToMainLabel = "Skip to main content",
@@ -172,29 +178,7 @@ export function M3AppShell({
             href={brandHref}
             className="inline-flex items-center gap-2.5 rounded-full px-2 py-1 text-[var(--md-sys-color-on-surface)] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
           >
-            <svg
-              width={30}
-              height={30}
-              viewBox="0 0 64 64"
-              fill="none"
-              aria-hidden="true"
-              className="h-7 w-7 shrink-0"
-            >
-              <path
-                d="M26 10C20 10 18 13 18 18V26C18 30 14 32 11 32C14 32 18 34 18 38V46C18 51 20 54 26 54"
-                stroke="var(--md-sys-color-primary)"
-                strokeWidth="6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M38 10C44 10 46 13 46 18V26C46 30 50 32 53 32C50 32 46 34 46 38V46C46 51 44 54 38 54"
-                stroke="var(--md-sys-color-primary)"
-                strokeWidth="6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <BloomLogoMark size={30} className="h-7 w-7 shrink-0" />
             <span className="md-typescale-title-large font-semibold tracking-tight text-[var(--md-sys-color-primary)]">
               {brandTitle}
             </span>
@@ -203,7 +187,7 @@ export function M3AppShell({
 
         <div className="flex items-center gap-1 sm:gap-2">
           {headerActions}
-          <M3ThemeToggle labels={themeLabels} />
+          <M3ThemeToggle locale={locale} labels={themeLabels} />
         </div>
       </header>
 

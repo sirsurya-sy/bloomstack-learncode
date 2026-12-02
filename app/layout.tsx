@@ -54,6 +54,20 @@ const themeInitScript = `
     if (m === 'light' || m === 'dark') {
       document.documentElement.dataset.theme = m;
     }
+    var c = localStorage.getItem('bloomstack-source-color');
+    var css = localStorage.getItem('bloomstack-theme-css');
+    if (c && css && /^#[0-9a-f]{6}$/i.test(c)) {
+      var custom = document.getElementById('m3-theme-custom');
+      if (!custom) {
+        custom = document.createElement('style');
+        custom.id = 'm3-theme-custom';
+        document.head.appendChild(custom);
+      }
+      custom.textContent = css;
+      document.documentElement.dataset.sourceColor = c.toUpperCase();
+    } else {
+      document.documentElement.dataset.sourceColor = '#356A45';
+    }
   } catch (_) {}
 })();
 `;

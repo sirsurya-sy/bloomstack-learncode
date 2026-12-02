@@ -222,15 +222,89 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
     });
     expect(focusedHref).toBe("#main-content");
 
-    // Theme toggle cycles system -> light -> dark and persists across reload
+    // Combined Theme Menu switches Light/Dark mode + dynamic Material You seed color and persists
+    const initialPrimary = await page.evaluate(() =>
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--md-sys-color-primary")
+        .trim()
+        .toLowerCase(),
+    );
+
     const themeToggle = page.getByRole("button", { name: /Theme:/i });
     await themeToggle.click();
+    const themeMenu = page.getByRole("menu");
+    await expect(themeMenu).toBeVisible();
+
+    await themeMenu.getByRole("menuitemradio", { name: /^Light$/i }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await themeToggle.click();
+
+    await themeMenu.getByRole("menuitemradio", { name: /^Dark$/i }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+    await themeMenu.getByRole("button", { name: "Ocean Blue", exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-source-color",
+      "#2563EB",
+    );
+
+    await page.keyboard.press("Escape");
+    await expect(themeMenu).toBeHidden();
 
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-source-color",
+      "#2563EB",
+    );
+
+    const updatedPrimary = await page.evaluate(() =>
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--md-sys-color-primary")
+        .trim()
+        .toLowerCase(),
+    );
+    expect(updatedPrimary).not.toBe(initialPrimary);
+
+    // Interactive footer renders canvas mouse layer cleanly without blocking navigation
+    const footer = page.locator("footer");
+    await footer.scrollIntoViewIfNeeded();
+    await expect(footer).toBeVisible();
+
+    const footerCanvas = page.getByTestId("footer-mouse-canvas");
+    await expect(footerCanvas).toBeVisible();
+    const canvasBox = await footerCanvas.boundingBox();
+    expect(canvasBox).not.toBeNull();
+    expect(canvasBox!.width).toBeGreaterThan(200);
+    expect(canvasBox!.height).toBeGreaterThan(100);
+
+    await page.mouse.move(canvasBox!.x + 80, canvasBox!.y + 60);
+    await page.mouse.move(canvasBox!.x + 260, canvasBox!.y + 90, { steps: 6 });
+
+    await expect(footer.getByText("Ocean Blue")).toBeVisible();
+    await footer
+      .getByRole("button", { name: "Wild Berry", exact: true })
+      .click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-source-color",
+      "#B8336A",
+    );
+    await expect(footer.getByText("Wild Berry")).toBeVisible();
+
+    const berryPrimary = await page.evaluate(() =>
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--md-sys-color-primary")
+        .trim()
+        .toLowerCase(),
+    );
+    expect(berryPrimary).not.toBe(updatedPrimary);
+
+    await footer
+      .getByRole("button", { name: "Bloom Green", exact: true })
+      .click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-source-color",
+      "#356A45",
+    );
 
     // Responsive overflow check across phone, tablet, and desktop
     for (const viewport of [

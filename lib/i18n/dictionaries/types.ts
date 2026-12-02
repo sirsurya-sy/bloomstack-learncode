@@ -18,6 +18,20 @@ export interface Dictionary {
     system: string;
     light: string;
     dark: string;
+    menuButtonLabel: string;
+    appearanceHeading: string;
+    modeSystemShort: string;
+    modeLightShort: string;
+    modeDarkShort: string;
+    paletteHeading: string;
+    customColorLabel: string;
+    resetColorLabel: string;
+  };
+  footer: {
+    interactiveHint: string;
+    navigationHeading: string;
+    activeThemeLabel: string;
+    techStackNote: string;
   };
   locale: {
     switchLabel: string;

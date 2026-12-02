@@ -1,0 +1,183 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("Public learning journey, playground sandbox, theme & responsiveness", () => {
+  test("navigates locale switch, missing translation fallback, lesson reader, and search without sign-in", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/en$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(
+      page.getByRole("heading", { name: "Learn the web clearly, step by step" }),
+    ).toBeVisible();
+
+    // Switch language to Indonesian via header control
+    await page
+      .getByRole("link", { name: /Switch language: Indonesia/i })
+      .click();
+    await expect(page).toHaveURL(/\/id$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "id");
+
+    // Partial translation must show an explicit localized notice (no English leakage)
+    await page.goto("/id/learn/css/css-flexbox-layout");
+    await expect(
+      page.getByRole("heading", {
+        name: "Terjemahan bahasa Indonesia belum diterbitkan",
+      }),
+    ).toBeVisible();
+    await expect(page.locator("text=Flexible Layouts with Flexbox")).toHaveCount(0);
+
+    // Follow link to available published EN translation
+    await page
+      .getByRole("link", { name: /Baca versi terbit dalam bahasa English/i })
+      .click();
+    await expect(page).toHaveURL(/\/en\/learn\/css\/css-flexbox-layout/);
+    await expect(
+      page.getByRole("heading", { name: "Flexible Layouts with Flexbox" }),
+    ).toBeVisible();
+
+    // Public search from Home excludes draft/in_review/archived lessons
+    await page.goto("/en");
+    await page.waitForFunction(() =>
+      Boolean(customElements.get("md-outlined-text-field")),
+    );
+    const searchInput = page
+      .getByRole("searchbox", { name: "Search" })
+      .or(page.getByRole("textbox", { name: "Search" }))
+      .first();
+    await searchInput.fill("event");
+    await page.locator("form").getByRole("button", { name: "Search" }).click();
+
+    await expect(page).toHaveURL(/\/en\/search\?q=event/);
+    await expect(
+      page.getByRole("heading", {
+        name: /Handling User Events with addEventListener/i,
+      }),
+    ).toBeVisible();
+
+    await page.goto("/en/search?q=css-grid-basics");
+    await expect(
+      page.getByRole("heading", { name: "No published results found" }),
+    ).toBeVisible();
+  });
+
+  test("executes inline and standalone playground code inside isolated null-origin iframe", async ({
+    page,
+  }) => {
+    // Inline playground on JS events lesson
+    await page.goto("/en/learn/javascript/js-event-listeners");
+    await page.waitForFunction(() =>
+      Boolean(customElements.get("md-filled-button")),
+    );
+
+    const runButton = page.getByRole("button", { name: "Run" }).first();
+    await runButton.click();
+
+    const frameEl = page.locator('iframe[title="Sandboxed preview"]');
+    await expect(frameEl).toBeVisible();
+    const sandboxAttr = await frameEl.getAttribute("sandbox");
+    expect(sandboxAttr).toBe("allow-scripts");
+    expect(sandboxAttr).not.toContain("allow-same-origin");
+
+    const sandboxFrame = page.frameLocator('iframe[title="Sandboxed preview"]');
+    const counterBtn = sandboxFrame.locator("#inc");
+    await expect(counterBtn).toHaveText("Count: 0");
+    await counterBtn.click();
+    await expect(counterBtn).toHaveText("Count: 1");
+
+    // Reset restores placeholder preview
+    await page.getByRole("button", { name: "Reset" }).first().click();
+    await expect(frameEl).toHaveCount(0);
+
+    // Standalone workspace isolates cookies and parent DOM access
+    await page.goto("/en/playground?lesson=js-event-listeners");
+    await page.waitForFunction(() =>
+      Boolean(customElements.get("md-filled-button")),
+    );
+    await page.evaluate(() => {
+      document.cookie = "bloom_host_probe=secret_cookie; path=/";
+    });
+    await page.getByRole("button", { name: "Run" }).click();
+
+    const workspaceFrameEl = page.locator('iframe[title="Sandboxed preview"]');
+    await expect(workspaceFrameEl).toBeVisible();
+    const workspaceFrame = page.frameLocator('iframe[title="Sandboxed preview"]');
+    await expect(workspaceFrame.locator("#inc")).toHaveText("Count: 0");
+
+    const isolation = await workspaceFrame.locator("body").evaluate(() => {
+      let parentBlocked = false;
+      try {
+        void window.top?.document.cookie;
+      } catch {
+        parentBlocked = true;
+      }
+      let cookieBlockedOrEmpty = false;
+      try {
+        cookieBlockedOrEmpty = !document.cookie.includes("bloom_host_probe");
+      } catch {
+        cookieBlockedOrEmpty = true;
+      }
+      return {
+        originIsNull: window.origin === "null",
+        parentBlocked,
+        cookieBlockedOrEmpty,
+      };
+    });
+
+    expect(isolation.originIsNull).toBe(true);
+    expect(isolation.parentBlocked).toBe(true);
+    expect(isolation.cookieBlockedOrEmpty).toBe(true);
+  });
+
+  test("persists light/dark theme, supports reduced motion, fits mobile/tablet/desktop, and exposes skip link on Tab", async ({
+    page,
+  }) => {
+    await page.goto("/en");
+    await page.waitForFunction(() =>
+      Boolean(customElements.get("md-icon-button")),
+    );
+
+    // Keyboard Tab focuses skip-to-main-content first
+    await page.keyboard.press("Tab");
+    const focusedHref = await page.evaluate(() => {
+      const active = document.activeElement as HTMLAnchorElement | null;
+      return active?.getAttribute("href") ?? null;
+    });
+    expect(focusedHref).toBe("#main-content");
+
+    // Theme toggle cycles system -> light -> dark and persists across reload
+    const themeToggle = page.getByRole("button", { name: /Theme:/i });
+    await themeToggle.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await themeToggle.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+    // Responsive overflow check across phone, tablet, and desktop
+    for (const viewport of [
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+      { width: 1280, height: 800 },
+    ]) {
+      await page.setViewportSize(viewport);
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth >
+          document.documentElement.clientWidth,
+      );
+      expect(overflow).toBe(false);
+    }
+
+    // Reduced motion zeroes transitions/animations cleanly
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const maxTransitionSeconds = await page.evaluate(() => {
+      const style = getComputedStyle(document.body);
+      const parseDuration = (val: string) =>
+        Number.parseFloat(val.replace("ms", "").replace("s", "")) || 0;
+      return parseDuration(style.transitionDuration);
+    });
+    expect(maxTransitionSeconds).toBeLessThanOrEqual(0.02);
+  });
+});

@@ -1,0 +1,84 @@
+import { createServerClient } from "@supabase/ssr";
+import { eq } from "drizzle-orm";
+import { cookies } from "next/headers";
+
+import { getDb } from "@/db";
+import { userRoles } from "@/db/schema";
+import { getServerEnv } from "@/lib/env";
+import type { Permission } from "@/lib/permissions/rbac";
+
+import { requirePermissionForUser } from "./guards";
+import { verifyLocalDevSessionToken } from "./local-dev-token";
+import { SESSION_COOKIE_NAME, type AuthUser } from "./types";
+
+async function resolveSupabaseUser(): Promise<AuthUser | null> {
+  const env = getServerEnv();
+  if (!env.NEXT_PUBLIC_SUPABASE_URL || !env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return null;
+  }
+
+  const cookieStore = await cookies();
+  const supabase = createServerClient(
+    env.NEXT_PUBLIC_SUPABASE_URL,
+    env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet) {
+          try {
+            for (const { name, value, options } of cookiesToSet) {
+              cookieStore.set(name, value, options);
+            }
+          } catch {
+            // Read-only cookie store in Server Component render context.
+          }
+        },
+      },
+    },
+  );
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user || !user.email) return null;
+
+  const db = getDb();
+  const [assigned] = await db
+    .select()
+    .from(userRoles)
+    .where(eq(userRoles.userId, user.id))
+    .limit(1);
+
+  return {
+    id: user.id,
+    email: user.email,
+    displayName:
+      (user.user_metadata?.display_name as string | undefined) ?? user.email,
+    role: assigned?.roleId ?? "user",
+  };
+}
+
+export async function getSessionUser(): Promise<AuthUser | null> {
+  const env = getServerEnv();
+
+  if (env.AUTH_MODE === "supabase") {
+    return resolveSupabaseUser();
+  }
+
+  if (env.NODE_ENV === "production") {
+    throw new Error("AUTH_MODE=local-dev is prohibited in production.");
+  }
+
+  const cookieStore = await cookies();
+  const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  return verifyLocalDevSessionToken(rawToken);
+}
+
+export async function requireServerPermission(
+  permission: Permission,
+): Promise<AuthUser> {
+  const user = await getSessionUser();
+  return requirePermissionForUser(user, permission);
+}

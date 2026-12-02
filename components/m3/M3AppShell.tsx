@@ -59,21 +59,14 @@ function M3DrawerList({
               href={item.href}
               aria-current={item.active ? "page" : undefined}
               onClick={onNavigate}
-              className={`relative flex h-12 items-center gap-3 rounded-full px-4 text-sm font-medium ${
+              className={`flex h-12 items-center gap-3 rounded-full px-4 text-sm font-medium ${
                 item.active
                   ? "bg-[var(--md-sys-color-secondary-container)] font-semibold text-[var(--md-sys-color-on-secondary-container)]"
                   : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-high)]"
               }`}
             >
               <M3Icon name={item.icon} />
-              <span className="relative pb-0.5">
-                {item.label}
-                <span
-                  aria-hidden="true"
-                  className="m3-nav-underline !right-0 !bottom-0 !left-0"
-                  data-active={item.active ? "true" : "false"}
-                />
-              </span>
+              <span>{item.label}</span>
             </Link>
           </li>
         ))}
@@ -131,14 +124,7 @@ function DefinedM3DrawerList({
           }`}
         >
           <M3Icon slot="start" name={item.icon} />
-          <div slot="headline" className="relative inline-flex pb-0.5">
-            <span>{item.label}</span>
-            <span
-              aria-hidden="true"
-              className="m3-nav-underline !right-0 !bottom-0 !left-0"
-              data-active={item.active ? "true" : "false"}
-            />
-          </div>
+          <div slot="headline">{item.label}</div>
         </md-list-item>
       ))}
     </md-list>
@@ -216,7 +202,7 @@ export function M3AppShell({
               key={item.id}
               href={item.href}
               aria-current={item.active ? "page" : undefined}
-              className="group relative flex w-full flex-col items-center gap-1 py-1 text-center no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
+              className="group flex w-full flex-col items-center gap-1 py-1 text-center no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
             >
               <span
                 className={`inline-flex h-8 w-14 items-center justify-center rounded-full ${
@@ -236,11 +222,6 @@ export function M3AppShell({
               >
                 {item.label}
               </span>
-              <span
-                aria-hidden="true"
-                className="m3-nav-underline"
-                data-active={item.active ? "true" : "false"}
-              />
             </Link>
           ))}
         </nav>
@@ -307,7 +288,7 @@ export function M3AppShell({
             key={item.id}
             href={item.href}
             aria-current={item.active ? "page" : undefined}
-            className="relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-1 text-center no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
+            className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 py-1 text-center no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
           >
             <span
               className={`inline-flex h-7 w-14 items-center justify-center rounded-full ${
@@ -327,11 +308,6 @@ export function M3AppShell({
             >
               {item.label}
             </span>
-            <span
-              aria-hidden="true"
-              className="m3-nav-underline"
-              data-active={item.active ? "true" : "false"}
-            />
           </Link>
         ))}
       </nav>

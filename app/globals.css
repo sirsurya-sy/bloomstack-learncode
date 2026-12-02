@@ -356,24 +356,6 @@ md-outlined-select:not(:defined) {
   }
 }
 
-.m3-nav-underline {
-  position: absolute;
-  right: 16%;
-  bottom: 2px;
-  left: 16%;
-  height: 2.5px;
-  border-radius: 9999px;
-  pointer-events: none;
-  background-color: var(--md-sys-color-primary);
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform 250ms var(--md-motion-easing-standard);
-}
-
-.m3-nav-underline[data-active="true"] {
-  transform: scaleX(1);
-}
-
 @media (prefers-reduced-motion: reduce) {
   :root,
   body {
@@ -386,8 +368,7 @@ md-outlined-select:not(:defined) {
   .m3-popover-enter,
   .m3-hover-surface,
   .reveal-element,
-  .card-hover-lift,
-  .m3-nav-underline {
+  .card-hover-lift {
     animation-name: m3-fade-in;
     animation-duration: 120ms;
     transition-property: opacity;

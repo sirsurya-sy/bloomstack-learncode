@@ -297,10 +297,11 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
       "#356A45",
     );
 
-    // Scroll reveal marks revealed elements as visible and nav underline highlights active link
+    // Scroll reveal marks revealed elements as visible and nav item renders cleanly without underline
     await expect(
-      page.locator("aside .m3-nav-underline[data-active='true']").first(),
+      page.locator("aside md-list-item, aside a").first(),
     ).toBeVisible();
+    await expect(page.locator(".m3-nav-underline")).toHaveCount(0);
     await expect(page.locator(".reveal-element.is-revealed").first()).toBeVisible();
 
     const heroCtaRipple = page.locator(".m3-ripple-surface").first();

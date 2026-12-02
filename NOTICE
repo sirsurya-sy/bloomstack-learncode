@@ -1,0 +1,28 @@
+BloomStack Material You — Third-Party Notices
+
+This project incorporates Material Design 3 web components, color utilities,
+and SVG visual assets licensed under the Apache License, Version 2.0:
+
+1. Material Web (`material-components/material-web`)
+   Copyright Google LLC
+   https://github.com/material-components/material-web
+   License: Apache-2.0
+   Includes `@material/web` components and SVG brand/favicon references
+   adapted under `public/assets/material/`.
+
+2. Material Components Web Catalog (`material-components/material-components-web-catalog`)
+   Copyright Google LLC
+   https://github.com/material-components/material-components-web-catalog
+   License: Apache-2.0
+   Includes SVG category and component illustrations stored locally under
+   `public/assets/material/`.
+
+3. Material Color Utilities (`material-foundation/material-color-utilities`)
+   Copyright Google LLC
+   https://github.com/material-foundation/material-color-utilities
+   License: Apache-2.0
+
+4. Material Symbols & Roboto Typography
+   Copyright Google LLC
+   Licensed under the Apache License, Version 2.0 (Material Symbols) and
+   SIL Open Font License 1.1 (Roboto Flex / Roboto Mono).

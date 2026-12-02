@@ -42,9 +42,7 @@ test.describe("Admin security guardrails and end-to-end editorial lifecycle", ()
     // Sign in through the actual login form UI (default persona: admin)
     await signOut(page);
     await page.goto("/en/admin/login");
-    await page.waitForFunction(() =>
-      Boolean(customElements.get("md-filled-button")),
-    );
+    await page.locator("md-filled-button").first().waitFor({ state: "visible" });
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/en\/admin$/);
     await expect(
@@ -63,9 +61,10 @@ test.describe("Admin security guardrails and end-to-end editorial lifecycle", ()
     // 1. Editor creates a new lesson draft
     await signInAsPersona(page, "editor");
     await page.goto("/en/admin/lessons/new");
-    await page.waitForFunction(() =>
-      Boolean(customElements.get("md-outlined-text-field")),
-    );
+    await page
+      .locator("md-outlined-text-field")
+      .first()
+      .waitFor({ state: "visible" });
 
     await fillM3Field(page, "URL Slug", slug);
     await fillM3Field(page, "Title", initialTitle);
@@ -105,9 +104,7 @@ test.describe("Admin security guardrails and end-to-end editorial lifecycle", ()
     // 2. Reviewer requests changes
     await signInAsPersona(page, "reviewer");
     await page.goto(editorUrl);
-    await page.waitForFunction(() =>
-      Boolean(customElements.get("md-filled-button")),
-    );
+    await page.locator("md-filled-button").first().waitFor({ state: "visible" });
     await page.getByRole("button", { name: "Request Changes" }).click();
     await expect(
       page.getByRole("button", { name: "Request Changes" }),
@@ -116,9 +113,10 @@ test.describe("Admin security guardrails and end-to-end editorial lifecycle", ()
     // 3. Editor revises and resubmits (verifying v2 revision history)
     await signInAsPersona(page, "editor");
     await page.goto(editorUrl);
-    await page.waitForFunction(() =>
-      Boolean(customElements.get("md-outlined-text-field")),
-    );
+    await page
+      .locator("md-outlined-text-field")
+      .first()
+      .waitFor({ state: "visible" });
     await fillM3Field(page, "Title", updatedTitle);
     await fillM3Field(page, "Revision note", "Clarified title per review");
     await page.getByRole("button", { name: "Save Draft & Revision" }).click();
@@ -133,9 +131,7 @@ test.describe("Admin security guardrails and end-to-end editorial lifecycle", ()
     // 4. Admin publishes the reviewed translation
     await signInAsPersona(page, "admin");
     await page.goto(editorUrl);
-    await page.waitForFunction(() =>
-      Boolean(customElements.get("md-filled-button")),
-    );
+    await page.locator("md-filled-button").first().waitFor({ state: "visible" });
     await page.getByRole("button", { name: "Publish" }).click();
     await expect(page.getByRole("button", { name: "Publish" })).toHaveCount(0);
 
@@ -152,12 +148,7 @@ test.describe("Admin security guardrails and end-to-end editorial lifecycle", ()
     // 6. Admin archives the lesson from Editorial Queue + confirms M3Dialog
     await signInAsPersona(page, "admin");
     await page.goto("/en/admin");
-    await page.waitForFunction(() =>
-      Boolean(
-        customElements.get("md-filled-button") &&
-          customElements.get("md-outlined-card"),
-      ),
-    );
+    await page.locator("md-outlined-card").first().waitFor({ state: "visible" });
     const rowCard = page
       .locator("md-outlined-card")
       .filter({ hasText: slug })

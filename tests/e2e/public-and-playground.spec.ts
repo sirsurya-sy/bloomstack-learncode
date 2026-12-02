@@ -38,9 +38,11 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
 
     // Public search from Home excludes draft/in_review/archived lessons
     await page.goto("/en");
-    await page.waitForFunction(() =>
-      Boolean(customElements.get("md-outlined-text-field")),
-    );
+    await page
+      .locator("md-outlined-text-field")
+      .first()
+      .waitFor({ state: "visible" });
+    await page.locator("md-filled-button").first().waitFor({ state: "visible" });
     const searchInput = page
       .getByRole("searchbox", { name: "Search" })
       .or(page.getByRole("textbox", { name: "Search" }))
@@ -66,9 +68,7 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
   }) => {
     // Inline playground on JS events lesson
     await page.goto("/en/learn/javascript/js-event-listeners");
-    await page.waitForFunction(() =>
-      Boolean(customElements.get("md-filled-button")),
-    );
+    await page.locator("md-filled-button").first().waitFor({ state: "visible" });
 
     const runButton = page.getByRole("button", { name: "Run" }).first();
     await runButton.click();
@@ -91,9 +91,7 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
 
     // Standalone workspace isolates cookies and parent DOM access
     await page.goto("/en/playground?lesson=js-event-listeners");
-    await page.waitForFunction(() =>
-      Boolean(customElements.get("md-filled-button")),
-    );
+    await page.locator("md-filled-button").first().waitFor({ state: "visible" });
     await page.evaluate(() => {
       document.cookie = "bloom_host_probe=secret_cookie; path=/";
     });
@@ -133,9 +131,65 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
     page,
   }) => {
     await page.goto("/en");
-    await page.waitForFunction(() =>
-      Boolean(customElements.get("md-icon-button")),
-    );
+    await page.locator("md-filled-button").first().waitFor({ state: "visible" });
+    await page
+      .locator("md-filled-tonal-button")
+      .first()
+      .waitFor({ state: "visible" });
+    await page
+      .locator("md-outlined-button")
+      .first()
+      .waitFor({ state: "visible" });
+
+    // Ensure Tailwind Preflight never strips @material/web button host padding or clips labels
+    const buttonAudit = await page.evaluate(() => {
+      const buttons = Array.from(
+        document.querySelectorAll(
+          "md-filled-button, md-filled-tonal-button, md-outlined-button, md-text-button, md-elevated-button",
+        ),
+      );
+      return buttons
+        .filter((el) => (el as HTMLElement).offsetParent !== null)
+        .map((el) => {
+          const cs = getComputedStyle(el);
+          const labelEl = el.shadowRoot?.querySelector(".label") as
+            | HTMLElement
+            | null;
+          return {
+            text: el.textContent?.trim() ?? "",
+            padStart: Number.parseFloat(cs.paddingInlineStart) || 0,
+            padEnd: Number.parseFloat(cs.paddingInlineEnd) || 0,
+            labelClipped: labelEl
+              ? labelEl.scrollWidth > labelEl.clientWidth + 1
+              : false,
+          };
+        });
+    });
+    expect(buttonAudit.length).toBeGreaterThan(3);
+    for (const button of buttonAudit) {
+      expect(
+        button.padStart,
+        `button "${button.text}" padStart`,
+      ).toBeGreaterThanOrEqual(12);
+      expect(
+        button.padEnd,
+        `button "${button.text}" padEnd`,
+      ).toBeGreaterThanOrEqual(12);
+      expect(button.labelClipped, `button "${button.text}" clipped`).toBe(
+        false,
+      );
+    }
+
+    // Ensure desktop navigation drawer stays sticky when scrolling down
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.evaluate(() => window.scrollTo(0, 750));
+    const sidebarTopAfterScroll = await page.evaluate(() => {
+      const aside = document.querySelector("aside");
+      return aside ? aside.getBoundingClientRect().top : -999;
+    });
+    expect(sidebarTopAfterScroll).toBeGreaterThanOrEqual(48);
+    expect(sidebarTopAfterScroll).toBeLessThanOrEqual(80);
+    await page.evaluate(() => window.scrollTo(0, 0));
 
     // Keyboard Tab focuses skip-to-main-content first
     await page.keyboard.press("Tab");

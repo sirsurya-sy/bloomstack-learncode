@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { M3Icon } from "./M3Icon";
 import { M3IconButton } from "./M3IconButton";
+import { isInternalHref, shouldHandleClientNavigation } from "./navigation";
 import { useMaterialWebElement } from "./register";
 import { M3ThemeToggle, type ThemeMode } from "./ThemeProvider";
 
@@ -47,7 +50,7 @@ function M3DrawerList({
       <ul className="flex flex-col gap-1 px-3 py-2">
         {items.map((item) => (
           <li key={item.id}>
-            <a
+            <Link
               href={item.href}
               aria-current={item.active ? "page" : undefined}
               onClick={onNavigate}
@@ -59,12 +62,32 @@ function M3DrawerList({
             >
               <M3Icon name={item.icon} />
               <span>{item.label}</span>
-            </a>
+            </Link>
           </li>
         ))}
       </ul>
     );
   }
+
+  return <DefinedM3DrawerList items={items} onNavigate={onNavigate} />;
+}
+
+function DefinedM3DrawerList({
+  items,
+  onNavigate,
+}: {
+  items: readonly M3NavItem[];
+  onNavigate?: () => void;
+}) {
+  const router = useRouter();
+
+  useEffect(() => {
+    for (const item of items) {
+      if (isInternalHref(item.href)) {
+        router.prefetch(item.href);
+      }
+    }
+  }, [items, router]);
 
   return (
     <md-list className="m3-nav-list px-3 py-2">
@@ -74,7 +97,21 @@ function M3DrawerList({
           type="link"
           href={item.href}
           aria-current={item.active ? "page" : undefined}
-          onClick={onNavigate}
+          onMouseEnter={() => {
+            if (isInternalHref(item.href)) router.prefetch(item.href);
+          }}
+          onFocus={() => {
+            if (isInternalHref(item.href)) router.prefetch(item.href);
+          }}
+          onClickCapture={(event) => {
+            if (shouldHandleClientNavigation(event, item.href)) {
+              event.preventDefault();
+              router.push(item.href);
+              onNavigate?.();
+            } else {
+              onNavigate?.();
+            }
+          }}
           className={`mb-1 rounded-full ${
             item.active
               ? "bg-[var(--md-sys-color-secondary-container)] font-semibold text-[var(--md-sys-color-on-secondary-container)]"
@@ -131,7 +168,7 @@ export function M3AppShell({
               onClick={() => setDrawerOpen((prev) => !prev)}
             />
           </div>
-          <a
+          <Link
             href={brandHref}
             className="inline-flex items-center gap-2.5 rounded-full px-2 py-1 text-[var(--md-sys-color-on-surface)] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
           >
@@ -161,7 +198,7 @@ export function M3AppShell({
             <span className="md-typescale-title-large font-semibold tracking-tight text-[var(--md-sys-color-primary)]">
               {brandTitle}
             </span>
-          </a>
+          </Link>
         </div>
 
         <div className="flex items-center gap-1 sm:gap-2">
@@ -177,7 +214,7 @@ export function M3AppShell({
           className="hidden w-20 shrink-0 flex-col items-center gap-2 py-2 sm:sticky sm:top-16 sm:flex sm:h-[calc(100dvh-4rem)] sm:overflow-y-auto lg:hidden"
         >
           {navItems.map((item) => (
-            <a
+            <Link
               key={item.id}
               href={item.href}
               aria-current={item.active ? "page" : undefined}
@@ -201,7 +238,7 @@ export function M3AppShell({
               >
                 {item.label}
               </span>
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -263,7 +300,7 @@ export function M3AppShell({
         className="fixed inset-x-0 bottom-0 z-30 flex h-16 items-center justify-around border-t border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] px-2 sm:hidden"
       >
         {navItems.slice(0, 4).map((item) => (
-          <a
+          <Link
             key={item.id}
             href={item.href}
             aria-current={item.active ? "page" : undefined}
@@ -287,7 +324,7 @@ export function M3AppShell({
             >
               {item.label}
             </span>
-          </a>
+          </Link>
         ))}
       </nav>
     </div>

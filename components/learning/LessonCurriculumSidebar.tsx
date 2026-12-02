@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { M3Button, M3IconButton } from "@/components/m3";
@@ -37,7 +38,7 @@ export function LessonCurriculumSidebar({
     <ul className="space-y-1">
       {items.map((item) => (
         <li key={item.slug}>
-          <a
+          <Link
             href={item.href}
             aria-current={item.active ? "page" : undefined}
             onClick={() => setSheetOpen(false)}
@@ -48,7 +49,7 @@ export function LessonCurriculumSidebar({
             }`}
           >
             {item.title}
-          </a>
+          </Link>
         </li>
       ))}
     </ul>

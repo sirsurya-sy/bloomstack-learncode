@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { MouseEventHandler, ReactNode } from "react";
 
 import { M3Icon } from "./M3Icon";
+import { isInternalHref, shouldHandleClientNavigation } from "./navigation";
 import { useMaterialWebElement } from "./register";
 
 export type M3IconButtonVariant = "standard" | "tonal" | "outlined";
@@ -62,19 +65,34 @@ export function M3IconButton({
 }: M3IconButtonProps) {
   const entry = iconButtonRegistry[variant];
   const defined = useMaterialWebElement(entry.tag, entry.load);
-  const Tag = entry.tag;
+  const internalHref = isInternalHref(href);
 
   if (!defined) {
     const fallbackClass = `inline-flex h-10 w-10 items-center justify-center rounded-full ${entry.fallbackClass} ${disabled ? "pointer-events-none opacity-40" : ""} ${className ?? ""}`;
     const symbol = selected && selectedIcon ? selectedIcon : icon;
 
     if (href) {
+      if (internalHref) {
+        return (
+          <Link
+            href={href}
+            aria-label={ariaLabel}
+            title={title ?? ariaLabel}
+            className={fallbackClass}
+            onClick={onClick}
+          >
+            {children ?? <M3Icon name={symbol} />}
+          </Link>
+        );
+      }
+
       return (
         <a
           href={href}
           aria-label={ariaLabel}
           title={title ?? ariaLabel}
           className={fallbackClass}
+          onClick={onClick}
         >
           {children ?? <M3Icon name={symbol} />}
         </a>
@@ -98,6 +116,48 @@ export function M3IconButton({
   }
 
   return (
+    <DefinedM3IconButton
+      tag={entry.tag}
+      icon={icon}
+      selectedIcon={selectedIcon}
+      ariaLabel={ariaLabel}
+      ariaLabelSelected={ariaLabelSelected}
+      ariaExpanded={ariaExpanded}
+      title={title}
+      toggle={toggle}
+      selected={selected}
+      disabled={disabled}
+      href={href}
+      className={className}
+      onClick={onClick}
+    >
+      {children}
+    </DefinedM3IconButton>
+  );
+}
+
+function DefinedM3IconButton({
+  tag: Tag,
+  icon,
+  selectedIcon,
+  ariaLabel,
+  ariaLabelSelected,
+  ariaExpanded,
+  title,
+  toggle,
+  selected,
+  disabled,
+  href,
+  className,
+  children,
+  onClick,
+}: Omit<M3IconButtonProps, "variant"> & {
+  tag: (typeof iconButtonRegistry)[M3IconButtonVariant]["tag"];
+}) {
+  const router = useRouter();
+  const internalHref = isInternalHref(href);
+
+  return (
     <Tag
       href={href}
       disabled={disabled || undefined}
@@ -107,7 +167,19 @@ export function M3IconButton({
       aria-expanded={ariaExpanded}
       title={title ?? ariaLabel}
       className={className}
-      onClick={onClick}
+      onMouseEnter={() => {
+        if (internalHref) router.prefetch(href);
+      }}
+      onFocus={() => {
+        if (internalHref) router.prefetch(href);
+      }}
+      onClick={(event) => {
+        onClick?.(event);
+        if (shouldHandleClientNavigation(event, href)) {
+          event.preventDefault();
+          router.push(href);
+        }
+      }}
     >
       {children ?? <M3Icon name={icon} />}
       {toggle && selectedIcon ? (

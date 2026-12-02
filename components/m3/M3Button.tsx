@@ -1,8 +1,11 @@
 "use client";
 
-import type { MouseEventHandler, ReactNode } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef, type MouseEventHandler, type ReactNode } from "react";
 
 import { M3Icon } from "./M3Icon";
+import { isInternalHref, shouldHandleClientNavigation } from "./navigation";
 import { useMaterialWebElement } from "./register";
 
 export type M3ButtonVariant =
@@ -71,20 +74,35 @@ export function M3Button({
 }: M3ButtonProps) {
   const entry = buttonRegistry[variant];
   const defined = useMaterialWebElement(entry.tag, entry.load);
-  const Tag = entry.tag;
+  const internalHref = isInternalHref(href);
 
   if (!defined) {
     const sharedFallback = `inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-sm font-medium transition-opacity ${entry.fallbackClass} ${disabled ? "pointer-events-none opacity-40" : ""} ${className ?? ""}`;
 
     if (href) {
+      if (internalHref && (!target || target === "_self")) {
+        return (
+          <Link
+            href={href}
+            aria-label={ariaLabel}
+            onClick={onClick}
+            className={sharedFallback}
+          >
+            {leadingIcon ? <M3Icon slot="icon" name={leadingIcon} /> : null}
+            <span>{children}</span>
+          </Link>
+        );
+      }
+
       return (
         <a
           href={href}
           target={target}
           aria-label={ariaLabel}
+          onClick={onClick}
           className={sharedFallback}
         >
-          {leadingIcon ? <M3Icon name={leadingIcon} /> : null}
+          {leadingIcon ? <M3Icon slot="icon" name={leadingIcon} /> : null}
           <span>{children}</span>
         </a>
       );
@@ -98,14 +116,50 @@ export function M3Button({
         onClick={onClick}
         className={sharedFallback}
       >
-        {leadingIcon ? <M3Icon name={leadingIcon} /> : null}
+        {leadingIcon ? <M3Icon slot="icon" name={leadingIcon} /> : null}
         <span>{children}</span>
       </button>
     );
   }
 
   return (
+    <DefinedM3Button
+      tag={entry.tag}
+      leadingIcon={leadingIcon}
+      href={href}
+      target={target}
+      type={type}
+      disabled={disabled}
+      className={className}
+      ariaLabel={ariaLabel}
+      onClick={onClick}
+    >
+      {children}
+    </DefinedM3Button>
+  );
+}
+
+function DefinedM3Button({
+  tag: Tag,
+  children,
+  leadingIcon,
+  href,
+  target,
+  type,
+  disabled,
+  className,
+  ariaLabel,
+  onClick,
+}: Omit<M3ButtonProps, "variant"> & {
+  tag: (typeof buttonRegistry)[M3ButtonVariant]["tag"];
+}) {
+  const router = useRouter();
+  const hostRef = useRef<HTMLElement>(null);
+  const internalHref = isInternalHref(href);
+
+  return (
     <Tag
+      ref={hostRef}
       href={href}
       target={target}
       type={href ? undefined : type === "submit" ? "button" : type}
@@ -113,7 +167,28 @@ export function M3Button({
       has-icon={leadingIcon ? true : undefined}
       aria-label={ariaLabel}
       className={`shrink-0 ${className ?? ""}`}
+      onMouseEnter={() => {
+        if (internalHref) router.prefetch(href);
+      }}
+      onFocus={() => {
+        if (internalHref) router.prefetch(href);
+      }}
+      onClickCapture={(event) => {
+        if (shouldHandleClientNavigation(event, href, target)) {
+          onClick?.(event);
+          if (!event.defaultPrevented) {
+            event.preventDefault();
+            if (event.target === hostRef.current) {
+              event.stopPropagation();
+            }
+            router.push(href);
+          }
+        }
+      }}
       onClick={(event) => {
+        if (internalHref && (!target || target === "_self")) {
+          return;
+        }
         onClick?.(event);
         if (!href && type === "submit" && !event.defaultPrevented) {
           event.currentTarget.closest("form")?.requestSubmit();

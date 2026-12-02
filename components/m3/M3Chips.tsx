@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 
 import { M3Icon } from "./M3Icon";
+import { isInternalHref, shouldHandleClientNavigation } from "./navigation";
 import { useMaterialWebElement } from "./register";
 
 const loadChipSet = () => import("@material/web/chips/chip-set.js");
@@ -101,14 +104,24 @@ export interface M3AssistChipProps {
 
 export function M3AssistChip({ label, href, icon, onClick }: M3AssistChipProps) {
   const defined = useMaterialWebElement("md-assist-chip", loadAssistChip);
+  const internalHref = isInternalHref(href);
 
   if (!defined) {
     const fallbackClass =
       "inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--md-sys-color-outline)] px-3 text-sm font-medium text-[var(--md-sys-color-on-surface)]";
 
     if (href) {
+      if (internalHref) {
+        return (
+          <Link href={href} onClick={onClick} className={fallbackClass}>
+            {icon ? <M3Icon name={icon} /> : null}
+            <span>{label}</span>
+          </Link>
+        );
+      }
+
       return (
-        <a href={href} className={fallbackClass}>
+        <a href={href} onClick={onClick} className={fallbackClass}>
           {icon ? <M3Icon name={icon} /> : null}
           <span>{label}</span>
         </a>
@@ -123,8 +136,36 @@ export function M3AssistChip({ label, href, icon, onClick }: M3AssistChipProps) 
     );
   }
 
+  return <DefinedM3AssistChip label={label} href={href} icon={icon} onClick={onClick} />;
+}
+
+function DefinedM3AssistChip({
+  label,
+  href,
+  icon,
+  onClick,
+}: M3AssistChipProps) {
+  const router = useRouter();
+  const internalHref = isInternalHref(href);
+
   return (
-    <md-assist-chip label={label} href={href} onClick={onClick}>
+    <md-assist-chip
+      label={label}
+      href={href}
+      onMouseEnter={() => {
+        if (internalHref) router.prefetch(href);
+      }}
+      onFocus={() => {
+        if (internalHref) router.prefetch(href);
+      }}
+      onClick={(event) => {
+        onClick?.();
+        if (shouldHandleClientNavigation(event, href)) {
+          event.preventDefault();
+          router.push(href);
+        }
+      }}
+    >
       {icon ? <M3Icon slot="icon" name={icon} /> : null}
     </md-assist-chip>
   );

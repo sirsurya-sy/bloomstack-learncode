@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import {
@@ -6,14 +7,17 @@ import {
   type CatalogLessonItem,
 } from "@/components/learning/CatalogFilterClient";
 import { M3Button, M3Icon } from "@/components/m3";
-import { getContentRepository } from "@/db/repositories";
+import {
+  getCachedPublishedLessonSummaries,
+  getCachedPublishedTechnologies,
+} from "@/lib/content/published-cache";
 import { getServerEnv } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
 import { buildBreadcrumbJsonLd, buildLocaleMetadata } from "@/lib/seo/metadata";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -23,7 +27,7 @@ export async function generateMetadata({
   const { locale, tech } = await params;
   if (!isSupportedLocale(locale)) return {};
   const dictionary = getDictionary(locale);
-  const technologies = await getContentRepository().listPublishedTechnologies();
+  const technologies = await getCachedPublishedTechnologies();
   const active = technologies.find((item) => item.slug === tech);
   if (!active) return {};
 
@@ -49,10 +53,9 @@ export default async function TechnologyDetailPage({
   }
 
   const dictionary = getDictionary(locale);
-  const repo = getContentRepository();
   const [technologies, publishedLessons] = await Promise.all([
-    repo.listPublishedTechnologies(),
-    repo.listPublishedLessons({ locale, technologySlug: tech }),
+    getCachedPublishedTechnologies(),
+    getCachedPublishedLessonSummaries(locale, tech),
   ]);
 
   const technology = technologies.find((item) => item.slug === tech);
@@ -96,13 +99,13 @@ export default async function TechnologyDetailPage({
         aria-label={dictionary.lesson.breadcrumbsLabel}
         className="flex flex-wrap items-center gap-1.5 text-sm text-[var(--md-sys-color-on-surface-variant)]"
       >
-        <a href={localePath(locale, "/")} className="hover:underline">
+        <Link href={localePath(locale, "/")} className="hover:underline">
           {dictionary.nav.home}
-        </a>
+        </Link>
         <M3Icon name="chevron_right" className="text-base" />
-        <a href={localePath(locale, "/learn")} className="hover:underline">
+        <Link href={localePath(locale, "/learn")} className="hover:underline">
           {dictionary.nav.learn}
-        </a>
+        </Link>
         <M3Icon name="chevron_right" className="text-base" />
         <span className="font-medium text-[var(--md-sys-color-on-surface)]">
           {technology.name}

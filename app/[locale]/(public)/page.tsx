@@ -3,8 +3,12 @@ import { notFound } from "next/navigation";
 
 import { HomeSearchBox } from "@/components/learning/HomeSearchBox";
 import { M3Button, M3Card, M3Divider, M3Icon } from "@/components/m3";
-import { getContentRepository } from "@/db/repositories";
 import type { PublishedLessonSummary } from "@/db/repositories/content-repository";
+import {
+  getCachedPublishedLessonSummaries,
+  getCachedPublishedPaths,
+  getCachedPublishedTechnologies,
+} from "@/lib/content/published-cache";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
@@ -36,7 +40,7 @@ function selectFeaturedLessons(
   return picked;
 }
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -66,12 +70,11 @@ export default async function PublicHomePage({
   }
 
   const dictionary = getDictionary(locale);
-  const repo = getContentRepository();
 
   const [technologies, paths, lessons] = await Promise.all([
-    repo.listPublishedTechnologies(),
-    repo.listPublishedPaths(locale),
-    repo.listPublishedLessons({ locale }),
+    getCachedPublishedTechnologies(),
+    getCachedPublishedPaths(locale),
+    getCachedPublishedLessonSummaries(locale),
   ]);
 
   const featuredLessons = selectFeaturedLessons(lessons, 6);

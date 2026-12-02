@@ -31,7 +31,10 @@ function matchesSearchTokens(
 }
 
 export async function searchPublishedContent(
-  repo: ContentRepository,
+  repo: Pick<
+    ContentRepository,
+    "listPublishedTechnologies" | "listPublishedLessons" | "listPublishedPaths"
+  >,
   options: SearchPublishedOptions,
 ): Promise<PublicSearchResult[]> {
   const tokens = options.query

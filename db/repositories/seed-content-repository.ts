@@ -70,6 +70,7 @@ export class SeedContentRepository implements ContentRepository {
   async listPublishedLessons(options: {
     locale: Locale;
     technologySlug?: string;
+    includeBody?: boolean;
   }): Promise<PublishedLessonSummary[]> {
     const techById = new Map(this.store.technologies.map((t) => [t.id, t]));
     const catById = new Map(this.store.categories.map((c) => [c.id, c]));

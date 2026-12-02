@@ -26,15 +26,18 @@ function buildLocalizedAlternates(
 }
 
 export async function buildSitemapEntries(
-  repo: ContentRepository,
+  repo: Pick<
+    ContentRepository,
+    "listPublishedTechnologies" | "listPublishedLessons" | "listPublishedPaths"
+  >,
   baseUrl?: string,
 ): Promise<MetadataRoute.Sitemap> {
   const origin = normalizeBaseUrl(baseUrl);
   const [technologies, enLessons, idLessons, enPaths, idPaths] =
     await Promise.all([
       repo.listPublishedTechnologies(),
-      repo.listPublishedLessons({ locale: "en" }),
-      repo.listPublishedLessons({ locale: "id" }),
+      repo.listPublishedLessons({ locale: "en", includeBody: false }),
+      repo.listPublishedLessons({ locale: "id", includeBody: false }),
       repo.listPublishedPaths("en"),
       repo.listPublishedPaths("id"),
     ]);

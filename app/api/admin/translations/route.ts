@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getContentRepository } from "@/db/repositories";
 import { handleAuthApiError } from "@/lib/auth/guards";
 import { requireServerPermission } from "@/lib/auth/session";
+import { revalidatePublicContentCache } from "@/lib/content/published-cache";
 import { supportedLocales } from "@/lib/i18n/locales";
 
 const saveTranslationSchema = z.object({
@@ -38,6 +39,9 @@ export async function POST(request: Request) {
       translation.id,
       actor.role,
     );
+    if (translation.status === "published") {
+      revalidatePublicContentCache();
+    }
 
     return NextResponse.json({ translation, revisions });
   } catch (err) {

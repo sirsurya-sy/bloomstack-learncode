@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { M3Button, M3Card, M3Icon } from "@/components/m3";
-import { getContentRepository } from "@/db/repositories";
+import { getCachedPublishedPaths } from "@/lib/content/published-cache";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
 import { buildLocaleMetadata } from "@/lib/seo/metadata";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -38,7 +38,7 @@ export default async function LearningPathsIndexPage({
   }
 
   const dictionary = getDictionary(locale);
-  const paths = await getContentRepository().listPublishedPaths(locale);
+  const paths = await getCachedPublishedPaths(locale);
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">

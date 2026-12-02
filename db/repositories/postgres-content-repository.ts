@@ -76,6 +76,7 @@ export class PostgresContentRepository implements ContentRepository {
   async listPublishedLessons(options: {
     locale: Locale;
     technologySlug?: string;
+    includeBody?: boolean;
   }): Promise<PublishedLessonSummary[]> {
     const conditions = [
       eq(lessonTranslations.locale, options.locale),
@@ -83,6 +84,46 @@ export class PostgresContentRepository implements ContentRepository {
     ];
     if (options.technologySlug) {
       conditions.push(eq(technologies.slug, options.technologySlug));
+    }
+
+    if (options.includeBody === false) {
+      const rows = await this.db
+        .select({
+          lesson: lessons,
+          translation: {
+            id: lessonTranslations.id,
+            lessonId: lessonTranslations.lessonId,
+            locale: lessonTranslations.locale,
+            status: lessonTranslations.status,
+            title: lessonTranslations.title,
+            summary: lessonTranslations.summary,
+            updatedAt: lessonTranslations.updatedAt,
+            publishedAt: lessonTranslations.publishedAt,
+          },
+          technology: technologies,
+          category: categories,
+        })
+        .from(lessonTranslations)
+        .innerJoin(lessons, eq(lessonTranslations.lessonId, lessons.id))
+        .innerJoin(technologies, eq(lessons.technologyId, technologies.id))
+        .innerJoin(categories, eq(lessons.categoryId, categories.id))
+        .where(and(...conditions))
+        .orderBy(asc(lessons.sortOrder));
+
+      return rows.map((row) => ({
+        lesson: row.lesson,
+        translation: {
+          ...row.translation,
+          mdxBody: "",
+          expectedOutput: "",
+          updatedAt: row.translation.updatedAt.toISOString(),
+          publishedAt: row.translation.publishedAt
+            ? row.translation.publishedAt.toISOString()
+            : null,
+        },
+        technology: row.technology,
+        category: row.category,
+      }));
     }
 
     const rows = await this.db
@@ -111,19 +152,26 @@ export class PostgresContentRepository implements ContentRepository {
     slug: string,
     locale: Locale,
   ): Promise<PublishedLessonDetail> {
-    const [lessonRow] = await this.db
+    const joinedRows = await this.db
       .select({
         lesson: lessons,
         technology: technologies,
         category: categories,
+        translation: lessonTranslations,
       })
       .from(lessons)
       .innerJoin(technologies, eq(lessons.technologyId, technologies.id))
       .innerJoin(categories, eq(lessons.categoryId, categories.id))
-      .where(eq(lessons.slug, slug))
-      .limit(1);
+      .leftJoin(
+        lessonTranslations,
+        and(
+          eq(lessonTranslations.lessonId, lessons.id),
+          eq(lessonTranslations.status, "published"),
+        ),
+      )
+      .where(eq(lessons.slug, slug));
 
-    if (!lessonRow) {
+    if (joinedRows.length === 0) {
       return {
         lesson: null,
         translation: null,
@@ -134,15 +182,10 @@ export class PostgresContentRepository implements ContentRepository {
       };
     }
 
-    const publishedTranslations = await this.db
-      .select()
-      .from(lessonTranslations)
-      .where(
-        and(
-          eq(lessonTranslations.lessonId, lessonRow.lesson.id),
-          eq(lessonTranslations.status, "published"),
-        ),
-      );
+    const head = joinedRows[0];
+    const publishedTranslations = joinedRows
+      .map((row) => row.translation)
+      .filter((tr): tr is typeof lessonTranslations.$inferSelect => tr !== null);
 
     const availableLocales = publishedTranslations.map((t) => t.locale);
     const activeRow =
@@ -157,10 +200,10 @@ export class PostgresContentRepository implements ContentRepository {
       : [];
 
     return {
-      lesson: lessonRow.lesson,
+      lesson: head.lesson,
       translation: activeRow ? serializeTranslation(activeRow) : null,
-      technology: lessonRow.technology,
-      category: lessonRow.category,
+      technology: head.technology,
+      category: head.category,
       availableLocales,
       codeExamples: examples,
     };
@@ -169,37 +212,57 @@ export class PostgresContentRepository implements ContentRepository {
   async listPublishedPaths(
     locale: Locale,
   ): Promise<PublishedLearningPathDetail[]> {
-    const pathRows = await this.db
-      .select()
-      .from(learningPaths)
-      .where(
-        and(
-          eq(learningPaths.locale, locale),
-          eq(learningPaths.status, "published"),
+    const [pathRows, pathItemRows, publishedLessons] = await Promise.all([
+      this.db
+        .select()
+        .from(learningPaths)
+        .where(
+          and(
+            eq(learningPaths.locale, locale),
+            eq(learningPaths.status, "published"),
+          ),
         ),
-      );
+      this.db
+        .select({
+          item: learningPathItems,
+        })
+        .from(learningPathItems)
+        .innerJoin(
+          learningPaths,
+          eq(learningPathItems.pathId, learningPaths.id),
+        )
+        .where(
+          and(
+            eq(learningPaths.locale, locale),
+            eq(learningPaths.status, "published"),
+          ),
+        )
+        .orderBy(asc(learningPathItems.stepOrder)),
+      this.listPublishedLessons({ locale, includeBody: false }),
+    ]);
 
-    const publishedLessons = await this.listPublishedLessons({ locale });
     const lessonById = new Map(
       publishedLessons.map((item) => [item.lesson.id, item]),
     );
+    const itemsByPathId = new Map<
+      string,
+      Array<typeof learningPathItems.$inferSelect>
+    >();
 
-    const results: PublishedLearningPathDetail[] = [];
-    for (const pathRow of pathRows) {
-      const items = await this.db
-        .select()
-        .from(learningPathItems)
-        .where(eq(learningPathItems.pathId, pathRow.id))
-        .orderBy(asc(learningPathItems.stepOrder));
+    for (const row of pathItemRows) {
+      const list = itemsByPathId.get(row.item.pathId) ?? [];
+      list.push(row.item);
+      itemsByPathId.set(row.item.pathId, list);
+    }
 
+    return pathRows.map((pathRow) => {
+      const items = itemsByPathId.get(pathRow.id) ?? [];
       const steps = items
         .map((item) => lessonById.get(item.lessonId))
         .filter((s): s is PublishedLessonSummary => Boolean(s));
 
-      results.push({ path: pathRow, steps });
-    }
-
-    return results;
+      return { path: pathRow, steps };
+    });
   }
 
   async listAdminLessons(actorRole: Role): Promise<AdminLessonItem[]> {

@@ -122,6 +122,7 @@ export interface ContentRepository {
   listPublishedLessons(options: {
     locale: Locale;
     technologySlug?: string;
+    includeBody?: boolean;
   }): Promise<PublishedLessonSummary[]>;
   getPublishedLessonBySlug(
     slug: string,

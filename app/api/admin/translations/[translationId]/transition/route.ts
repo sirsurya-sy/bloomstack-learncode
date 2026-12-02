@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getContentRepository } from "@/db/repositories";
 import { handleAuthApiError } from "@/lib/auth/guards";
 import { requireServerPermission } from "@/lib/auth/session";
+import { revalidatePublicContentCache } from "@/lib/content/published-cache";
 import { contentStatuses } from "@/lib/content/workflow";
 
 const transitionBodySchema = z.object({
@@ -43,6 +44,7 @@ export async function POST(
       actorRole: actor.role,
       note: parsed.data.note,
     });
+    revalidatePublicContentCache();
 
     return NextResponse.json({ translation: updated });
   } catch (err) {

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getContentRepository } from "@/db/repositories";
 import { handleAuthApiError } from "@/lib/auth/guards";
 import { requireServerPermission } from "@/lib/auth/session";
+import { revalidatePublicContentCache } from "@/lib/content/published-cache";
 
 const saveExampleSchema = z.object({
   id: z.string().min(1).optional(),
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
       id: actor.id,
       role: actor.role,
     });
+    revalidatePublicContentCache();
     return NextResponse.json({ example });
   } catch (err) {
     return handleAuthApiError(err);

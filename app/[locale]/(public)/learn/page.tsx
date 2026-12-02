@@ -6,13 +6,16 @@ import {
   type CatalogLessonItem,
 } from "@/components/learning/CatalogFilterClient";
 import { M3Button, M3Card, M3Divider } from "@/components/m3";
-import { getContentRepository } from "@/db/repositories";
+import {
+  getCachedPublishedLessonSummaries,
+  getCachedPublishedTechnologies,
+} from "@/lib/content/published-cache";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
 import { buildLocaleMetadata } from "@/lib/seo/metadata";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -42,10 +45,9 @@ export default async function TechnologyCatalogPage({
   }
 
   const dictionary = getDictionary(locale);
-  const repo = getContentRepository();
   const [technologies, publishedLessons] = await Promise.all([
-    repo.listPublishedTechnologies(),
-    repo.listPublishedLessons({ locale }),
+    getCachedPublishedTechnologies(),
+    getCachedPublishedLessonSummaries(locale),
   ]);
 
   const catalogItems: CatalogLessonItem[] = publishedLessons.map((item) => ({

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import {
@@ -8,9 +9,12 @@ import {
 import { MissingTranslationNotice } from "@/components/learning/MissingTranslationNotice";
 import { M3Button, M3Card, M3Divider, M3Icon } from "@/components/m3";
 import { InlinePlayground } from "@/components/playground/InlinePlayground";
-import { getContentRepository } from "@/db/repositories";
 import { ValidatedMdxContent } from "@/lib/content/mdx-renderer";
 import { extractMdxToc } from "@/lib/content/mdx-validator";
+import {
+  getCachedPublishedLessonBySlug,
+  getCachedPublishedLessonSummaries,
+} from "@/lib/content/published-cache";
 import { getServerEnv } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale } from "@/lib/i18n/locales";
@@ -21,7 +25,7 @@ import {
   buildTechArticleJsonLd,
 } from "@/lib/seo/metadata";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -32,10 +36,7 @@ export async function generateMetadata({
   if (!isSupportedLocale(locale)) return {};
 
   const dictionary = getDictionary(locale);
-  const detail = await getContentRepository().getPublishedLessonBySlug(
-    lessonSlug,
-    locale,
-  );
+  const detail = await getCachedPublishedLessonBySlug(lessonSlug, locale);
   if (!detail.lesson || detail.technology?.slug !== tech) return {};
 
   if (!detail.translation) {
@@ -67,12 +68,11 @@ export default async function LessonReaderPage({
   }
 
   const dictionary = getDictionary(locale);
-  const repo = getContentRepository();
 
   const [detail, allLocaleLessons, techLessons] = await Promise.all([
-    repo.getPublishedLessonBySlug(lessonSlug, locale),
-    repo.listPublishedLessons({ locale }),
-    repo.listPublishedLessons({ locale, technologySlug: tech }),
+    getCachedPublishedLessonBySlug(lessonSlug, locale),
+    getCachedPublishedLessonSummaries(locale),
+    getCachedPublishedLessonSummaries(locale, tech),
   ]);
 
   if (
@@ -167,20 +167,20 @@ export default async function LessonReaderPage({
         aria-label={dictionary.lesson.breadcrumbsLabel}
         className="flex flex-wrap items-center gap-1.5 text-sm text-[var(--md-sys-color-on-surface-variant)]"
       >
-        <a href={localePath(locale, "/")} className="hover:underline">
+        <Link href={localePath(locale, "/")} className="hover:underline">
           {dictionary.nav.home}
-        </a>
+        </Link>
         <M3Icon name="chevron_right" className="text-base" />
-        <a href={localePath(locale, "/learn")} className="hover:underline">
+        <Link href={localePath(locale, "/learn")} className="hover:underline">
           {dictionary.nav.learn}
-        </a>
+        </Link>
         <M3Icon name="chevron_right" className="text-base" />
-        <a
+        <Link
           href={localePath(locale, `/learn/${tech}`)}
           className="hover:underline"
         >
           {technology.name}
-        </a>
+        </Link>
         {categoryName ? (
           <>
             <M3Icon name="chevron_right" className="text-base" />

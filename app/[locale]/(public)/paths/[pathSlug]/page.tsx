@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { M3Button, M3Card, M3Icon } from "@/components/m3";
-import { getContentRepository } from "@/db/repositories";
+import { getCachedPublishedPaths } from "@/lib/content/published-cache";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
 import { buildLocaleMetadata } from "@/lib/seo/metadata";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -18,7 +19,7 @@ export async function generateMetadata({
   const { locale, pathSlug } = await params;
   if (!isSupportedLocale(locale)) return {};
   const dictionary = getDictionary(locale);
-  const paths = await getContentRepository().listPublishedPaths(locale);
+  const paths = await getCachedPublishedPaths(locale);
   const found = paths.find((item) => item.path.slug === pathSlug);
   if (!found) return {};
 
@@ -41,7 +42,7 @@ export default async function LearningPathDetailPage({
   }
 
   const dictionary = getDictionary(locale);
-  const paths = await getContentRepository().listPublishedPaths(locale);
+  const paths = await getCachedPublishedPaths(locale);
   const found = paths.find((item) => item.path.slug === pathSlug);
   if (!found) {
     notFound();
@@ -53,13 +54,13 @@ export default async function LearningPathDetailPage({
         aria-label={dictionary.lesson.breadcrumbsLabel}
         className="flex items-center gap-1.5 text-sm text-[var(--md-sys-color-on-surface-variant)]"
       >
-        <a href={localePath(locale, "/")} className="hover:underline">
+        <Link href={localePath(locale, "/")} className="hover:underline">
           {dictionary.nav.home}
-        </a>
+        </Link>
         <M3Icon name="chevron_right" className="text-base" />
-        <a href={localePath(locale, "/paths")} className="hover:underline">
+        <Link href={localePath(locale, "/paths")} className="hover:underline">
           {dictionary.paths.title}
-        </a>
+        </Link>
         <M3Icon name="chevron_right" className="text-base" />
         <span className="font-medium text-[var(--md-sys-color-on-surface)]">
           {found.path.title}

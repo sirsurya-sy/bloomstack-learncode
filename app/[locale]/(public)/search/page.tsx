@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 
 import { SearchClient } from "@/components/learning/SearchClient";
 import { M3Button, M3Card, M3Icon } from "@/components/m3";
-import { getContentRepository } from "@/db/repositories";
+import {
+  getCachedPublicRepository,
+  getCachedPublishedTechnologies,
+} from "@/lib/content/published-cache";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale } from "@/lib/i18n/locales";
 import { searchPublishedContent } from "@/lib/search/search-service";
@@ -41,16 +44,18 @@ export default async function PublicSearchPage({
   const sp = await searchParams;
   const query = sp.q?.trim() ?? "";
   const techFilter = sp.tech?.trim() ?? "";
+  const hasActiveFilter = Boolean(query || techFilter);
 
   const dictionary = getDictionary(locale);
-  const repo = getContentRepository();
   const [technologies, results] = await Promise.all([
-    repo.listPublishedTechnologies(),
-    searchPublishedContent(repo, {
-      locale,
-      query,
-      technologySlug: techFilter || undefined,
-    }),
+    getCachedPublishedTechnologies(),
+    hasActiveFilter
+      ? searchPublishedContent(getCachedPublicRepository(), {
+          locale,
+          query,
+          technologySlug: techFilter || undefined,
+        })
+      : Promise.resolve([]),
   ]);
 
   const kindLabels = {
@@ -58,8 +63,6 @@ export default async function PublicSearchPage({
     lesson: dictionary.search.kindLesson,
     path: dictionary.search.kindPath,
   } as const;
-
-  const hasActiveFilter = Boolean(query || techFilter);
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">

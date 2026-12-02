@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getContentRepository } from "@/db/repositories";
 import { handleAuthApiError } from "@/lib/auth/guards";
 import { requireServerPermission } from "@/lib/auth/session";
+import { revalidatePublicContentCache } from "@/lib/content/published-cache";
 import { contentStatuses } from "@/lib/content/workflow";
 import { supportedLocales } from "@/lib/i18n/locales";
 import { slugSchema } from "@/lib/validation/content";
@@ -40,6 +41,7 @@ export async function POST(request: Request) {
       id: actor.id,
       role: actor.role,
     });
+    revalidatePublicContentCache();
     return NextResponse.json({ path });
   } catch (err) {
     return handleAuthApiError(err);

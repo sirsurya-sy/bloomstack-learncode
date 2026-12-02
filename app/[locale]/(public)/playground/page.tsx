@@ -5,7 +5,7 @@ import {
   StandalonePlayground,
   type PlaygroundPreset,
 } from "@/components/playground/StandalonePlayground";
-import { getContentRepository } from "@/db/repositories";
+import { getCachedPlaygroundPresets } from "@/lib/content/published-cache";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale } from "@/lib/i18n/locales";
 import { buildLocaleMetadata } from "@/lib/seo/metadata";
@@ -44,14 +44,7 @@ export default async function StandalonePlaygroundPage({
   const sp = await searchParams;
   const requestedSlug = sp.lesson?.trim();
   const dictionary = getDictionary(locale);
-  const repo = getContentRepository();
-
-  const publishedLessons = await repo.listPublishedLessons({ locale });
-  const lessonDetails = await Promise.all(
-    publishedLessons.map((item) =>
-      repo.getPublishedLessonBySlug(item.lesson.slug, locale),
-    ),
-  );
+  const lessonPresets = await getCachedPlaygroundPresets(locale);
 
   const presets: PlaygroundPreset[] = [
     {
@@ -61,21 +54,8 @@ export default async function StandalonePlaygroundPage({
       css: `.card {\n  padding: 20px;\n  border-radius: 16px;\n  background: #f2fbf2;\n  color: #191d19;\n}`,
       js: `console.log("Sandbox ready!");`,
     },
+    ...lessonPresets,
   ];
-
-  for (const detail of lessonDetails) {
-    if (!detail.lesson || !detail.translation || detail.codeExamples.length === 0) {
-      continue;
-    }
-    const first = detail.codeExamples[0];
-    presets.push({
-      id: detail.lesson.slug,
-      label: `${detail.translation.title} — ${first.title}`,
-      html: first.html,
-      css: first.css,
-      js: first.js,
-    });
-  }
 
   const initialPresetId =
     requestedSlug && presets.some((p) => p.id === requestedSlug)

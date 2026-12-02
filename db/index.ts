@@ -6,10 +6,13 @@ import { getServerEnv } from "@/lib/env";
 
 export type BloomDatabase = PostgresJsDatabase<typeof schema>;
 
-let cachedDb: BloomDatabase | null = null;
+const globalForDb = globalThis as unknown as {
+  __bloomstackSql?: ReturnType<typeof postgres>;
+  __bloomstackDb?: BloomDatabase;
+};
 
 export function getDb(): BloomDatabase {
-  if (cachedDb) return cachedDb;
+  if (globalForDb.__bloomstackDb) return globalForDb.__bloomstackDb;
 
   const env = getServerEnv();
   if (!env.DATABASE_URL) {
@@ -18,7 +21,17 @@ export function getDb(): BloomDatabase {
     );
   }
 
-  const client = postgres(env.DATABASE_URL, { max: 10 });
-  cachedDb = drizzle(client, { schema });
-  return cachedDb;
+  const client =
+    globalForDb.__bloomstackSql ??
+    postgres(env.DATABASE_URL, {
+      max: 5,
+      idle_timeout: 20,
+      connect_timeout: 10,
+      prepare: false,
+    });
+  globalForDb.__bloomstackSql = client;
+
+  const db = drizzle(client, { schema });
+  globalForDb.__bloomstackDb = db;
+  return db;
 }

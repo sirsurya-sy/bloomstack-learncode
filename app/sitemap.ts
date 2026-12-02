@@ -1,11 +1,10 @@
 import type { MetadataRoute } from "next";
 
-import { getContentRepository } from "@/db/repositories";
+import { getCachedPublicRepository } from "@/lib/content/published-cache";
 import { buildSitemapEntries } from "@/lib/seo/sitemap-builder";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const repo = getContentRepository();
-  return buildSitemapEntries(repo);
+  return buildSitemapEntries(getCachedPublicRepository());
 }

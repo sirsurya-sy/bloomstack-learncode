@@ -30,7 +30,6 @@ export const idDictionary: Dictionary = {
     resetColorLabel: "Kembalikan hijau Bloom",
   },
   footer: {
-    interactiveHint: "Gerakkan mouse di area ini untuk melukis dengan warna tema Material You Anda.",
     navigationHeading: "Jelajahi",
     activeThemeLabel: "Aksen aktif",
     techStackNote: "Kurikulum terbuka HTML, CSS & JS dwibahasa · Sandbox terisolasi.",

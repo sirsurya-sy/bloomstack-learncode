@@ -28,7 +28,6 @@ export interface Dictionary {
     resetColorLabel: string;
   };
   footer: {
-    interactiveHint: string;
     navigationHeading: string;
     activeThemeLabel: string;
     techStackNote: string;

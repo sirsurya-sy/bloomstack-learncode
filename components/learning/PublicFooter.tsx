@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
 
 import {
   BloomLogoMark,
@@ -14,19 +13,15 @@ import type { Locale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
 import { BLOOM_SOURCE_COLOR, M3_THEME_PRESETS } from "@/lib/m3/presets";
 
-import { FooterMouseTrail } from "./FooterMouseTrail";
-
 interface PublicFooterProps {
   locale: Locale;
   dictionary: Dictionary;
 }
 
 /**
- * Interactive Material You footer with a dynamic cursor-tracking canvas trail
- * and synchronized theme color swatches.
+ * Material You footer with navigation links and synchronized theme color swatches.
  */
 export function PublicFooter({ locale, dictionary }: PublicFooterProps) {
-  const footerRef = useRef<HTMLElement | null>(null);
   const { sourceColor, setSourceColor, resetSourceColor } = useM3Theme();
 
   const activePreset = M3_THEME_PRESETS.find((preset) => preset.hex === sourceColor);
@@ -47,13 +42,8 @@ export function PublicFooter({ locale, dictionary }: PublicFooterProps) {
   const isCustomColor = sourceColor !== BLOOM_SOURCE_COLOR;
 
   return (
-    <footer
-      ref={footerRef}
-      className="relative overflow-hidden rounded-[28px] border border-[var(--md-sys-color-outline-variant)]/75 bg-[var(--md-sys-color-surface-container-low)] px-6 py-8 text-[var(--md-sys-color-on-surface)] sm:px-8 sm:py-10"
-    >
-      <FooterMouseTrail containerRef={footerRef} />
-
-      <div className="relative z-10 flex flex-col gap-8">
+    <footer className="rounded-[28px] border border-[var(--md-sys-color-outline-variant)]/75 bg-[var(--md-sys-color-surface-container-low)] px-6 py-8 text-[var(--md-sys-color-on-surface)] sm:px-8 sm:py-10">
+      <div className="flex flex-col gap-8">
         <div className="grid gap-8 lg:grid-cols-[1.1fr_0.75fr_1.35fr] lg:items-start">
           <div className="space-y-4">
             <div className="flex items-center gap-2.5">
@@ -66,14 +56,6 @@ export function PublicFooter({ locale, dictionary }: PublicFooterProps) {
             <p className="md-typescale-body-medium max-w-md text-[var(--md-sys-color-on-surface-variant)]">
               {dictionary.brand.tagline}
             </p>
-
-            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--md-sys-color-outline-variant)]/80 bg-[var(--md-sys-color-surface)]/90 px-3.5 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-surface)] backdrop-blur-xs">
-              <span
-                aria-hidden="true"
-                className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--md-sys-color-primary)]"
-              />
-              <span>{dictionary.footer.interactiveHint}</span>
-            </div>
           </div>
 
           <nav

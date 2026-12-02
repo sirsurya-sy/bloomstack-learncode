@@ -265,20 +265,11 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
     );
     expect(updatedPrimary).not.toBe(initialPrimary);
 
-    // Interactive footer renders canvas mouse layer cleanly without blocking navigation
+    // Footer renders cleanly with synchronized Material You color swatches and no mouse trail canvas
     const footer = page.locator("footer");
     await footer.scrollIntoViewIfNeeded();
     await expect(footer).toBeVisible();
-
-    const footerCanvas = page.getByTestId("footer-mouse-canvas");
-    await expect(footerCanvas).toBeVisible();
-    const canvasBox = await footerCanvas.boundingBox();
-    expect(canvasBox).not.toBeNull();
-    expect(canvasBox!.width).toBeGreaterThan(200);
-    expect(canvasBox!.height).toBeGreaterThan(100);
-
-    await page.mouse.move(canvasBox!.x + 80, canvasBox!.y + 60);
-    await page.mouse.move(canvasBox!.x + 260, canvasBox!.y + 90, { steps: 6 });
+    await expect(footer.locator("canvas")).toHaveCount(0);
 
     await expect(footer.getByText("Ocean Blue")).toBeVisible();
     await footer

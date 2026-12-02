@@ -30,7 +30,6 @@ export const enDictionary: Dictionary = {
     resetColorLabel: "Reset to Bloom green",
   },
   footer: {
-    interactiveHint: "Move your mouse here to paint with your active Material You theme.",
     navigationHeading: "Explore",
     activeThemeLabel: "Active accent",
     techStackNote: "Open bilingual HTML, CSS & JS curriculum · Sandboxed execution.",

@@ -122,6 +122,7 @@ export function StandalonePlayground({
 
   return (
     <div
+      data-lenis-prevent={fullscreen ? "" : undefined}
       className={
         fullscreen
           ? "fixed inset-0 z-50 flex flex-col gap-4 overflow-y-auto bg-[var(--md-sys-color-background)] p-4 sm:p-6"
@@ -262,7 +263,10 @@ export function StandalonePlayground({
                 {dictionary.playground.clearConsole}
               </M3Button>
             </div>
-            <div className="h-36 overflow-y-auto rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-3 font-mono text-xs">
+            <div
+              data-lenis-prevent
+              className="h-36 overflow-y-auto rounded-xl bg-[var(--md-sys-color-surface-container-low)] p-3 font-mono text-xs"
+            >
               {logs.length === 0 ? (
                 <p className="text-[var(--md-sys-color-on-surface-variant)]">
                   {dictionary.playground.consoleEmpty}

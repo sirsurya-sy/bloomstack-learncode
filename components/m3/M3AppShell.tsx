@@ -195,6 +195,7 @@ export function M3AppShell({
         {/* Tablet navigation rail */}
         <nav
           aria-label={navigationAriaLabel}
+          data-lenis-prevent
           className="fixed top-16 bottom-4 left-4 z-20 hidden w-20 flex-col items-center gap-2 overflow-y-auto overscroll-contain py-2 sm:flex lg:hidden"
         >
           {navItems.map((item) => (
@@ -229,6 +230,7 @@ export function M3AppShell({
         {/* Desktop permanent navigation drawer */}
         <aside
           aria-label={navigationAriaLabel}
+          data-lenis-prevent
           className="fixed top-16 bottom-4 left-4 z-20 hidden w-60 flex-col overflow-y-auto overscroll-contain py-2 lg:flex"
         >
           <nav>
@@ -238,7 +240,10 @@ export function M3AppShell({
 
         {/* Mobile/tablet modal navigation drawer */}
         {drawerOpen ? (
-          <div className="fixed inset-0 z-40 flex lg:hidden">
+          <div
+            data-lenis-prevent
+            className="fixed inset-0 z-40 flex lg:hidden"
+          >
             <div
               className="m3-scrim fixed inset-0 bg-black/40"
               aria-hidden="true"

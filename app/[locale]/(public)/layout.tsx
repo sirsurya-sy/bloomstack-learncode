@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { PublicShell } from "@/components/learning/PublicShell";
 import { PageTransition } from "@/components/transitions/PageTransition";
+import { SmoothScroll } from "@/components/transitions/SmoothScroll";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale } from "@/lib/i18n/locales";
 
@@ -21,8 +22,10 @@ export default async function PublicLocaleLayout({
   const dictionary = getDictionary(locale);
 
   return (
-    <PublicShell locale={locale} dictionary={dictionary}>
-      <PageTransition>{children}</PageTransition>
-    </PublicShell>
+    <SmoothScroll>
+      <PublicShell locale={locale} dictionary={dictionary}>
+        <PageTransition>{children}</PageTransition>
+      </PublicShell>
+    </SmoothScroll>
   );
 }

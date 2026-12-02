@@ -180,6 +180,13 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
       );
     }
 
+    // Lenis smooth scroll initializes cleanly and activates lenis-smooth on wheel scroll
+    await expect(page.locator("html")).toHaveClass(/\blenis\b/);
+    await page.mouse.wheel(0, 320);
+    await expect(page.locator("html")).toHaveClass(/lenis-smooth/);
+    await page.waitForFunction(() => window.scrollY > 50);
+    await page.evaluate(() => window.scrollTo(0, 0));
+
     // Ensure desktop header and navigation drawer stay fixed in place when scrolling down
     await page.setViewportSize({ width: 1280, height: 800 });
     const navRectsBeforeScroll = await page.evaluate(() => {

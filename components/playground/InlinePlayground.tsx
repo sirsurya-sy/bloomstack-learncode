@@ -220,7 +220,10 @@ export function InlinePlayground({
                       : dictionary.playground.statusRunning}
               </span>
             </div>
-            <div className="flex-1 space-y-1 overflow-y-auto p-3 font-mono text-xs">
+            <div
+              data-lenis-prevent
+              className="flex-1 space-y-1 overflow-y-auto p-3 font-mono text-xs"
+            >
               {logs.length === 0 ? (
                 <p className="text-[var(--md-sys-color-on-surface-variant)]">
                   {dictionary.playground.consoleEmpty}

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef } from "react";
 
+import { observeElementReveal } from "./observe-reveal";
+
 export interface UseScrollRevealOptions {
   threshold?: number;
   rootMargin?: string;
@@ -45,61 +47,25 @@ export function useScrollReveal(
 
       if (!node) return;
 
-      node.classList.add("reveal-element");
-
-      const reducedMotion =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      const revealNode = () => {
-        node.dataset.revealed = "true";
-        node.classList.add("is-revealed");
-      };
-
-      const hideNode = () => {
-        delete node.dataset.revealed;
-        node.classList.remove("is-revealed");
-      };
-
-      if (reducedMotion || typeof IntersectionObserver === "undefined") {
-        node.style.transitionDelay = "0ms";
-        revealNode();
-        return;
-      }
-
-      node.style.transitionDuration = `${duration}ms`;
-      node.style.transitionTimingFunction = easing;
-      node.style.transitionDelay = `${delay}ms`;
-
-      const handleFocusIn = () => {
-        node.style.transitionDelay = "0ms";
-        revealNode();
-      };
-      node.addEventListener("focusin", handleFocusIn);
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              revealNode();
-              if (once) {
-                observer.unobserve(node);
-                observer.disconnect();
-              }
-            } else if (!once) {
-              hideNode();
-            }
+      cleanupRef.current = observeElementReveal(node, {
+        threshold,
+        rootMargin,
+        once,
+        revealImmediatelyOnReducedMotion: true,
+        baseClassName: "reveal-element",
+        onBeforeObserve: (el, reducedMotion) => {
+          if (reducedMotion || typeof IntersectionObserver === "undefined") {
+            el.style.transitionDelay = "0ms";
+            return;
           }
+          el.style.transitionDuration = `${duration}ms`;
+          el.style.transitionTimingFunction = easing;
+          el.style.transitionDelay = `${delay}ms`;
         },
-        { threshold, rootMargin },
-      );
-
-      observer.observe(node);
-
-      cleanupRef.current = () => {
-        observer.disconnect();
-        node.removeEventListener("focusin", handleFocusIn);
-      };
+        onFocusReveal: (el) => {
+          el.style.transitionDelay = "0ms";
+        },
+      });
     },
     [threshold, rootMargin, once, duration, easing, delay],
   );

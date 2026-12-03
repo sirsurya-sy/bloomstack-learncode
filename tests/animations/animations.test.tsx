@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BlurReveal } from "@/components/transitions/BlurReveal";
+import { BlurText } from "@/components/transitions/BlurText";
+import { ScrollReveal } from "@/components/transitions/ScrollReveal";
 import {
   LessonMotionBlock,
   MdxHeadingReveal,
@@ -295,10 +297,46 @@ describe("BlurReveal component and pure CSS + IntersectionObserver engine", () =
 
     expect(css).toMatch(/@keyframes\s+blur-reveal-in\s*\{[\s\S]*filter:\s*blur\(/);
     expect(css).toMatch(/@keyframes\s+blur-reveal-in\s*\{[\s\S]*opacity:\s*0/);
-    expect(css).toMatch(/#blur-reveal\s*\{[\s\S]*filter:\s*blur\(/);
+    expect(css).toMatch(/#blur-reveal(?:,\s*\.blur-reveal)?\s*\{[\s\S]*filter:\s*blur\(/);
     expect(css).toMatch(/#blur-reveal\.is-revealed[\s\S]*animation:\s*blur-reveal-in/);
     expect(css).toMatch(
       /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*#blur-reveal[\s\S]*filter:\s*none/,
+    );
+  });
+
+  it("renders BlurText staggered words and ScrollReveal blur/scroll-driven attributes cleanly in SSR", () => {
+    const blurTextHtml = renderToStaticMarkup(
+      <BlurText as="h2" text="Core Technologies" className="font-medium" />,
+    );
+    expect(blurTextHtml).toContain('aria-label="Core Technologies"');
+    expect(blurTextHtml).toContain("blur-text-word");
+    expect(blurTextHtml).toContain("--blur-word-index:0");
+    expect(blurTextHtml).toContain("--blur-word-index:1");
+
+    const cardHtml = renderToStaticMarkup(
+      <ScrollReveal variant="blur" scrollDriven staggerIndex={1} className="h-full">
+        <div>Lesson Card</div>
+      </ScrollReveal>,
+    );
+    expect(cardHtml).toContain("reveal-element");
+    expect(cardHtml).toContain('data-reveal-variant="blur"');
+    expect(cardHtml).toContain('data-scroll-driven="true"');
+    expect(cardHtml).toContain('data-stagger="1"');
+  });
+
+  it("defines CSS scroll-driven animation-timeline: view(), staggered blur-in, and frosted header styles", () => {
+    const css = readFileSync(
+      resolve(process.cwd(), "app/globals.css"),
+      "utf8",
+    );
+
+    expect(css).toMatch(/@supports\s*\(animation-timeline:\s*view\(\)\)/);
+    expect(css).toMatch(/@keyframes\s+blur-scroll-scrub\s*\{[\s\S]*filter:\s*blur\(/);
+    expect(css).toMatch(/animation-timeline:\s*view\(\)/);
+    expect(css).toMatch(/@keyframes\s+blur-word-in\s*\{[\s\S]*filter:\s*blur\(/);
+    expect(css).toMatch(/\.m3-header-scrolled\s*\{[\s\S]*backdrop-filter:\s*blur\(/);
+    expect(css).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*animation-timeline:\s*auto/,
     );
   });
 });

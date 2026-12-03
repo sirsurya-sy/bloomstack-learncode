@@ -145,6 +145,7 @@ export function M3AppShell({
   children,
 }: M3AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const drawerRef = useRef<HTMLElement>(null);
 
   const cornerCutouts = [
@@ -153,6 +154,16 @@ export function M3AppShell({
     "bottom-4 sm:right-4 rotate-180",
     "bottom-4 sm:left-28 lg:left-[17rem] -rotate-90",
   ] as const;
+
+  useEffect(() => {
+    const updateScrolled = () => {
+      const next = window.scrollY > 8;
+      setScrolled((prev) => (prev === next ? prev : next));
+    };
+    updateScrolled();
+    window.addEventListener("scroll", updateScrolled, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrolled);
+  }, []);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -171,7 +182,14 @@ export function M3AppShell({
         {skipToMainLabel}
       </a>
 
-      <header className="fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between gap-3 bg-[var(--md-sys-color-surface-container)] px-3 sm:px-5">
+      <header
+        data-scrolled={scrolled ? "true" : undefined}
+        className={`m3-header-shell fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between gap-3 px-3 sm:px-5 ${
+          scrolled
+            ? "m3-header-scrolled"
+            : "bg-[var(--md-sys-color-surface-container)]"
+        }`}
+      >
         <div className="flex items-center gap-2">
           <div className="lg:hidden">
             <M3IconButton

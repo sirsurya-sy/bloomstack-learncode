@@ -11,13 +11,14 @@ export interface UseScrollRevealOptions {
   duration?: number;
   easing?: string;
   delay?: number;
+  scrollDriven?: boolean;
 }
 
 const DEFAULT_EASING = "cubic-bezier(0.23, 1, 0.32, 1)";
 
 /**
- * Observes viewport intersection to reveal elements with a pure CSS
- * opacity/translateY entrance while respecting reduced-motion and keyboard focus.
+ * Observes viewport intersection to reveal elements with a pure CSS entrance
+ * (fade-up or blur-to-focus) while respecting reduced-motion and keyboard focus.
  */
 export function useScrollReveal(
   options: UseScrollRevealOptions = {},
@@ -29,6 +30,7 @@ export function useScrollReveal(
     duration = 500,
     easing = DEFAULT_EASING,
     delay = 0,
+    scrollDriven = false,
   } = options;
 
   const cleanupRef = useRef<(() => void) | null>(null);
@@ -47,6 +49,12 @@ export function useScrollReveal(
 
       if (!node) return;
 
+      const supportsViewTimeline =
+        scrollDriven &&
+        typeof CSS !== "undefined" &&
+        typeof CSS.supports === "function" &&
+        CSS.supports("animation-timeline: view()");
+
       cleanupRef.current = observeElementReveal(node, {
         threshold,
         rootMargin,
@@ -54,7 +62,11 @@ export function useScrollReveal(
         revealImmediatelyOnReducedMotion: true,
         baseClassName: "reveal-element",
         onBeforeObserve: (el, reducedMotion) => {
-          if (reducedMotion || typeof IntersectionObserver === "undefined") {
+          if (
+            reducedMotion ||
+            supportsViewTimeline ||
+            typeof IntersectionObserver === "undefined"
+          ) {
             el.style.transitionDelay = "0ms";
             return;
           }
@@ -67,6 +79,6 @@ export function useScrollReveal(
         },
       });
     },
-    [threshold, rootMargin, once, duration, easing, delay],
+    [threshold, rootMargin, once, duration, easing, delay, scrollDriven],
   );
 }

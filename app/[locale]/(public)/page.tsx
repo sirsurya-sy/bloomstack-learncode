@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { HomeSearchBox } from "@/components/learning/HomeSearchBox";
 import { M3Button, M3Card, M3Divider, M3Icon } from "@/components/m3";
 import { BlurReveal } from "@/components/transitions/BlurReveal";
+import { BlurText } from "@/components/transitions/BlurText";
 import { ScrollReveal } from "@/components/transitions/ScrollReveal";
 import {
   LessonGridSkeleton,
@@ -84,7 +85,14 @@ async function HomeTechnologiesGrid({
         const description =
           locale === "id" ? tech.descriptionId : tech.descriptionEn;
         return (
-          <ScrollReveal key={tech.id} delay={index * 100} className="h-full">
+          <ScrollReveal
+            key={tech.id}
+            delay={index * 100}
+            variant="blur"
+            scrollDriven
+            staggerIndex={index % 3}
+            className="h-full"
+          >
             <M3Card
               variant="outlined"
               className="card-hover-lift m3-hover-surface flex h-full flex-col justify-between overflow-hidden"
@@ -146,6 +154,9 @@ async function HomePathsGrid({
           <ScrollReveal
             key={item.path.id}
             delay={index * 150}
+            variant="blur"
+            scrollDriven
+            staggerIndex={index % 2}
             className="h-full"
           >
             <M3Card
@@ -203,6 +214,9 @@ async function HomeFeaturedLessonsGrid({
           <ScrollReveal
             key={item.translation.id}
             delay={index * 80}
+            variant="blur"
+            scrollDriven
+            staggerIndex={index % 3}
             className="h-full"
           >
             <M3Card
@@ -336,9 +350,11 @@ export default async function PublicHomePage({
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
-            <h2 className="md-typescale-headline-medium font-medium">
-              {dictionary.home.technologiesTitle}
-            </h2>
+            <BlurText
+              as="h2"
+              text={dictionary.home.technologiesTitle}
+              className="md-typescale-headline-medium font-medium"
+            />
             <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
               {dictionary.home.technologiesSubtitle}
             </p>
@@ -384,9 +400,11 @@ export default async function PublicHomePage({
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
-            <h2 className="md-typescale-headline-medium font-medium">
-              {dictionary.home.recentLessonsTitle}
-            </h2>
+            <BlurText
+              as="h2"
+              text={dictionary.home.recentLessonsTitle}
+              className="md-typescale-headline-medium font-medium"
+            />
             <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
               {dictionary.home.recentLessonsSubtitle}
             </p>

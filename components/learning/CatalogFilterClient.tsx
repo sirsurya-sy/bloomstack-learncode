@@ -107,6 +107,9 @@ export function CatalogFilterClient({
               <ScrollReveal
                 key={item.id}
                 delay={100 + Math.min(index, 8) * 80}
+                variant="blur"
+                scrollDriven
+                staggerIndex={index % 2}
                 className="h-full"
               >
                 <M3Card

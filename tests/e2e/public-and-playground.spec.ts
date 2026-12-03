@@ -213,6 +213,14 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
       };
     });
     await page.evaluate(() => window.scrollTo(0, 750));
+    await expect(page.locator("header")).toHaveAttribute("data-scrolled", "true");
+    const headerBackdrop = await page.locator("header").evaluate((el) => {
+      const cs = getComputedStyle(el) as CSSStyleDeclaration & {
+        webkitBackdropFilter?: string;
+      };
+      return cs.backdropFilter || cs.webkitBackdropFilter || "";
+    });
+    expect(headerBackdrop).toContain("blur(");
     const navRectsAfterScroll = await page.evaluate(() => {
       const h = document.querySelector("header")?.getBoundingClientRect();
       const a = document.querySelector("aside")?.getBoundingClientRect();
@@ -408,6 +416,49 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
         opacity: 1,
         filter: "none",
         transform: "none",
+      });
+
+    // Verify scroll-driven Blur-to-Focus on /en/learn lesson cards
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/en/learn");
+    const scrollBlurCards = page.locator(
+      '[data-reveal-variant="blur"][data-scroll-driven="true"]',
+    );
+    await expect(scrollBlurCards.last()).toBeAttached();
+
+    // Position the last card partially into the bottom viewport edge to confirm mid-scroll blur
+    const midScrollState = await scrollBlurCards.last().evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const targetY = window.scrollY + rect.top - (window.innerHeight - 40);
+      window.scrollTo(0, targetY);
+      const cs = getComputedStyle(el);
+      const match = cs.filter.match(/blur\(([0-9.]+)px\)/);
+      return {
+        animationName: cs.animationName,
+        opacity: Number.parseFloat(cs.opacity),
+        blurPx: match ? Number.parseFloat(match[1]) : 0,
+      };
+    });
+    expect(midScrollState.animationName).toBe("blur-scroll-scrub");
+    expect(midScrollState.blurPx).toBeGreaterThan(2);
+    expect(midScrollState.opacity).toBeLessThan(0.95);
+
+    // Scrolling to the bottom settles the final row cleanly into sharp focus above the footer
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect
+      .poll(async () =>
+        scrollBlurCards.last().evaluate((el) => {
+          const cs = getComputedStyle(el);
+          return {
+            opacity: Number.parseFloat(cs.opacity),
+            filter: cs.filter,
+          };
+        }),
+      )
+      .toEqual({
+        opacity: 1,
+        filter: "blur(0px)",
       });
   });
 });

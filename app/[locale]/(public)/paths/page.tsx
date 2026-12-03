@@ -62,6 +62,9 @@ async function PathsGridSection({
           <ScrollReveal
             key={item.path.id}
             delay={100 + index * 120}
+            variant="blur"
+            scrollDriven
+            staggerIndex={index % 2}
             className="h-full"
           >
             <M3Card

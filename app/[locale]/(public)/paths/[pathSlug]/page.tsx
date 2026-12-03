@@ -99,7 +99,11 @@ export default async function LearningPathDetailPage({
             const step = found.steps[index];
             return (
               <li key={step.translation.id}>
-                <ScrollReveal delay={100 + index * 100}>
+                <ScrollReveal
+                  delay={100 + index * 100}
+                  variant="blur"
+                  scrollDriven
+                >
                   <M3Card
                     variant="outlined"
                     className="card-hover-lift flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"

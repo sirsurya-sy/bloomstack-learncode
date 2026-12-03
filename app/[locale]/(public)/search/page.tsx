@@ -89,6 +89,8 @@ async function SearchResultsSection({
           <ScrollReveal
             key={hit.id}
             delay={100 + Math.min(index, 8) * 80}
+            variant="blur"
+            scrollDriven
           >
             <M3Card
               variant="outlined"

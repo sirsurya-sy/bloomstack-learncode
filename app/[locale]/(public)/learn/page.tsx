@@ -58,6 +58,9 @@ async function CatalogTechnologiesSection({
           <ScrollReveal
             key={tech.id}
             delay={100 + index * 100}
+            variant="blur"
+            scrollDriven
+            staggerIndex={index % 3}
             className="h-full"
           >
             <M3Card

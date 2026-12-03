@@ -289,6 +289,34 @@ md-outlined-select:not(:defined) {
   transform: translateY(0);
 }
 
+@keyframes blur-reveal-in {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+#blur-reveal {
+  opacity: 0;
+  filter: blur(12px);
+  transform: translateY(10px);
+  will-change: filter, opacity, transform;
+}
+
+#blur-reveal.is-revealed,
+#blur-reveal[data-revealed="true"] {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+  animation: blur-reveal-in 550ms var(--md-motion-easing-standard) both;
+}
+
 @keyframes card-lift {
   from {
     transform: translateY(0);
@@ -381,6 +409,21 @@ md-outlined-select:not(:defined) {
     animation: none;
     transition: none;
     transform: none !important;
+  }
+
+  #blur-reveal {
+    opacity: 0;
+    filter: none;
+    transform: none;
+    will-change: auto;
+  }
+
+  #blur-reveal.is-revealed,
+  #blur-reveal[data-revealed="true"] {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    animation: m3-fade-in 150ms ease both;
   }
 
   .card-hover-lift:hover {

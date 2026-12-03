@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { HomeSearchBox } from "@/components/learning/HomeSearchBox";
 import { M3Button, M3Card, M3Divider, M3Icon } from "@/components/m3";
+import { BlurReveal } from "@/components/transitions/BlurReveal";
 import { ScrollReveal } from "@/components/transitions/ScrollReveal";
 import {
   LessonGridSkeleton,
@@ -358,14 +359,14 @@ export default async function PublicHomePage({
 
       <section className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="space-y-1">
+          <BlurReveal id="blur-reveal" className="space-y-1">
             <h2 className="md-typescale-headline-medium font-medium">
               {dictionary.home.featuredPathsTitle}
             </h2>
             <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
               {dictionary.home.featuredPathsSubtitle}
             </p>
-          </div>
+          </BlurReveal>
           <M3Button
             variant="text"
             href={localePath(locale, "/paths")}

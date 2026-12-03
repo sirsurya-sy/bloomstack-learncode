@@ -142,10 +142,14 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
       .locator("md-filled-tonal-button")
       .first()
       .waitFor({ state: "visible" });
-    await page
-      .locator("md-outlined-button")
-      .first()
-      .waitFor({ state: "visible" });
+    await expect(
+      page.locator("md-outlined-button").first(),
+    ).toBeVisible();
+
+    // Below-the-fold #blur-reveal waits unrevealed at initial scroll y=0
+    const blurReveal = page.locator("#blur-reveal");
+    await expect(blurReveal).toBeAttached();
+    await expect(blurReveal).not.toHaveClass(/\bis-revealed\b/);
 
     // Ensure Tailwind Preflight never strips @material/web button host padding or clips labels
     const buttonAudit = await page.evaluate(() => {
@@ -334,6 +338,27 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
     await expect(page.locator(".m3-nav-underline")).toHaveCount(0);
     await expect(page.locator(".reveal-element.is-revealed").first()).toBeVisible();
 
+    // Scroll to #blur-reveal and verify IntersectionObserver triggers pure CSS @keyframes blur-reveal-in
+    await blurReveal.scrollIntoViewIfNeeded();
+    await expect(blurReveal).toHaveClass(/\bis-revealed\b/);
+    await expect(blurReveal).toHaveAttribute("data-revealed", "true");
+    await expect
+      .poll(async () =>
+        blurReveal.evaluate((el) => {
+          const cs = getComputedStyle(el);
+          return {
+            animationName: cs.animationName,
+            opacity: Number.parseFloat(cs.opacity),
+            filter: cs.filter,
+          };
+        }),
+      )
+      .toEqual({
+        animationName: "blur-reveal-in",
+        opacity: 1,
+        filter: "blur(0px)",
+      });
+
     const heroCtaRipple = page.locator(".m3-ripple-surface").first();
     await heroCtaRipple.dispatchEvent("pointerdown", { clientX: 20, clientY: 16 });
     const hasRippleVars = await heroCtaRipple.evaluate((el) =>
@@ -365,5 +390,24 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
       return parseDuration(style.transitionDuration);
     });
     expect(maxTransitionSeconds).toBeLessThanOrEqual(0.02);
+
+    await expect
+      .poll(async () =>
+        blurReveal.evaluate((el) => {
+          const cs = getComputedStyle(el);
+          return {
+            animationName: cs.animationName,
+            opacity: Number.parseFloat(cs.opacity),
+            filter: cs.filter,
+            transform: cs.transform,
+          };
+        }),
+      )
+      .toEqual({
+        animationName: "m3-fade-in",
+        opacity: 1,
+        filter: "none",
+        transform: "none",
+      });
   });
 });

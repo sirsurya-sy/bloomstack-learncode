@@ -95,7 +95,7 @@ export const idDictionary: Dictionary = {
     openInPlayground: "Buka ruang playground",
     inlinePlaygroundTitle: "Praktik Interaktif",
     inlinePlaygroundHint:
-      "Eksekusi sandbox HTML/CSS/JS terisolasi hadir pada Fase 3. Anda dapat menyalin kode awal di atas terlebih dahulu.",
+      "Jalankan HTML, CSS, dan JavaScript di pratinjau sandbox terisolasi atau salin kode awal di atas.",
     relatedTopicsTitle: "Topik terkait",
     previousLesson: "Materi sebelumnya",
     nextLesson: "Materi berikutnya",

@@ -274,11 +274,6 @@ export default async function PublicHomePage({
       <ScrollReveal delay={0}>
         <section className="grid grid-cols-1 items-center gap-8 rounded-[24px] border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] p-6 sm:p-8 lg:grid-cols-12 lg:p-10">
           <div className="flex flex-col gap-5 lg:col-span-7">
-            <div className="inline-flex w-fit items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-3.5 py-1.5 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">
-              <M3Icon name="eco" className="text-base" />
-              <span>{dictionary.home.badge}</span>
-            </div>
-
             <h1 className="md-typescale-display-small text-balance font-medium tracking-tight text-[var(--md-sys-color-on-surface)] sm:text-[2.25rem] sm:leading-[1.16]">
               {dictionary.home.heroTitle}
             </h1>

@@ -31,9 +31,11 @@ export function CodeBlockClient({
   return (
     <div className="my-4 overflow-hidden rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)]">
       <div className="flex items-center justify-between gap-3 border-b border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container)] px-4 py-2">
-        <div className="flex items-center gap-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
-          <M3Icon name="code" className="text-base" />
-          <span>{title || (language ? language.toUpperCase() : "CODE")}</span>
+        <div className="flex min-w-0 flex-1 items-center gap-2 text-xs font-medium text-[var(--md-sys-color-on-surface-variant)]">
+          <M3Icon name="code" className="shrink-0 text-base" />
+          <span className="truncate">
+            {title || (language ? language.toUpperCase() : "CODE")}
+          </span>
         </div>
         <M3Button
           variant="text"

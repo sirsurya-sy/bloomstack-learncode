@@ -79,7 +79,7 @@ export function PublicFooter({ locale, dictionary }: PublicFooterProps) {
             </ul>
           </nav>
 
-          <div className="space-y-3 rounded-[22px] border border-[var(--md-sys-color-outline-variant)]/80 bg-[var(--md-sys-color-surface)]/90 p-4 backdrop-blur-xs">
+          <div className="space-y-3 rounded-[22px] border border-[var(--md-sys-color-outline-variant)]/80 bg-[var(--md-sys-color-surface)]/95 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <M3Icon

@@ -94,7 +94,7 @@ export const enDictionary: Dictionary = {
     openInPlayground: "Open playground workspace",
     inlinePlaygroundTitle: "Interactive Practice",
     inlinePlaygroundHint:
-      "Isolated HTML/CSS/JS sandbox execution is arriving in Phase 3. You can copy the starter code above right now.",
+      "Run HTML, CSS, and JavaScript inside an isolated sandbox preview or copy the starter code above.",
     relatedTopicsTitle: "Related topics",
     previousLesson: "Previous lesson",
     nextLesson: "Next lesson",

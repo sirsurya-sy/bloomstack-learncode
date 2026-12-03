@@ -55,30 +55,28 @@ export function CatalogFilterClient({
 
   return (
     <div className="space-y-5">
-      <ScrollReveal delay={160}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <M3ChipSet ariaLabel={dictionary.catalog.filterByDifficulty}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <M3ChipSet ariaLabel={dictionary.catalog.filterByDifficulty}>
+          <M3FilterChip
+            label={dictionary.catalog.allLevels}
+            selected={selectedDifficulty === "all"}
+            onSelectedChange={() => setSelectedDifficulty("all")}
+          />
+          {levels.map((level) => (
             <M3FilterChip
-              label={dictionary.catalog.allLevels}
-              selected={selectedDifficulty === "all"}
-              onSelectedChange={() => setSelectedDifficulty("all")}
+              key={level}
+              label={dictionary.difficulty[level]}
+              selected={selectedDifficulty === level}
+              onSelectedChange={(sel) =>
+                setSelectedDifficulty(sel ? level : "all")
+              }
             />
-            {levels.map((level) => (
-              <M3FilterChip
-                key={level}
-                label={dictionary.difficulty[level]}
-                selected={selectedDifficulty === level}
-                onSelectedChange={(sel) =>
-                  setSelectedDifficulty(sel ? level : "all")
-                }
-              />
-            ))}
-          </M3ChipSet>
-          <span className="md-typescale-label-large text-[var(--md-sys-color-on-surface-variant)]">
-            {filtered.length} {dictionary.catalog.lessonsAvailable}
-          </span>
-        </div>
-      </ScrollReveal>
+          ))}
+        </M3ChipSet>
+        <span className="md-typescale-label-large text-[var(--md-sys-color-on-surface-variant)]">
+          {filtered.length} {dictionary.catalog.lessonsAvailable}
+        </span>
+      </div>
 
       {filtered.length === 0 ? (
         <ScrollReveal delay={100}>

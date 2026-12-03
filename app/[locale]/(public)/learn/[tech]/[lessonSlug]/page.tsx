@@ -7,7 +7,7 @@ import {
   type CurriculumLinkItem,
 } from "@/components/learning/LessonCurriculumSidebar";
 import { MissingTranslationNotice } from "@/components/learning/MissingTranslationNotice";
-import { M3Button, M3Card, M3Divider, M3Icon } from "@/components/m3";
+import { M3Card, M3Divider, M3Icon } from "@/components/m3";
 import { InlinePlayground } from "@/components/playground/InlinePlayground";
 import {
   LessonMotionBlock,
@@ -207,7 +207,7 @@ export default async function LessonReaderPage({
           items={curriculumItems}
         />
 
-        <article className="min-w-0 flex-1 space-y-6">
+        <article className="w-full min-w-0 flex-1 space-y-6">
           <header className="space-y-3">
             <LessonMotionBlock delay={0.16} duration={0.5} variant="fadeUp">
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
@@ -242,17 +242,19 @@ export default async function LessonReaderPage({
               </h2>
               <div className="mt-2 flex flex-wrap gap-2">
                 {prerequisites.map((prereq) => (
-                  <M3Button
+                  <Link
                     key={prereq.lesson.slug}
-                    variant="outlined"
                     href={localePath(
                       locale,
                       `/learn/${prereq.technology.slug}/${prereq.lesson.slug}`,
                     )}
-                    leadingIcon="check"
+                    className="inline-flex min-h-[40px] max-w-full items-center gap-2 rounded-full border border-[var(--md-sys-color-outline)] px-4 py-2 text-sm font-medium leading-snug text-[var(--md-sys-color-primary)] transition-colors hover:bg-[var(--md-sys-color-surface-container-low)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
                   >
-                    {prereq.translation.title}
-                  </M3Button>
+                    <M3Icon name="check" className="shrink-0 text-base" />
+                    <span className="min-w-0 break-words">
+                      {prereq.translation.title}
+                    </span>
+                  </Link>
                 ))}
               </div>
             </M3Card>
@@ -310,17 +312,19 @@ export default async function LessonReaderPage({
               </h2>
               <div className="flex flex-wrap gap-2">
                 {related.map((rel) => (
-                  <M3Button
+                  <Link
                     key={rel.lesson.slug}
-                    variant="tonal"
                     href={localePath(
                       locale,
                       `/learn/${rel.technology.slug}/${rel.lesson.slug}`,
                     )}
-                    leadingIcon="link"
+                    className="inline-flex min-h-[40px] max-w-full items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-4 py-2 text-sm font-medium leading-snug text-[var(--md-sys-color-on-secondary-container)] transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
                   >
-                    {rel.translation.title}
-                  </M3Button>
+                    <M3Icon name="link" className="shrink-0 text-base" />
+                    <span className="min-w-0 break-words">
+                      {rel.translation.title}
+                    </span>
+                  </Link>
                 ))}
               </div>
             </section>
@@ -333,47 +337,56 @@ export default async function LessonReaderPage({
             duration={0.5}
             delay={0.4 + Math.max(codeExamples.length - 1, 0) * 0.1}
           >
-            <nav className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <nav
+              aria-label={dictionary.lesson.breadcrumbsLabel}
+              className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+            >
               {previousItem ? (
-                <M3Card variant="outlined" className="card-hover-lift p-4">
+                <Link
+                  href={localePath(
+                    locale,
+                    `/learn/${previousItem.technology.slug}/${previousItem.lesson.slug}`,
+                  )}
+                  className="card-hover-lift group flex min-w-0 flex-col justify-between gap-2 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 transition-colors hover:bg-[var(--md-sys-color-surface-container-low)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
+                >
                   <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
                     {dictionary.lesson.previousLesson}
                   </span>
-                  <div className="mt-1">
-                    <M3Button
-                      variant="text"
-                      href={localePath(
-                        locale,
-                        `/learn/${previousItem.technology.slug}/${previousItem.lesson.slug}`,
-                      )}
-                      leadingIcon="arrow_back"
-                    >
+                  <span className="flex min-w-0 items-start gap-2.5 text-sm font-medium leading-snug text-[var(--md-sys-color-primary)]">
+                    <M3Icon
+                      name="arrow_back"
+                      className="mt-0.5 shrink-0 text-[18px]"
+                    />
+                    <span className="min-w-0 break-words">
                       {previousItem.translation.title}
-                    </M3Button>
-                  </div>
-                </M3Card>
+                    </span>
+                  </span>
+                </Link>
               ) : (
-                <div />
+                <div className="hidden sm:block" />
               )}
 
               {nextItem ? (
-                <M3Card variant="outlined" className="card-hover-lift p-4 sm:text-right">
+                <Link
+                  href={localePath(
+                    locale,
+                    `/learn/${nextItem.technology.slug}/${nextItem.lesson.slug}`,
+                  )}
+                  className="card-hover-lift group flex min-w-0 flex-col justify-between gap-2 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 transition-colors hover:bg-[var(--md-sys-color-surface-container-low)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)] sm:items-end sm:text-right"
+                >
                   <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
                     {dictionary.lesson.nextLesson}
                   </span>
-                  <div className="mt-1 flex sm:justify-end">
-                    <M3Button
-                      variant="text"
-                      href={localePath(
-                        locale,
-                        `/learn/${nextItem.technology.slug}/${nextItem.lesson.slug}`,
-                      )}
-                      leadingIcon="arrow_forward"
-                    >
+                  <span className="flex min-w-0 items-start gap-2.5 text-sm font-medium leading-snug text-[var(--md-sys-color-primary)] sm:flex-row-reverse">
+                    <M3Icon
+                      name="arrow_forward"
+                      className="mt-0.5 shrink-0 text-[18px]"
+                    />
+                    <span className="min-w-0 break-words">
                       {nextItem.translation.title}
-                    </M3Button>
-                  </div>
-                </M3Card>
+                    </span>
+                  </span>
+                </Link>
               ) : null}
             </nav>
           </LessonMotionBlock>

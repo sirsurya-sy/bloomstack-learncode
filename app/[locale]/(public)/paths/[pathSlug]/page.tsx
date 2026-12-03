@@ -53,24 +53,22 @@ export default async function LearningPathDetailPage({
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-8">
-      <ScrollReveal delay={100}>
-        <nav
-          aria-label={dictionary.lesson.breadcrumbsLabel}
-          className="flex items-center gap-1.5 text-sm text-[var(--md-sys-color-on-surface-variant)]"
-        >
-          <Link href={localePath(locale, "/")} className="hover:underline">
-            {dictionary.nav.home}
-          </Link>
-          <M3Icon name="chevron_right" className="text-base" />
-          <Link href={localePath(locale, "/paths")} className="hover:underline">
-            {dictionary.paths.title}
-          </Link>
-          <M3Icon name="chevron_right" className="text-base" />
-          <span className="font-medium text-[var(--md-sys-color-on-surface)]">
-            {found.path.title}
-          </span>
-        </nav>
-      </ScrollReveal>
+      <nav
+        aria-label={dictionary.lesson.breadcrumbsLabel}
+        className="flex flex-wrap items-center gap-1.5 text-sm text-[var(--md-sys-color-on-surface-variant)]"
+      >
+        <Link href={localePath(locale, "/")} className="hover:underline">
+          {dictionary.nav.home}
+        </Link>
+        <M3Icon name="chevron_right" className="text-base" />
+        <Link href={localePath(locale, "/paths")} className="hover:underline">
+          {dictionary.paths.title}
+        </Link>
+        <M3Icon name="chevron_right" className="text-base" />
+        <span className="font-medium text-[var(--md-sys-color-on-surface)]">
+          {found.path.title}
+        </span>
+      </nav>
 
       <ScrollReveal delay={160}>
         <header className="space-y-2">

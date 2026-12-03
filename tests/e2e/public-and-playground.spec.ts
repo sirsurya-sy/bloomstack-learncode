@@ -460,5 +460,40 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
         opacity: 1,
         filter: "blur(0px)",
       });
+
+    // Verify lesson reader Previous/Next cards and wrapping links never clip or overflow across desktop & mobile
+    await page.goto("/en/learn/html/html-document-head-metadata");
+    for (const viewport of [
+      { width: 1280, height: 800 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(viewport);
+      const lessonNavAudit = await page.evaluate(() => {
+        const links = Array.from(
+          document.querySelectorAll("article nav a"),
+        ) as HTMLAnchorElement[];
+        return {
+          linkCount: links.length,
+          anyClipped: links.some((link) => {
+            const box = link.getBoundingClientRect();
+            const childrenOverflow = Array.from(
+              link.querySelectorAll("span, md-icon, svg"),
+            ).some((child) => {
+              const r = child.getBoundingClientRect();
+              return r.left < box.left - 1 || r.right > box.right + 1;
+            });
+            return (
+              link.scrollWidth > link.clientWidth + 1 || childrenOverflow
+            );
+          }),
+          docOverflow:
+            document.documentElement.scrollWidth >
+            document.documentElement.clientWidth,
+        };
+      });
+      expect(lessonNavAudit.linkCount).toBeGreaterThanOrEqual(2);
+      expect(lessonNavAudit.anyClipped).toBe(false);
+      expect(lessonNavAudit.docOverflow).toBe(false);
+    }
   });
 });

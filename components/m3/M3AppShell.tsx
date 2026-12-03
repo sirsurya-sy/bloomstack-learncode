@@ -240,7 +240,7 @@ export function M3AppShell({
                 <M3Icon name={item.icon} />
               </span>
               <span
-                className={`md-typescale-label-medium truncate px-1 ${
+                className={`md-typescale-label-medium max-w-full truncate px-1 ${
                   item.active
                     ? "font-semibold text-[var(--md-sys-color-on-surface)]"
                     : "text-[var(--md-sys-color-on-surface-variant)]"

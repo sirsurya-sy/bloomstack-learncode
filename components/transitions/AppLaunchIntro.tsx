@@ -27,7 +27,7 @@ export function AppLaunchIntro({
     ).matches;
     const timer = window.setTimeout(
       () => setVisible(false),
-      prefersReduced ? 220 : 980,
+      prefersReduced ? 360 : 2400,
     );
     return () => window.clearTimeout(timer);
   }, []);

@@ -167,7 +167,7 @@ export function M3LinearProgress({
         className={`relative flex h-3 w-full items-center overflow-hidden rounded-full bg-[var(--md-sys-color-secondary-container)] ${className ?? ""}`}
       >
         <div
-          className={`relative h-full overflow-hidden rounded-full transition-[width] duration-500 ease-out ${
+          className={`relative h-full overflow-hidden rounded-full transition-[width] duration-700 ease-out ${
             indeterminate ? "m3-wavy-indeterminate w-[42%]" : ""
           }`}
           style={
@@ -304,7 +304,7 @@ export function M3CircularProgressRing({
           strokeDasharray={circumference}
           strokeDashoffset={ratio > 0 ? dashOffset : circumference - 0.1}
           style={{
-            transition: "stroke-dashoffset 600ms var(--md-motion-easing-standard)",
+            transition: "stroke-dashoffset 850ms cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         />
       </svg>

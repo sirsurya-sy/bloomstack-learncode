@@ -113,11 +113,11 @@ export function M3LoadingIndicator({
         <path d={SHAPE_CLOVER}>
           <animate
             attributeName="d"
-            dur="2.8s"
+            dur="4.8s"
             repeatCount="indefinite"
             calcMode="spline"
             keyTimes="0;0.25;0.5;0.75;1"
-            keySplines="0.42 0 0.2 1;0.42 0 0.2 1;0.42 0 0.2 1;0.42 0 0.2 1"
+            keySplines="0.38 0 0.12 1;0.38 0 0.12 1;0.38 0 0.12 1;0.38 0 0.12 1"
             values={MORPH_VALUES}
           />
         </path>

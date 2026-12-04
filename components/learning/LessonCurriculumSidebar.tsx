@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { M3Button, M3IconButton } from "@/components/m3";
+import { M3Button, M3Icon, M3IconButton } from "@/components/m3";
+
+import { useLearnerSession } from "./LearnerSessionProvider";
 
 export interface CurriculumLinkItem {
+  lessonId?: string;
   slug: string;
   title: string;
   href: string;
@@ -24,6 +27,7 @@ export function LessonCurriculumSidebar({
   items: readonly CurriculumLinkItem[];
 }) {
   const [sheetOpen, setSheetOpen] = useState(false);
+  const { progressByLessonId } = useLearnerSession();
 
   useEffect(() => {
     if (!sheetOpen) return;
@@ -36,22 +40,41 @@ export function LessonCurriculumSidebar({
 
   const listMarkup = (
     <ul className="space-y-1">
-      {items.map((item) => (
-        <li key={item.slug}>
-          <Link
-            href={item.href}
-            aria-current={item.active ? "page" : undefined}
-            onClick={() => setSheetOpen(false)}
-            className={`block rounded-xl px-3 py-2 text-sm transition-colors ${
-              item.active
-                ? "bg-[var(--md-sys-color-secondary-container)] font-semibold text-[var(--md-sys-color-on-secondary-container)]"
-                : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-high)]"
-            }`}
-          >
-            {item.title}
-          </Link>
-        </li>
-      ))}
+      {items.map((item) => {
+        const status = item.lessonId
+          ? progressByLessonId[item.lessonId]
+          : undefined;
+        const isCompleted = status === "completed";
+        const isInProgress = status === "in_progress";
+
+        return (
+          <li key={item.slug}>
+            <Link
+              href={item.href}
+              aria-current={item.active ? "page" : undefined}
+              onClick={() => setSheetOpen(false)}
+              className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm transition-colors ${
+                item.active
+                  ? "bg-[var(--md-sys-color-secondary-container)] font-semibold text-[var(--md-sys-color-on-secondary-container)]"
+                  : "text-[var(--md-sys-color-on-surface-variant)] hover:bg-[var(--md-sys-color-surface-container-high)]"
+              }`}
+            >
+              <span className="min-w-0 flex-1 break-words">{item.title}</span>
+              {isCompleted ? (
+                <M3Icon
+                  name="check_circle"
+                  className="shrink-0 text-[16px] text-[var(--md-sys-color-primary)]"
+                />
+              ) : isInProgress ? (
+                <M3Icon
+                  name="history"
+                  className="shrink-0 text-[15px] text-[var(--md-sys-color-on-surface-variant)]"
+                />
+              ) : null}
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 

@@ -21,6 +21,11 @@ import { localePath } from "@/lib/i18n/routing";
 import { buildBreadcrumbJsonLd, buildLocaleMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
+export const dynamicParams = true;
+
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({
   params,
@@ -58,6 +63,7 @@ async function TechnologyLessonsSection({
 
   const catalogItems: CatalogLessonItem[] = publishedLessons.map((item) => ({
     id: item.translation.id,
+    lessonId: item.lesson.id,
     slug: item.lesson.slug,
     title: item.translation.title,
     summary: item.translation.summary,

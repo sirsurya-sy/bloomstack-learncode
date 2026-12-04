@@ -1,8 +1,13 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { HomeSearchBox } from "@/components/learning/HomeSearchBox";
+import {
+  LearnerTrackProgressBanner,
+  LessonStepStatusPill,
+} from "@/components/learning/LearnerTrackProgressBar";
 import { M3Button, M3Card, M3Divider, M3Icon } from "@/components/m3";
 import { BlurReveal } from "@/components/transitions/BlurReveal";
 import { BlurText } from "@/components/transitions/BlurText";
@@ -76,26 +81,17 @@ async function HomeTechnologiesGrid({
   dictionary: Dictionary;
 }) {
   const technologies = await getCachedPublishedTechnologies();
-  const indices = Array.from({ length: technologies.length }, (_, i) => i);
 
   return (
-    <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-      {indices.map((index) => {
-        const tech = technologies[index];
-        const description =
-          locale === "id" ? tech.descriptionId : tech.descriptionEn;
-        return (
-          <ScrollReveal
-            key={tech.id}
-            delay={index * 100}
-            variant="blur"
-            scrollDriven
-            staggerIndex={index % 3}
-            className="h-full"
-          >
-            <M3Card
-              variant="outlined"
-              className="card-hover-lift m3-hover-surface flex h-full flex-col justify-between overflow-hidden"
+    <ScrollReveal delay={60} variant="blur">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        {technologies.map((tech) => {
+          const description =
+            locale === "id" ? tech.descriptionId : tech.descriptionEn;
+          return (
+            <div
+              key={tech.id}
+              className="card-hover-lift flex h-full flex-col justify-between overflow-hidden rounded-[20px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)]"
             >
               <div className="flex flex-1 flex-col">
                 <div className="flex h-36 items-center justify-center border-b border-[var(--md-sys-color-outline-variant)]/50 bg-[var(--md-sys-color-surface-container-low)] p-4">
@@ -120,19 +116,19 @@ async function HomeTechnologiesGrid({
                 </div>
               </div>
               <div className="px-5 pb-5">
-                <M3Button
-                  variant="tonal"
+                <Link
                   href={localePath(locale, `/learn/${tech.slug}`)}
-                  leadingIcon="arrow_forward"
+                  className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-4 text-sm font-medium text-[var(--md-sys-color-on-secondary-container)] no-underline transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
                 >
-                  {dictionary.home.browseLessons}
-                </M3Button>
+                  <M3Icon name="arrow_forward" className="text-[18px]" />
+                  <span>{dictionary.home.browseLessons}</span>
+                </Link>
               </div>
-            </M3Card>
-          </ScrollReveal>
-        );
-      })}
-    </div>
+            </div>
+          );
+        })}
+      </div>
+    </ScrollReveal>
   );
 }
 
@@ -144,54 +140,49 @@ async function HomePathsGrid({
   dictionary: Dictionary;
 }) {
   const paths = await getCachedPublishedPaths(locale);
-  const indices = Array.from({ length: paths.length }, (_, i) => i);
 
   return (
-    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-      {indices.map((index) => {
-        const item = paths[index];
-        return (
-          <ScrollReveal
+    <ScrollReveal delay={60} variant="blur">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        {paths.map((item) => (
+          <div
             key={item.path.id}
-            delay={index * 150}
-            variant="blur"
-            scrollDriven
-            staggerIndex={index % 2}
-            className="h-full"
+            className="card-hover-lift flex h-full flex-col justify-between gap-5 rounded-[24px] border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] p-6 shadow-xs"
           >
-            <M3Card
-              variant="elevated"
-              className="card-hover-lift flex h-full flex-col justify-between gap-5 border border-[var(--md-sys-color-outline-variant)]/70 p-6"
-            >
-              <div className="space-y-3">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">
-                  <M3Icon name="route" className="text-base" />
-                  <span>
-                    {item.steps.length} {dictionary.home.stepsCount} ·{" "}
-                    {item.path.estimatedMinutes} {dictionary.home.minutesUnit}
-                  </span>
-                </div>
-                <h3 className="md-typescale-title-large font-semibold">
-                  {item.path.title}
-                </h3>
-                <p className="md-typescale-body-medium leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
-                  {item.path.description}
-                </p>
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">
+                <M3Icon name="route" className="text-base" />
+                <span>
+                  {item.steps.length} {dictionary.home.stepsCount} ·{" "}
+                  {item.path.estimatedMinutes} {dictionary.home.minutesUnit}
+                </span>
               </div>
-              <div>
-                <M3Button
-                  variant="tonal"
-                  href={localePath(locale, `/paths/${item.path.slug}`)}
-                  leadingIcon="play_arrow"
-                >
-                  {dictionary.paths.startPath}
-                </M3Button>
-              </div>
-            </M3Card>
-          </ScrollReveal>
-        );
-      })}
-    </div>
+              <h3 className="md-typescale-title-large font-semibold">
+                {item.path.title}
+              </h3>
+              <p className="md-typescale-body-medium leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+                {item.path.description}
+              </p>
+              <LearnerTrackProgressBanner
+                compact
+                lessonIds={item.steps.map((step) => step.lesson.id)}
+                ofLabel={dictionary.dashboard.lessonsOfTotal}
+                completedLabel={dictionary.dashboard.stepStatusDone}
+              />
+            </div>
+            <div>
+              <Link
+                href={localePath(locale, `/paths/${item.path.slug}`)}
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-4 text-sm font-medium text-[var(--md-sys-color-on-secondary-container)] no-underline transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
+              >
+                <M3Icon name="play_arrow" className="text-[18px]" />
+                <span>{dictionary.paths.startPath}</span>
+              </Link>
+            </div>
+          </div>
+        ))}
+      </div>
+    </ScrollReveal>
   );
 }
 
@@ -204,56 +195,52 @@ async function HomeFeaturedLessonsGrid({
 }) {
   const lessons = await getCachedPublishedLessonSummaries(locale);
   const featuredLessons = selectFeaturedLessons(lessons, 6);
-  const indices = Array.from({ length: featuredLessons.length }, (_, i) => i);
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {indices.map((index) => {
-        const item = featuredLessons[index];
-        return (
-          <ScrollReveal
+    <ScrollReveal delay={60} variant="blur">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {featuredLessons.map((item) => (
+          <article
             key={item.translation.id}
-            delay={index * 80}
-            variant="blur"
-            scrollDriven
-            staggerIndex={index % 3}
-            className="h-full"
+            className="card-hover-lift flex h-full flex-col justify-between gap-4 rounded-[20px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-5"
           >
-            <M3Card
-              variant="outlined"
-              className="card-hover-lift m3-hover-surface flex h-full flex-col justify-between gap-4 p-5"
-            >
-              <div className="space-y-2.5">
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-block rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-0.5 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">
                   {item.technology.name}
                 </span>
-                <h3 className="md-typescale-title-medium font-semibold">
-                  {item.translation.title}
-                </h3>
-                <p className="md-typescale-body-medium leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
-                  {item.translation.summary}
-                </p>
+                <LessonStepStatusPill
+                  lessonId={item.lesson.id}
+                  completedLabel={dictionary.dashboard.stepStatusDone}
+                  inProgressLabel={dictionary.dashboard.stepStatusActive}
+                />
               </div>
-              <div className="flex items-center justify-between gap-2 pt-2">
-                <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
-                  {dictionary.difficulty[item.lesson.difficulty]} ·{" "}
-                  {item.lesson.estimatedMinutes} {dictionary.home.minutesUnit}
-                </span>
-                <M3Button
-                  variant="text"
-                  href={localePath(
-                    locale,
-                    `/learn/${item.technology.slug}/${item.lesson.slug}`,
-                  )}
-                >
-                  {dictionary.catalog.readLesson}
-                </M3Button>
-              </div>
-            </M3Card>
-          </ScrollReveal>
-        );
-      })}
-    </div>
+              <h3 className="md-typescale-title-medium font-semibold">
+                {item.translation.title}
+              </h3>
+              <p className="md-typescale-body-medium leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+                {item.translation.summary}
+              </p>
+            </div>
+            <div className="flex items-center justify-between gap-2 pt-2">
+              <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
+                {dictionary.difficulty[item.lesson.difficulty]} ·{" "}
+                {item.lesson.estimatedMinutes} {dictionary.home.minutesUnit}
+              </span>
+              <Link
+                href={localePath(
+                  locale,
+                  `/learn/${item.technology.slug}/${item.lesson.slug}`,
+                )}
+                className="inline-flex h-9 items-center rounded-full px-3 text-sm font-medium text-[var(--md-sys-color-primary)] no-underline transition-colors hover:bg-[var(--md-sys-color-primary)]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
+              >
+                {dictionary.catalog.readLesson}
+              </Link>
+            </div>
+          </article>
+        ))}
+      </div>
+    </ScrollReveal>
   );
 }
 

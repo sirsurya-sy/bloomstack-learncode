@@ -48,7 +48,7 @@ export function DashboardClient({
   summary: LearnerDashboardSummary;
 }) {
   const router = useRouter();
-  const { refreshSession } = useLearnerSession();
+  const { refreshSession, setLessonBookmarkLocal } = useLearnerSession();
 
   const [bookmarks, setBookmarks] = useState<BookmarkedLessonItem[]>(
     summary.bookmarkedItems,
@@ -101,6 +101,7 @@ export function DashboardClient({
       setBookmarks((prev) =>
         prev.filter((item) => item.summary.lesson.id !== lessonId),
       );
+      setLessonBookmarkLocal(lessonId, false);
       setSnackbarMessage(t.bookmarkRemovedToast);
       router.refresh();
     } catch {

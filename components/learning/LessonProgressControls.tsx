@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { M3Button, M3Icon, M3Snackbar } from "@/components/m3";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -28,81 +28,41 @@ export function LessonProgressControls({
   dashboardLabel,
   dismissLabel,
 }: LessonProgressControlsProps) {
-  const { user, loading: sessionLoading } = useLearnerSession();
-  const [status, setStatus] = useState<
-    "not_started" | "in_progress" | "completed"
-  >("not_started");
-  const [bookmarked, setBookmarked] = useState(false);
-  const [loadedState, setLoadedState] = useState(false);
+  const {
+    user,
+    loading: sessionLoading,
+    snapshotReady,
+    progressByLessonId,
+    bookmarkedByLessonId,
+    setLessonProgressLocal,
+    setLessonBookmarkLocal,
+    markLessonVisitedOnce,
+  } = useLearnerSession();
+
   const [pendingProgress, setPendingProgress] = useState(false);
   const [pendingBookmark, setPendingBookmark] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState<string | null>(null);
-  const visitedKeyRef = useRef<string | null>(null);
+
+  const status = progressByLessonId[lessonId] ?? "not_started";
+  const bookmarked = Boolean(bookmarkedByLessonId[lessonId]);
+  const loadedState = snapshotReady && Boolean(user);
 
   useEffect(() => {
-    if (sessionLoading || !user) {
+    if (sessionLoading || !snapshotReady || !user) {
       return;
     }
-
-    let active = true;
-    const visitKey = `${user.id}:${lessonId}`;
-
-    async function syncLessonState() {
-      try {
-        const res = await fetch(
-          `/api/progress?lessonId=${encodeURIComponent(lessonId)}`,
-          { method: "GET", cache: "no-store" },
-        );
-        if (!active) return;
-
-        if (res.ok) {
-          const data = (await res.json()) as {
-            status?: "not_started" | "in_progress" | "completed";
-            bookmarked?: boolean;
-          };
-          if (data.status) setStatus(data.status);
-          if (typeof data.bookmarked === "boolean") {
-            setBookmarked(data.bookmarked);
-          }
-        }
-      } catch {
-        // Keep reading flow resilient if status sync is offline.
-      } finally {
-        if (active) setLoadedState(true);
-      }
-
-      if (visitedKeyRef.current !== visitKey) {
-        visitedKeyRef.current = visitKey;
-        try {
-          const visitRes = await fetch("/api/progress", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ lessonId, locale, action: "visit" }),
-          });
-          if (!active || !visitRes.ok) return;
-          const visitData = (await visitRes.json()) as {
-            progress?: { status?: "not_started" | "in_progress" | "completed" };
-          };
-          if (visitData.progress?.status) {
-            setStatus(visitData.progress.status);
-          }
-        } catch {
-          // Ignore background visit sync failure.
-        }
-      }
-    }
-
-    void syncLessonState();
-
-    return () => {
-      active = false;
-    };
-  }, [lessonId, locale, sessionLoading, user]);
+    markLessonVisitedOnce(lessonId, locale);
+  }, [lessonId, locale, markLessonVisitedOnce, sessionLoading, snapshotReady, user]);
 
   async function handleToggleComplete() {
     if (!user || pendingProgress) return;
     setPendingProgress(true);
+    const previousStatus = status;
     const nextAction = status === "completed" ? "reset" : "complete";
+    const optimisticStatus =
+      nextAction === "complete" ? "completed" : "in_progress";
+
+    setLessonProgressLocal(lessonId, optimisticStatus);
 
     try {
       const response = await fetch("/api/progress", {
@@ -112,6 +72,7 @@ export function LessonProgressControls({
       });
 
       if (!response.ok) {
+        setLessonProgressLocal(lessonId, previousStatus);
         setSnackbarMessage(labels.progressLoadError);
         return;
       }
@@ -119,13 +80,14 @@ export function LessonProgressControls({
       const data = (await response.json()) as {
         progress: { status: "not_started" | "in_progress" | "completed" };
       };
-      setStatus(data.progress.status);
+      setLessonProgressLocal(lessonId, data.progress.status);
       setSnackbarMessage(
         data.progress.status === "completed"
           ? labels.progressSavedNotice
           : labels.progressResetNotice,
       );
     } catch {
+      setLessonProgressLocal(lessonId, previousStatus);
       setSnackbarMessage(labels.progressLoadError);
     } finally {
       setPendingProgress(false);
@@ -135,7 +97,10 @@ export function LessonProgressControls({
   async function handleToggleBookmark() {
     if (!user || pendingBookmark) return;
     setPendingBookmark(true);
+    const previousBookmarked = bookmarked;
     const targetState = !bookmarked;
+
+    setLessonBookmarkLocal(lessonId, targetState);
 
     try {
       const response = await fetch("/api/bookmarks", {
@@ -145,16 +110,18 @@ export function LessonProgressControls({
       });
 
       if (!response.ok) {
+        setLessonBookmarkLocal(lessonId, previousBookmarked);
         setSnackbarMessage(labels.progressLoadError);
         return;
       }
 
       const data = (await response.json()) as { bookmarked: boolean };
-      setBookmarked(Boolean(data.bookmarked));
+      setLessonBookmarkLocal(lessonId, Boolean(data.bookmarked));
       setSnackbarMessage(
         data.bookmarked ? labels.bookmarkAddedNotice : labels.bookmarkRemovedNotice,
       );
     } catch {
+      setLessonBookmarkLocal(lessonId, previousBookmarked);
       setSnackbarMessage(labels.progressLoadError);
     } finally {
       setPendingBookmark(false);

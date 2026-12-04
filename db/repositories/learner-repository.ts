@@ -244,53 +244,53 @@ export class PostgresLearnerRepository implements LearnerProgressRepository {
   async recordLessonProgress(
     input: RecordLessonProgressInput,
   ): Promise<UserLessonProgressRecord> {
-    return this.db.transaction(async (tx) => {
-      await ensureUserRecord(tx as unknown as BloomDatabase, input);
+    const [existing] = await this.db
+      .select()
+      .from(userLessonProgress)
+      .where(
+        and(
+          eq(userLessonProgress.userId, input.userId),
+          eq(userLessonProgress.lessonId, input.lessonId),
+        ),
+      )
+      .limit(1);
 
-      const [existing] = await tx
-        .select()
-        .from(userLessonProgress)
-        .where(
-          and(
-            eq(userLessonProgress.userId, input.userId),
-            eq(userLessonProgress.lessonId, input.lessonId),
-          ),
-        )
-        .limit(1);
+    const now = new Date();
+    let nextStatus: "in_progress" | "completed" = "in_progress";
+    let nextCompletedAt: Date | null = null;
 
-      const now = new Date();
-      let nextStatus: "in_progress" | "completed" = "in_progress";
-      let nextCompletedAt: Date | null = null;
-
-      if (input.action === "complete") {
+    if (input.action === "complete") {
+      nextStatus = "completed";
+      nextCompletedAt = existing?.completedAt ?? now;
+    } else if (input.action === "visit") {
+      if (existing?.status === "completed") {
         nextStatus = "completed";
-        nextCompletedAt = existing?.completedAt ?? now;
-      } else if (input.action === "visit") {
-        if (existing?.status === "completed") {
-          nextStatus = "completed";
-          nextCompletedAt = existing.completedAt ?? now;
-        } else {
-          nextStatus = "in_progress";
-          nextCompletedAt = null;
-        }
+        nextCompletedAt = existing.completedAt ?? now;
       } else {
         nextStatus = "in_progress";
         nextCompletedAt = null;
       }
+    } else {
+      nextStatus = "in_progress";
+      nextCompletedAt = null;
+    }
 
-      if (existing) {
-        const [updated] = await tx
-          .update(userLessonProgress)
-          .set({
-            status: nextStatus,
-            lastLocale: input.locale,
-            lastVisitedAt: now,
-            completedAt: nextCompletedAt,
-          })
-          .where(eq(userLessonProgress.id, existing.id))
-          .returning();
-        return serializeProgress(updated);
-      }
+    if (existing) {
+      const [updated] = await this.db
+        .update(userLessonProgress)
+        .set({
+          status: nextStatus,
+          lastLocale: input.locale,
+          lastVisitedAt: now,
+          completedAt: nextCompletedAt,
+        })
+        .where(eq(userLessonProgress.id, existing.id))
+        .returning();
+      return serializeProgress(updated);
+    }
+
+    return this.db.transaction(async (tx) => {
+      await ensureUserRecord(tx as unknown as BloomDatabase, input);
 
       const [inserted] = await tx
         .insert(userLessonProgress)
@@ -311,21 +311,19 @@ export class PostgresLearnerRepository implements LearnerProgressRepository {
   async setBookmark(
     input: SetBookmarkInput,
   ): Promise<{ bookmarked: boolean; createdAt: string | null }> {
+    if (!input.bookmarked) {
+      await this.db
+        .delete(userBookmarks)
+        .where(
+          and(
+            eq(userBookmarks.userId, input.userId),
+            eq(userBookmarks.lessonId, input.lessonId),
+          ),
+        );
+      return { bookmarked: false, createdAt: null };
+    }
+
     return this.db.transaction(async (tx) => {
-      await ensureUserRecord(tx as unknown as BloomDatabase, input);
-
-      if (!input.bookmarked) {
-        await tx
-          .delete(userBookmarks)
-          .where(
-            and(
-              eq(userBookmarks.userId, input.userId),
-              eq(userBookmarks.lessonId, input.lessonId),
-            ),
-          );
-        return { bookmarked: false, createdAt: null };
-      }
-
       const [existing] = await tx
         .select()
         .from(userBookmarks)
@@ -343,6 +341,8 @@ export class PostgresLearnerRepository implements LearnerProgressRepository {
           createdAt: existing.createdAt.toISOString(),
         };
       }
+
+      await ensureUserRecord(tx as unknown as BloomDatabase, input);
 
       const now = new Date();
       const [inserted] = await tx

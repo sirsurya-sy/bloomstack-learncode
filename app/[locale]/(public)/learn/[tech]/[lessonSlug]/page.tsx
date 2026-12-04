@@ -34,6 +34,11 @@ import {
 } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
+export const dynamicParams = true;
+
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({
   params,
@@ -111,6 +116,7 @@ export default async function LessonReaderPage({
   const tocHeadings = extractMdxToc(translation.mdxBody);
 
   const curriculumItems: CurriculumLinkItem[] = techLessons.map((item) => ({
+    lessonId: item.lesson.id,
     slug: item.lesson.slug,
     title: item.translation.title,
     href: localePath(locale, `/learn/${tech}/${item.lesson.slug}`),
@@ -215,6 +221,7 @@ export default async function LessonReaderPage({
         <article id="lesson-article" className="w-full min-w-0 flex-1 space-y-6">
           <LessonReadingProgressBar
             targetId="lesson-article"
+            lessonId={lesson.id}
             title={translation.title}
             label={dictionary.loading.readingProgressLabel}
           />

@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { M3Button, M3Card, M3Icon } from "@/components/m3";
+import {
+  LearnerTrackProgressBanner,
+  LessonStepStatusPill,
+} from "@/components/learning/LearnerTrackProgressBar";
+import { M3Icon } from "@/components/m3";
 import { ScrollReveal } from "@/components/transitions/ScrollReveal";
 import { getCachedPublishedPaths } from "@/lib/content/published-cache";
 import { getDictionary } from "@/lib/i18n/dictionaries";
@@ -11,6 +15,11 @@ import { localePath } from "@/lib/i18n/routing";
 import { buildLocaleMetadata } from "@/lib/seo/metadata";
 
 export const revalidate = 300;
+export const dynamicParams = true;
+
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({
   params,
@@ -83,29 +92,27 @@ export default async function LearningPathDetailPage({
           <p className="md-typescale-body-large text-[var(--md-sys-color-on-surface-variant)]">
             {found.path.description}
           </p>
+          <LearnerTrackProgressBanner
+            lessonIds={found.steps.map((step) => step.lesson.id)}
+            ofLabel={dictionary.dashboard.lessonsOfTotal}
+            completedLabel={dictionary.dashboard.stepStatusDone}
+          />
         </header>
       </ScrollReveal>
 
       <section className="space-y-4">
-        <ScrollReveal delay={200}>
+        <ScrollReveal delay={140}>
           <h2 className="md-typescale-title-large">
             {dictionary.paths.stepsTitle}
           </h2>
         </ScrollReveal>
-        <ol className="space-y-3">
-          {stepIndices.map((index) => {
-            const step = found.steps[index];
-            return (
-              <li key={step.translation.id}>
-                <ScrollReveal
-                  delay={100 + index * 100}
-                  variant="blur"
-                  scrollDriven
-                >
-                  <M3Card
-                    variant="outlined"
-                    className="card-hover-lift flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
-                  >
+        <ScrollReveal delay={160} variant="blur">
+          <ol className="space-y-3">
+            {stepIndices.map((index) => {
+              const step = found.steps[index];
+              return (
+                <li key={step.translation.id}>
+                  <div className="card-hover-lift flex flex-col justify-between gap-4 rounded-[20px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-5 sm:flex-row sm:items-center">
                     <div className="flex items-start gap-4">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] text-sm font-semibold text-[var(--md-sys-color-on-primary)]">
                         {index + 1}
@@ -122,6 +129,11 @@ export default async function LearningPathDetailPage({
                             {step.lesson.estimatedMinutes}{" "}
                             {dictionary.home.minutesUnit}
                           </span>
+                          <LessonStepStatusPill
+                            lessonId={step.lesson.id}
+                            completedLabel={dictionary.dashboard.stepStatusDone}
+                            inProgressLabel={dictionary.dashboard.stepStatusActive}
+                          />
                         </div>
                         <h3 className="md-typescale-title-medium font-semibold">
                           {step.translation.title}
@@ -131,22 +143,22 @@ export default async function LearningPathDetailPage({
                         </p>
                       </div>
                     </div>
-                    <M3Button
-                      variant="tonal"
+                    <Link
                       href={localePath(
                         locale,
                         `/learn/${step.technology.slug}/${step.lesson.slug}`,
                       )}
-                      leadingIcon="menu_book"
+                      className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-4 text-sm font-medium text-[var(--md-sys-color-on-secondary-container)] no-underline transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
                     >
-                      {dictionary.catalog.readLesson}
-                    </M3Button>
-                  </M3Card>
-                </ScrollReveal>
-              </li>
-            );
-          })}
-        </ol>
+                      <M3Icon name="menu_book" className="text-[18px]" />
+                      <span>{dictionary.catalog.readLesson}</span>
+                    </Link>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </ScrollReveal>
       </section>
     </div>
   );

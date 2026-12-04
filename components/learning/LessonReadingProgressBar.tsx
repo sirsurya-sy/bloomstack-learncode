@@ -8,20 +8,31 @@ import {
   M3LinearProgress,
 } from "@/components/m3";
 
+import { useLearnerSession } from "./LearnerSessionProvider";
+
 /**
- * Sticky Material Design 3 wavy reading progress bar + compact circular ring
- * that tracks scroll depth across a lesson article.
+ * Sticky Material Design 3 reading progress bar + compact circular ring
+ * positioned cleanly beneath the fixed header. Shows 100% when a signed-in
+ * learner has marked the lesson completed, and tracks live scroll depth otherwise.
  */
 export function LessonReadingProgressBar({
   targetId,
+  lessonId,
   title,
   label,
 }: {
   targetId: string;
+  lessonId?: string;
   title: string;
   label: string;
 }) {
-  const [percent, setPercent] = useState(0);
+  const [scrollPercent, setScrollPercent] = useState(0);
+  const { progressByLessonId } = useLearnerSession();
+
+  const isCompleted = lessonId
+    ? progressByLessonId[lessonId] === "completed"
+    : false;
+  const percent = isCompleted ? 100 : scrollPercent;
 
   useEffect(() => {
     let rafId = 0;
@@ -35,12 +46,15 @@ export function LessonReadingProgressBar({
       const viewportHeight = window.innerHeight || 720;
       const totalScrollable = Math.max(
         1,
-        target.offsetHeight - viewportHeight * 0.6,
+        target.offsetHeight - viewportHeight * 0.55,
       );
-      const passed = Math.max(0, 88 - rect.top);
-      const next = Math.min(100, Math.max(0, Math.round((passed / totalScrollable) * 100)));
+      const passed = Math.max(0, 112 - rect.top);
+      const next = Math.min(
+        100,
+        Math.max(0, Math.round((passed / totalScrollable) * 100)),
+      );
 
-      setPercent((prev) => (prev === next ? prev : next));
+      setScrollPercent((prev) => (prev === next ? prev : next));
     };
 
     const scheduleMeasure = () => {
@@ -65,12 +79,12 @@ export function LessonReadingProgressBar({
   return (
     <div
       data-testid="lesson-reading-progress"
-      className="sticky top-2 z-20 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/80 bg-[var(--md-sys-color-surface-container)]/95 px-3.5 py-2.5 shadow-xs backdrop-blur-md"
+      className="sticky top-[4.5rem] z-20 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/80 bg-[var(--md-sys-color-surface-container)]/95 px-3.5 py-2.5 shadow-xs backdrop-blur-md"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <M3Icon
-            name="menu_book"
+            name={isCompleted ? "check_circle" : "menu_book"}
             className="shrink-0 text-[18px] text-[var(--md-sys-color-primary)]"
           />
           <div className="min-w-0 flex-1">
@@ -91,7 +105,7 @@ export function LessonReadingProgressBar({
         <div className="flex shrink-0 items-center gap-2">
           <span
             data-testid="lesson-reading-progress-percent"
-            className="w-9 text-right text-xs font-semibold tabular-nums text-[var(--md-sys-color-primary)]"
+            className="w-10 text-right text-xs font-semibold tabular-nums text-[var(--md-sys-color-primary)]"
           >
             {percent}%
           </span>

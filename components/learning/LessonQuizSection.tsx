@@ -68,16 +68,38 @@ export function LessonQuizSection({
   labels,
   dismissLabel,
 }: LessonQuizSectionProps) {
-  const { user, loading: sessionLoading } = useLearnerSession();
+  const {
+    user,
+    loading: sessionLoading,
+    snapshotReady,
+    quizByLessonId,
+    setLessonQuizLocal,
+  } = useLearnerSession();
 
-  const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [graded, setGraded] = useState<GradedLessonQuizResult | null>(null);
+  const cachedAttempt = quizByLessonId[lessonId] ?? null;
+
+  const [retaking, setRetaking] = useState(false);
+  const [draftAnswers, setDraftAnswers] = useState<Record<string, number>>({});
+  const [localGraded, setLocalGraded] = useState<GradedLessonQuizResult | null>(
+    null,
+  );
   const [validationError, setValidationError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState<string | null>(null);
 
+  const cachedGraded =
+    user && !retaking && cachedAttempt
+      ? gradeLocallyForGuest(quiz, cachedAttempt.selectedAnswers ?? {})
+      : null;
+  const graded = localGraded ?? cachedGraded;
+  const answers = cachedGraded
+    ? (cachedAttempt?.selectedAnswers ?? {})
+    : draftAnswers;
+
   useEffect(() => {
-    if (sessionLoading || !user) return;
+    if (sessionLoading || !user || retaking || cachedAttempt || snapshotReady) {
+      return;
+    }
     let active = true;
 
     fetch(`/api/quizzes?lessonId=${encodeURIComponent(lessonId)}`, {
@@ -87,9 +109,7 @@ export function LessonQuizSection({
       .then((res) => (res.ok ? res.json() : { attempt: null }))
       .then((data: { attempt?: UserQuizAttemptRecord | null }) => {
         if (!active || !data.attempt) return;
-        const savedAnswers = data.attempt.selectedAnswers ?? {};
-        setAnswers(savedAnswers);
-        setGraded(gradeLocallyForGuest(quiz, savedAnswers));
+        setLessonQuizLocal(lessonId, data.attempt);
       })
       .catch(() => {
         // Keep quiz usable interactively even if prefetch fails.
@@ -98,17 +118,26 @@ export function LessonQuizSection({
     return () => {
       active = false;
     };
-  }, [lessonId, quiz, sessionLoading, user]);
+  }, [
+    cachedAttempt,
+    lessonId,
+    retaking,
+    sessionLoading,
+    setLessonQuizLocal,
+    snapshotReady,
+    user,
+  ]);
 
   function handleSelectOption(questionId: string, optionIndex: number) {
     if (graded) return;
     setValidationError(null);
-    setAnswers((prev) => ({ ...prev, [questionId]: optionIndex }));
+    setDraftAnswers((prev) => ({ ...prev, [questionId]: optionIndex }));
   }
 
   function handleRetake() {
-    setAnswers({});
-    setGraded(null);
+    setRetaking(true);
+    setDraftAnswers({});
+    setLocalGraded(null);
     setValidationError(null);
   }
 
@@ -125,7 +154,7 @@ export function LessonQuizSection({
     setValidationError(null);
 
     if (!user) {
-      setGraded(gradeLocallyForGuest(quiz, activeAnswers));
+      setLocalGraded(gradeLocallyForGuest(quiz, activeAnswers));
       return;
     }
 
@@ -143,6 +172,7 @@ export function LessonQuizSection({
       }
 
       const data = (await response.json()) as {
+        attempt?: UserQuizAttemptRecord;
         grading?: {
           score: number;
           totalQuestions: number;
@@ -152,8 +182,13 @@ export function LessonQuizSection({
         };
       };
 
+      if (data.attempt) {
+        setLessonQuizLocal(lessonId, data.attempt);
+      }
+
       if (data.grading) {
-        setGraded({
+        setRetaking(false);
+        setLocalGraded({
           lessonId,
           score: data.grading.score,
           totalQuestions: data.grading.totalQuestions,
@@ -270,7 +305,7 @@ export function LessonQuizSection({
                               [question.id]: optIndex,
                             };
                             setValidationError(null);
-                            setAnswers(nextAnswers);
+                            setDraftAnswers(nextAnswers);
                             void handleSubmit(nextAnswers);
                           }}
                           className="mt-1 h-4 w-4 shrink-0 accent-[var(--md-sys-color-primary)]"

@@ -8,9 +8,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 
 const SMOOTH_SCROLL_OPTIONS: LenisOptions = {
-  lerp: 0.065,
+  lerp: 0.16,
   smoothWheel: true,
-  wheelMultiplier: 0.9,
+  wheelMultiplier: 0.95,
   touchMultiplier: 1,
   autoRaf: true,
   anchors: { offset: -80 },

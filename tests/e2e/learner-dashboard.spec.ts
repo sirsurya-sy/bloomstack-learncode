@@ -49,11 +49,31 @@ test.describe("Learner auth, progress tracking, bookmarks, and dashboard", () =>
     // Mark completed and bookmark
     await progressControls.getByRole("button", { name: "Mark as completed" }).click();
     await expect(page.getByTestId("lesson-status-badge")).toHaveText(/Completed/i);
+    await expect(page.getByTestId("lesson-reading-progress-percent")).toHaveText(
+      "100%",
+    );
 
     await progressControls.getByRole("button", { name: "Bookmark" }).click();
     await expect(
       progressControls.getByRole("button", { name: "Bookmarked" }),
     ).toBeVisible();
+
+    // Verify /en/learn shows accurate Completed status and progress bar, and returning
+    // to the lesson immediately shows Completed + 100% without waiting on a slow re-fetch
+    const lessonUrl = page.url();
+    await page.goto("/en/learn");
+    await expect(page.getByTestId("track-progress-summary").first()).toContainText(
+      "1",
+    );
+    await expect(
+      page.locator('[data-testid^="lesson-card-status-"]').first(),
+    ).toHaveText("Completed");
+
+    await page.goto(lessonUrl);
+    await expect(page.getByTestId("lesson-status-badge")).toHaveText(/Completed/i);
+    await expect(page.getByTestId("lesson-reading-progress-percent")).toHaveText(
+      "100%",
+    );
 
     // Return to Dashboard via header control and confirm loading skeleton mounts at most once
     await page.evaluate(() => {

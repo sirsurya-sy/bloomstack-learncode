@@ -1,8 +1,10 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { M3Button, M3Card, M3Icon } from "@/components/m3";
+import { LearnerTrackProgressBanner } from "@/components/learning/LearnerTrackProgressBar";
+import { M3Card, M3Icon } from "@/components/m3";
 import { ScrollReveal } from "@/components/transitions/ScrollReveal";
 import { PathCardsSkeleton } from "@/components/ui/Skeleton";
 import { getCachedPublishedPaths } from "@/lib/content/published-cache";
@@ -52,54 +54,48 @@ async function PathsGridSection({
     );
   }
 
-  const indices = Array.from({ length: paths.length }, (_, i) => i);
-
   return (
-    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-      {indices.map((index) => {
-        const item = paths[index];
-        return (
-          <ScrollReveal
+    <ScrollReveal delay={80} variant="blur">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        {paths.map((item) => (
+          <div
             key={item.path.id}
-            delay={100 + index * 120}
-            variant="blur"
-            scrollDriven
-            staggerIndex={index % 2}
-            className="h-full"
+            className="card-hover-lift flex h-full flex-col justify-between gap-5 rounded-[24px] border border-[var(--md-sys-color-outline-variant)]/70 bg-[var(--md-sys-color-surface-container-low)] p-6 shadow-xs"
           >
-            <M3Card
-              variant="elevated"
-              className="card-hover-lift flex h-full flex-col justify-between gap-5 border border-[var(--md-sys-color-outline-variant)]/70 p-6"
-            >
-              <div className="space-y-3">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">
-                  <M3Icon name="route" className="text-base" />
-                  <span>
-                    {item.steps.length} {dictionary.home.stepsCount} ·{" "}
-                    {item.path.estimatedMinutes} {dictionary.home.minutesUnit}
-                  </span>
-                </div>
-                <h2 className="md-typescale-title-large font-semibold">
-                  {item.path.title}
-                </h2>
-                <p className="md-typescale-body-medium leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
-                  {item.path.description}
-                </p>
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-3 py-1 text-xs font-medium text-[var(--md-sys-color-on-secondary-container)]">
+                <M3Icon name="route" className="text-base" />
+                <span>
+                  {item.steps.length} {dictionary.home.stepsCount} ·{" "}
+                  {item.path.estimatedMinutes} {dictionary.home.minutesUnit}
+                </span>
               </div>
-              <div className="pt-1">
-                <M3Button
-                  variant="tonal"
-                  href={localePath(locale, `/paths/${item.path.slug}`)}
-                  leadingIcon="play_arrow"
-                >
-                  {dictionary.paths.startPath}
-                </M3Button>
-              </div>
-            </M3Card>
-          </ScrollReveal>
-        );
-      })}
-    </div>
+              <h2 className="md-typescale-title-large font-semibold">
+                {item.path.title}
+              </h2>
+              <p className="md-typescale-body-medium leading-relaxed text-[var(--md-sys-color-on-surface-variant)]">
+                {item.path.description}
+              </p>
+              <LearnerTrackProgressBanner
+                compact
+                lessonIds={item.steps.map((step) => step.lesson.id)}
+                ofLabel={dictionary.dashboard.lessonsOfTotal}
+                completedLabel={dictionary.dashboard.stepStatusDone}
+              />
+            </div>
+            <div className="pt-1">
+              <Link
+                href={localePath(locale, `/paths/${item.path.slug}`)}
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--md-sys-color-secondary-container)] px-4 text-sm font-medium text-[var(--md-sys-color-on-secondary-container)] no-underline transition-colors hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)]"
+              >
+                <M3Icon name="play_arrow" className="text-[18px]" />
+                <span>{dictionary.paths.startPath}</span>
+              </Link>
+            </div>
+          </div>
+        ))}
+      </div>
+    </ScrollReveal>
   );
 }
 

@@ -21,11 +21,13 @@ export function getDb(): BloomDatabase {
     );
   }
 
+  const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
   const client =
     globalForDb.__bloomstackSql ??
     postgres(env.DATABASE_URL, {
-      max: 10,
-      idle_timeout: 20,
+      // Respect Supabase Session Pooler ceiling (15 clients) across 11 build workers or lambdas.
+      max: isBuildPhase ? 1 : 5,
+      idle_timeout: 15,
       connect_timeout: 10,
       prepare: false,
     });

@@ -55,10 +55,6 @@ export function PageLoadingState({
   const params = useParams<{ locale?: string }>();
   const locale = params?.locale === "id" ? "id" : "en";
   const resolvedTitle = title ?? DEFAULT_TITLES[locale][kind];
-  const indicatorVariant =
-    kind === "dashboard" || kind === "paths" || kind === "playground"
-      ? "contained"
-      : "uncontained";
 
   return (
     <div
@@ -72,7 +68,7 @@ export function PageLoadingState({
       <div className="flex flex-col gap-3 rounded-[24px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-4 sm:p-5">
         <div className="flex items-center gap-3.5">
           <M3LoadingIndicator
-            variant={indicatorVariant}
+            variant="uncontained"
             size="sm"
             ariaLabel={resolvedTitle}
           />

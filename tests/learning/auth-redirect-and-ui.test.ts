@@ -175,13 +175,15 @@ describe("Learner auth and dashboard UI SSR smoke tests", () => {
 
     const loadingHtml = renderToStaticMarkup(
       createElement(M3LoadingIndicator, {
-        variant: "contained",
-        size: "md",
+        variant: "uncontained",
+        size: "responsive",
         ariaLabel: "Loading workspace",
       }),
     );
     expect(loadingHtml).toContain("m3-loading-indicator");
     expect(loadingHtml).toContain("m3-loading-shape");
+    expect(loadingHtml).toContain("clamp(72px,13vmin,116px)");
+    expect(loadingHtml).not.toContain("bg-[var(--md-sys-color-primary-container)]");
 
     const linearWavyHtml = renderToStaticMarkup(
       createElement(M3LinearProgress, {
@@ -194,6 +196,16 @@ describe("Learner auth and dashboard UI SSR smoke tests", () => {
     );
     expect(linearWavyHtml).toContain('aria-valuenow="64"');
     expect(linearWavyHtml).toContain("m3-wavy-wave");
+
+    const linearOnceHtml = renderToStaticMarkup(
+      createElement(M3LinearProgress, {
+        indeterminate: true,
+        variant: "wavy",
+        ariaLabel: "Route progress",
+      }),
+    );
+    expect(linearOnceHtml).toContain("m3-wavy-once");
+    expect(linearOnceHtml).not.toContain("m3-wavy-indeterminate");
 
     const ringHtml = renderToStaticMarkup(
       createElement(M3CircularProgressRing, {
@@ -220,6 +232,9 @@ describe("Learner auth and dashboard UI SSR smoke tests", () => {
       }),
     );
     expect(launchHtml).toContain("app-launch-intro");
+    expect(launchHtml).toContain("m3-loading-indicator");
+    expect(launchHtml).toContain("clamp(72px,13vmin,116px)");
+    expect(launchHtml).not.toContain("rounded-[28px]");
     expect(launchHtml).toContain(enDict.loading.launchStatus);
 
     const readingHtml = renderToStaticMarkup(

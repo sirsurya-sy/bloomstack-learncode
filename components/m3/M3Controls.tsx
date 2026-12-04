@@ -168,7 +168,7 @@ export function M3LinearProgress({
       >
         <div
           className={`relative h-full overflow-hidden rounded-full transition-[width] duration-700 ease-out ${
-            indeterminate ? "m3-wavy-indeterminate w-[42%]" : ""
+            indeterminate ? "m3-wavy-once w-full" : ""
           }`}
           style={
             indeterminate
@@ -203,7 +203,7 @@ export function M3LinearProgress({
           </svg>
         </div>
 
-        {!indeterminate && showStopIndicator && percent < 100 ? (
+        {(indeterminate || percent < 100) && showStopIndicator ? (
           <span
             aria-hidden="true"
             className="absolute right-1 h-1.5 w-1.5 rounded-full bg-[var(--md-sys-color-primary)]"

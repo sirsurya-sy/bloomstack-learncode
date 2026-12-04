@@ -15,6 +15,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
 
 import { LazyMonacoEditor } from "./LazyMonacoEditor";
+import { SaveSnippetAction } from "./SaveSnippetAction";
 import {
   SandboxPreviewFrame,
   type ConsoleEntry,
@@ -27,6 +28,7 @@ export function InlinePlayground({
   dictionary,
   title,
   slug,
+  lessonId,
   initialHtml = "",
   initialCss = "",
   initialJs = "",
@@ -35,6 +37,7 @@ export function InlinePlayground({
   dictionary: Dictionary;
   title?: string;
   slug?: string;
+  lessonId?: string;
   initialHtml?: string;
   initialCss?: string;
   initialJs?: string;
@@ -140,6 +143,22 @@ export function InlinePlayground({
               ? dictionary.playground.hideEditorButton
               : dictionary.playground.editButton}
           </M3Button>
+          <SaveSnippetAction
+            locale={locale}
+            lessonId={lessonId ?? null}
+            defaultTitle={title || slug || dictionary.lesson.inlinePlaygroundTitle}
+            html={html}
+            css={css}
+            js={js}
+            loginNextHref={
+              slug
+                ? `${localePath(locale, "/playground")}?lesson=${encodeURIComponent(slug)}`
+                : localePath(locale, "/playground")
+            }
+            labels={dictionary.snippets}
+            signInCta={dictionary.auth.signInLink}
+            dismissLabel={dictionary.common.dismiss}
+          />
           <M3Button
             variant="text"
             href={workspaceHref}

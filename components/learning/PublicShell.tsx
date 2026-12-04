@@ -8,6 +8,11 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
 
+import { AccountNavControl } from "./AccountNavControl";
+import {
+  LearnerSessionProvider,
+  useLearnerSession,
+} from "./LearnerSessionProvider";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { PublicFooter } from "./PublicFooter";
 
@@ -20,13 +25,33 @@ export function PublicShell({
   dictionary: Dictionary;
   children: ReactNode;
 }) {
+  return (
+    <LearnerSessionProvider>
+      <PublicShellInner locale={locale} dictionary={dictionary}>
+        {children}
+      </PublicShellInner>
+    </LearnerSessionProvider>
+  );
+}
+
+function PublicShellInner({
+  locale,
+  dictionary,
+  children,
+}: {
+  locale: Locale;
+  dictionary: Dictionary;
+  children: ReactNode;
+}) {
   const pathname = usePathname() || localePath(locale, "/");
+  const { user } = useLearnerSession();
 
   const homeHref = localePath(locale, "/");
   const learnHref = localePath(locale, "/learn");
   const pathsHref = localePath(locale, "/paths");
   const searchHref = localePath(locale, "/search");
   const playgroundHref = localePath(locale, "/playground");
+  const dashboardHref = localePath(locale, "/dashboard");
 
   const navItems: readonly M3NavItem[] = [
     {
@@ -64,10 +89,26 @@ export function PublicShell({
       href: playgroundHref,
       active: pathname.startsWith(playgroundHref),
     },
+    ...(user
+      ? [
+          {
+            id: "dashboard",
+            label: dictionary.dashboard.navLabel,
+            icon: "fact_check",
+            href: dashboardHref,
+            active: pathname.startsWith(dashboardHref),
+          },
+        ]
+      : []),
   ];
 
   const headerActions = (
     <div className="flex items-center gap-1.5">
+      <AccountNavControl
+        locale={locale}
+        signInLabel={dictionary.auth.signInLink}
+        dashboardLabel={dictionary.auth.accountLink}
+      />
       <Suspense fallback={null}>
         <LocaleSwitcher
           locale={locale}

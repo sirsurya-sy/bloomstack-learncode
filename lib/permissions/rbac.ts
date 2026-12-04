@@ -22,6 +22,8 @@ export const permissions = [
   "users:manage_roles",
   "progress:write_own",
   "bookmarks:write_own",
+  "quizzes:write_own",
+  "snippets:write_own",
 ] as const;
 
 export type Permission = (typeof permissions)[number];
@@ -32,17 +34,27 @@ const rolePermissionMap: Record<Role, ReadonlySet<Permission>> = {
     "content:read_published",
     "progress:write_own",
     "bookmarks:write_own",
+    "quizzes:write_own",
+    "snippets:write_own",
   ]),
   editor: new Set<Permission>([
     "content:read_published",
     "content:read_drafts",
     "content:write_draft",
     "content:submit_review",
+    "progress:write_own",
+    "bookmarks:write_own",
+    "quizzes:write_own",
+    "snippets:write_own",
   ]),
   reviewer: new Set<Permission>([
     "content:read_published",
     "content:read_drafts",
     "content:review",
+    "progress:write_own",
+    "bookmarks:write_own",
+    "quizzes:write_own",
+    "snippets:write_own",
   ]),
   admin: new Set<Permission>([
     "content:read_published",
@@ -54,6 +66,10 @@ const rolePermissionMap: Record<Role, ReadonlySet<Permission>> = {
     "content:archive",
     "media:manage",
     "audit:read",
+    "progress:write_own",
+    "bookmarks:write_own",
+    "quizzes:write_own",
+    "snippets:write_own",
   ]),
   super_admin: new Set<Permission>(permissions),
 };

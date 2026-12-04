@@ -5,6 +5,8 @@ import {
   StandalonePlayground,
   type PlaygroundPreset,
 } from "@/components/playground/StandalonePlayground";
+import { getLearnerProgressRepository } from "@/db/repositories/learner-repository";
+import { getSessionUser } from "@/lib/auth/session";
 import { getCachedPlaygroundPresets } from "@/lib/content/published-cache";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale } from "@/lib/i18n/locales";
@@ -34,7 +36,7 @@ export default async function StandalonePlaygroundPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ lesson?: string }>;
+  searchParams: Promise<{ lesson?: string; snippet?: string }>;
 }) {
   const { locale } = await params;
   if (!isSupportedLocale(locale)) {
@@ -43,8 +45,26 @@ export default async function StandalonePlaygroundPage({
 
   const sp = await searchParams;
   const requestedSlug = sp.lesson?.trim();
+  const requestedSnippetId = sp.snippet?.trim();
   const dictionary = getDictionary(locale);
-  const lessonPresets = await getCachedPlaygroundPresets(locale);
+  const [lessonPresets, user] = await Promise.all([
+    getCachedPlaygroundPresets(locale),
+    getSessionUser(),
+  ]);
+
+  const savedSnippets = user
+    ? await getLearnerProgressRepository().listUserSnippets(user.id)
+    : [];
+
+  const snippetPresets: PlaygroundPreset[] = savedSnippets.map((item) => ({
+    id: `snippet:${item.id}`,
+    label: `${dictionary.snippets.savedPresetsHeading}: ${item.title}`,
+    lessonId: item.lessonId,
+    snippetId: item.id,
+    html: item.html,
+    css: item.css,
+    js: item.js,
+  }));
 
   const presets: PlaygroundPreset[] = [
     {
@@ -55,12 +75,18 @@ export default async function StandalonePlaygroundPage({
       js: `console.log("Sandbox ready!");`,
     },
     ...lessonPresets,
+    ...snippetPresets,
   ];
 
+  const snippetPresetKey = requestedSnippetId
+    ? `snippet:${requestedSnippetId}`
+    : null;
   const initialPresetId =
-    requestedSlug && presets.some((p) => p.id === requestedSlug)
-      ? requestedSlug
-      : presets[0].id;
+    snippetPresetKey && presets.some((p) => p.id === snippetPresetKey)
+      ? snippetPresetKey
+      : requestedSlug && presets.some((p) => p.id === requestedSlug)
+        ? requestedSlug
+        : presets[0].id;
 
   return (
     <StandalonePlayground

@@ -1,4 +1,5 @@
 import {
+  boolean,
   index,
   integer,
   jsonb,
@@ -33,6 +34,11 @@ export const difficultyEnum = pgEnum("bloom_difficulty", [
   "intermediate",
   "advanced",
 ]);
+
+export const learningProgressStatusEnum = pgEnum(
+  "bloom_learning_progress_status",
+  ["in_progress", "completed"],
+);
 
 export const users = pgTable("users", {
   id: text("id").primaryKey(),
@@ -262,4 +268,121 @@ export const auditLogs = pgTable(
       .defaultNow(),
   },
   (table) => [index("audit_logs_entity_idx").on(table.entityType, table.entityId)],
+);
+
+export const userLessonProgress = pgTable(
+  "user_lesson_progress",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    lessonId: text("lesson_id")
+      .notNull()
+      .references(() => lessons.id, { onDelete: "cascade" }),
+    status: learningProgressStatusEnum("status")
+      .notNull()
+      .default("in_progress"),
+    lastLocale: localeEnum("last_locale").notNull().default("en"),
+    lastVisitedAt: timestamp("last_visited_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("user_lesson_progress_user_lesson_uq").on(
+      table.userId,
+      table.lessonId,
+    ),
+    index("user_lesson_progress_user_visited_idx").on(
+      table.userId,
+      table.lastVisitedAt,
+    ),
+  ],
+);
+
+export const userBookmarks = pgTable(
+  "user_bookmarks",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    lessonId: text("lesson_id")
+      .notNull()
+      .references(() => lessons.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("user_bookmarks_user_lesson_uq").on(
+      table.userId,
+      table.lessonId,
+    ),
+    index("user_bookmarks_user_created_idx").on(table.userId, table.createdAt),
+  ],
+);
+
+export const userQuizAttempts = pgTable(
+  "user_quiz_attempts",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    lessonId: text("lesson_id")
+      .notNull()
+      .references(() => lessons.id, { onDelete: "cascade" }),
+    locale: localeEnum("locale").notNull().default("en"),
+    score: integer("score").notNull(),
+    totalQuestions: integer("total_questions").notNull(),
+    selectedAnswers: jsonb("selected_answers")
+      .$type<Record<string, number>>()
+      .notNull()
+      .default({}),
+    passed: boolean("passed").notNull().default(false),
+    completedAt: timestamp("completed_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("user_quiz_attempts_user_lesson_uq").on(
+      table.userId,
+      table.lessonId,
+    ),
+    index("user_quiz_attempts_user_completed_idx").on(
+      table.userId,
+      table.completedAt,
+    ),
+  ],
+);
+
+export const userCodeSnippets = pgTable(
+  "user_code_snippets",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    lessonId: text("lesson_id").references(() => lessons.id, {
+      onDelete: "set null",
+    }),
+    title: text("title").notNull(),
+    html: text("html").notNull().default(""),
+    css: text("css").notNull().default(""),
+    js: text("js").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("user_code_snippets_user_updated_idx").on(
+      table.userId,
+      table.updatedAt,
+    ),
+  ],
 );

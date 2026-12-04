@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { getDb } from "@/db";
+import { ensureUserRecord } from "@/db/repositories/learner-repository";
 import { createLocalDevSessionToken } from "@/lib/auth/local-dev-token";
 import { localDevPersonas, SESSION_COOKIE_NAME } from "@/lib/auth/types";
 import { getServerEnv } from "@/lib/env";
@@ -39,7 +41,11 @@ export async function POST(request: Request) {
   const env = getServerEnv();
 
   if (parsed.data.mode === "local-dev") {
-    if (env.NODE_ENV === "production" || env.AUTH_MODE !== "local-dev") {
+    if (
+      process.env.NODE_ENV === "production" ||
+      env.NODE_ENV === "production" ||
+      env.AUTH_MODE !== "local-dev"
+    ) {
       return NextResponse.json(
         { error: "Local-dev authentication is disabled." },
         { status: 403 },
@@ -94,7 +100,7 @@ export async function POST(request: Request) {
     },
   );
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
   });
@@ -106,6 +112,21 @@ export async function POST(request: Request) {
       message: error.message,
     });
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
+  }
+
+  if (env.CONTENT_SOURCE === "postgres" && data.user?.email) {
+    try {
+      await ensureUserRecord(getDb(), {
+        userId: data.user.id,
+        email: data.user.email,
+        displayName:
+          (data.user.user_metadata?.display_name as string | undefined) ??
+          data.user.email,
+        role: "user",
+      });
+    } catch (syncError) {
+      logger.warn("auth.user_sync_failed", { error: syncError });
+    }
   }
 
   return response;

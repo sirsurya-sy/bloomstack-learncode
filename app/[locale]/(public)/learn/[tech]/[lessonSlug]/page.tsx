@@ -6,6 +6,8 @@ import {
   LessonCurriculumSidebar,
   type CurriculumLinkItem,
 } from "@/components/learning/LessonCurriculumSidebar";
+import { LessonProgressControls } from "@/components/learning/LessonProgressControls";
+import { LessonQuizSection } from "@/components/learning/LessonQuizSection";
 import { MissingTranslationNotice } from "@/components/learning/MissingTranslationNotice";
 import { M3Card, M3Divider, M3Icon } from "@/components/m3";
 import { InlinePlayground } from "@/components/playground/InlinePlayground";
@@ -23,6 +25,7 @@ import { getServerEnv } from "@/lib/env";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
+import { getLessonQuiz } from "@/lib/learning/lesson-quizzes";
 import {
   buildBreadcrumbJsonLd,
   buildLocaleMetadata,
@@ -132,6 +135,7 @@ export default async function LessonReaderPage({
   const related = lesson.relatedSlugs
     .map((slug) => publishedBySlug.get(slug))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const quiz = getLessonQuiz(lesson.id, locale);
 
   const baseUrl = getServerEnv().NEXT_PUBLIC_APP_URL.replace(/\/+$/, "");
   const canonicalUrl = `${baseUrl}${localePath(locale, `/learn/${tech}/${lesson.slug}`)}`;
@@ -235,6 +239,16 @@ export default async function LessonReaderPage({
             </LessonMotionBlock>
           </header>
 
+          <LessonProgressControls
+            lessonId={lesson.id}
+            locale={locale}
+            loginHref={`${localePath(locale, "/login")}?next=${encodeURIComponent(localePath(locale, `/learn/${tech}/${lesson.slug}`))}`}
+            dashboardHref={localePath(locale, "/dashboard")}
+            labels={dictionary.lesson}
+            dashboardLabel={dictionary.dashboard.navLabel}
+            dismissLabel={dictionary.common.dismiss}
+          />
+
           {prerequisites.length > 0 ? (
             <M3Card variant="outlined" className="p-4">
               <h2 className="md-typescale-title-small font-semibold">
@@ -284,6 +298,7 @@ export default async function LessonReaderPage({
                     dictionary={dictionary}
                     title={example.title}
                     slug={lesson.slug}
+                    lessonId={lesson.id}
                     initialHtml={example.html}
                     initialCss={example.css}
                     initialJs={example.js}
@@ -304,6 +319,17 @@ export default async function LessonReaderPage({
               {translation.expectedOutput}
             </p>
           </M3Card>
+
+          {quiz ? (
+            <LessonQuizSection
+              quiz={quiz}
+              lessonId={lesson.id}
+              locale={locale}
+              loginHref={`${localePath(locale, "/login")}?next=${encodeURIComponent(localePath(locale, `/learn/${tech}/${lesson.slug}`))}`}
+              labels={dictionary.lessonQuiz}
+              dismissLabel={dictionary.common.dismiss}
+            />
+          ) : null}
 
           {related.length > 0 ? (
             <section className="space-y-2">

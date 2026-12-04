@@ -249,6 +249,17 @@ export function getCachedPublicRepository(): Pick<
   };
 }
 
+export async function isPublishedLessonId(lessonId: string): Promise<boolean> {
+  const [enLessons, idLessons] = await Promise.all([
+    getCachedPublishedLessonSummaries("en"),
+    getCachedPublishedLessonSummaries("id"),
+  ]);
+  return (
+    enLessons.some((item) => item.lesson.id === lessonId) ||
+    idLessons.some((item) => item.lesson.id === lessonId)
+  );
+}
+
 /**
  * Purges public Data Cache and ISR Full Route Cache immediately after editorial
  * mutations (publish, archive, path upsert, draft/example save).

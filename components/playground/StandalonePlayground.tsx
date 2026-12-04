@@ -19,6 +19,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
 
 import { LazyMonacoEditor } from "./LazyMonacoEditor";
+import { SaveSnippetAction } from "./SaveSnippetAction";
 import {
   SandboxPreviewFrame,
   type ConsoleEntry,
@@ -29,6 +30,8 @@ import {
 export interface PlaygroundPreset {
   id: string;
   label: string;
+  lessonId?: string | null;
+  snippetId?: string;
   html: string;
   css: string;
   js: string;
@@ -45,6 +48,9 @@ export function StandalonePlayground({
   presets: readonly PlaygroundPreset[];
   initialPresetId?: string;
 }) {
+  const [presetList, setPresetList] = useState<PlaygroundPreset[]>(() => [
+    ...presets,
+  ]);
   const initialPreset =
     presets.find((p) => p.id === initialPresetId) ?? presets[0];
 
@@ -74,7 +80,7 @@ export function StandalonePlayground({
   }, []);
 
   function applyPreset(nextId: string) {
-    const found = presets.find((p) => p.id === nextId);
+    const found = presetList.find((p) => p.id === nextId);
     setPresetId(nextId);
     setHtml(found?.html ?? "");
     setCss(found?.css ?? "");
@@ -145,7 +151,7 @@ export function StandalonePlayground({
             <M3Select
               label={dictionary.playground.presetLabel}
               value={presetId}
-              options={presets.map((p) => ({ value: p.id, label: p.label }))}
+              options={presetList.map((p) => ({ value: p.id, label: p.label }))}
               onValueChange={applyPreset}
             />
             <M3Button variant="filled" leadingIcon="play_arrow" onClick={runCode}>
@@ -161,6 +167,49 @@ export function StandalonePlayground({
             >
               {dictionary.playground.copyButton}
             </M3Button>
+            <SaveSnippetAction
+              locale={locale}
+              lessonId={
+                presetList.find((p) => p.id === presetId)?.lessonId ?? null
+              }
+              snippetId={presetList.find((p) => p.id === presetId)?.snippetId}
+              defaultTitle={
+                presetList
+                  .find((p) => p.id === presetId)
+                  ?.label.replace(
+                    `${dictionary.snippets.savedPresetsHeading}: `,
+                    "",
+                  ) ?? dictionary.playground.blankPreset
+              }
+              html={html}
+              css={css}
+              js={js}
+              loginNextHref={localePath(locale, "/playground")}
+              labels={dictionary.snippets}
+              signInCta={dictionary.auth.signInLink}
+              dismissLabel={dictionary.common.dismiss}
+              onSaved={(saved) => {
+                const nextPreset: PlaygroundPreset = {
+                  id: `snippet:${saved.id}`,
+                  label: `${dictionary.snippets.savedPresetsHeading}: ${saved.title}`,
+                  lessonId: saved.lessonId,
+                  snippetId: saved.id,
+                  html: saved.html,
+                  css: saved.css,
+                  js: saved.js,
+                };
+                setPresetList((prev) => {
+                  const idx = prev.findIndex((p) => p.id === nextPreset.id);
+                  if (idx >= 0) {
+                    const copy = [...prev];
+                    copy[idx] = nextPreset;
+                    return copy;
+                  }
+                  return [...prev, nextPreset];
+                });
+                setPresetId(nextPreset.id);
+              }}
+            />
             <M3IconButton
               icon={fullscreen ? "fullscreen_exit" : "fullscreen"}
               ariaLabel={

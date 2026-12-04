@@ -44,19 +44,24 @@ async function resolveSupabaseUser(): Promise<AuthUser | null> {
   } = await supabase.auth.getUser();
   if (!user || !user.email) return null;
 
-  const db = getDb();
-  const [assigned] = await db
-    .select()
-    .from(userRoles)
-    .where(eq(userRoles.userId, user.id))
-    .limit(1);
+  let role: "user" | "guest" | "editor" | "reviewer" | "admin" | "super_admin" =
+    "user";
+  if (env.CONTENT_SOURCE === "postgres") {
+    const db = getDb();
+    const [assigned] = await db
+      .select()
+      .from(userRoles)
+      .where(eq(userRoles.userId, user.id))
+      .limit(1);
+    role = assigned?.roleId ?? "user";
+  }
 
   return {
     id: user.id,
     email: user.email,
     displayName:
       (user.user_metadata?.display_name as string | undefined) ?? user.email,
-    role: assigned?.roleId ?? "user",
+    role,
   };
 }
 

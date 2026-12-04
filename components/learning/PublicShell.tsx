@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import { M3AppShell, type M3NavItem } from "@/components/m3";
+import { AppLaunchIntro } from "@/components/transitions/AppLaunchIntro";
+import { NavigationProgressBar } from "@/components/transitions/NavigationProgressBar";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
@@ -121,22 +123,30 @@ function PublicShellInner({
   );
 
   return (
-    <M3AppShell
-      navItems={navItems}
-      locale={locale}
-      brandHref={homeHref}
-      brandTitle={dictionary.brand.name}
-      skipToMainLabel={dictionary.nav.skipToMain}
-      openMenuLabel={dictionary.nav.openMenu}
-      closeMenuLabel={dictionary.nav.closeMenu}
-      navigationAriaLabel={dictionary.nav.ariaLabel}
-      themeLabels={dictionary.theme}
-      headerActions={headerActions}
-    >
-      <div className="flex flex-1 flex-col justify-between gap-14">
-        <div className="flex min-w-0 flex-1 flex-col">{children}</div>
-        <PublicFooter locale={locale} dictionary={dictionary} />
-      </div>
-    </M3AppShell>
+    <>
+      <NavigationProgressBar ariaLabel={dictionary.loading.routeProgressLabel} />
+      <AppLaunchIntro
+        brandName={dictionary.brand.name}
+        statusLabel={dictionary.loading.launchStatus}
+        ariaLabel={dictionary.loading.launchAriaLabel}
+      />
+      <M3AppShell
+        navItems={navItems}
+        locale={locale}
+        brandHref={homeHref}
+        brandTitle={dictionary.brand.name}
+        skipToMainLabel={dictionary.nav.skipToMain}
+        openMenuLabel={dictionary.nav.openMenu}
+        closeMenuLabel={dictionary.nav.closeMenu}
+        navigationAriaLabel={dictionary.nav.ariaLabel}
+        themeLabels={dictionary.theme}
+        headerActions={headerActions}
+      >
+        <div className="flex flex-1 flex-col justify-between gap-14">
+          <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+          <PublicFooter locale={locale} dictionary={dictionary} />
+        </div>
+      </M3AppShell>
+    </>
   );
 }

@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import {
   M3Button,
-  M3Card,
+  M3CircularProgressRing,
   M3Icon,
   M3LinearProgress,
   M3Snackbar,
@@ -63,6 +63,12 @@ export function DashboardClient({
 
   const t = dictionary.dashboard;
   const s = dictionary.snippets;
+  const quizMasteryPercent =
+    summary.totalPublishedLessons > 0
+      ? Math.round(
+          (summary.passedQuizzesCount / summary.totalPublishedLessons) * 100,
+        )
+      : 0;
 
   async function handleSignOut() {
     if (signingOut) return;
@@ -169,10 +175,10 @@ export function DashboardClient({
       </ScrollReveal>
 
       {/* Real progress metrics strip */}
-      <ScrollReveal variant="blur" delay={120}>
+      <ScrollReveal variant="blur" delay={90}>
         <section aria-label={t.overallProgressLabel} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-            <M3Card variant="filled" className="card-hover-lift space-y-1 p-5">
+            <div className="card-hover-lift flex flex-col justify-between gap-1 rounded-[20px] bg-[var(--md-sys-color-surface-container-highest)]/70 p-5">
               <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
                 {t.completedStatLabel}
               </span>
@@ -185,24 +191,33 @@ export function DashboardClient({
               <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
                 {t.lessonsOfTotal} {summary.totalPublishedLessons}
               </p>
-            </M3Card>
+            </div>
 
-            <M3Card variant="filled" className="card-hover-lift space-y-1 p-5">
-              <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
-                {t.quizzesPassedLabel}
-              </span>
+            <div className="card-hover-lift flex flex-col justify-between gap-2 rounded-[20px] bg-[var(--md-sys-color-surface-container-highest)]/70 p-5">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
+                  {t.quizzesPassedLabel}
+                </span>
+                <span className="text-xs font-semibold tabular-nums text-[var(--md-sys-color-secondary)]">
+                  {quizMasteryPercent}%
+                </span>
+              </div>
               <p
                 data-testid="dashboard-quizzes-passed-count"
                 className="md-typescale-headline-medium font-semibold text-[var(--md-sys-color-primary)]"
               >
                 {summary.passedQuizzesCount}
               </p>
-              <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
-                {t.lessonsOfTotal} {summary.totalPublishedLessons}
-              </p>
-            </M3Card>
+              <M3LinearProgress
+                value={quizMasteryPercent}
+                max={100}
+                variant={quizMasteryPercent > 0 && quizMasteryPercent < 100 ? "wavy" : "standard"}
+                showStopIndicator
+                ariaLabel={`${t.quizMasteryLabel}: ${quizMasteryPercent}%`}
+              />
+            </div>
 
-            <M3Card variant="filled" className="card-hover-lift space-y-1 p-5">
+            <div className="card-hover-lift flex flex-col justify-between gap-1 rounded-[20px] bg-[var(--md-sys-color-surface-container-highest)]/70 p-5">
               <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
                 {t.inProgressStatLabel}
               </span>
@@ -212,46 +227,48 @@ export function DashboardClient({
               <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
                 {dictionary.lesson.inProgressBadge}
               </p>
-            </M3Card>
+            </div>
 
-            <M3Card variant="filled" className="card-hover-lift space-y-1 p-5">
+            <div className="card-hover-lift flex flex-col justify-between gap-1 rounded-[20px] bg-[var(--md-sys-color-surface-container-highest)]/70 p-5">
               <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
                 {t.studyMinutesStatLabel}
               </span>
               <p className="md-typescale-headline-medium font-semibold text-[var(--md-sys-color-on-surface)]">
                 {summary.completedMinutes} {t.minutesUnit}
               </p>
-            </M3Card>
+            </div>
 
-            <M3Card
-              variant="filled"
-              className="card-hover-lift justify-between space-y-3 p-5"
-            >
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
+            <div className="card-hover-lift flex items-center justify-between gap-3 rounded-[20px] bg-[var(--md-sys-color-surface-container-highest)]/70 p-5">
+              <div className="min-w-0 space-y-2">
+                <span className="md-typescale-label-medium block text-[var(--md-sys-color-on-surface-variant)]">
                   {t.overallProgressLabel}
                 </span>
-                <span className="md-typescale-title-medium font-semibold text-[var(--md-sys-color-primary)]">
-                  {summary.overallPercent}%
-                </span>
+                <M3LinearProgress
+                  value={summary.overallPercent}
+                  max={100}
+                  variant={summary.overallPercent > 0 && summary.overallPercent < 100 ? "wavy" : "standard"}
+                  showStopIndicator
+                  ariaLabel={t.overallProgressLabel}
+                  className="w-full min-w-[5rem]"
+                />
               </div>
-              <M3LinearProgress
+              <M3CircularProgressRing
                 value={summary.overallPercent}
                 max={100}
-                ariaLabel={t.overallProgressLabel}
+                size={64}
+                strokeWidth={6}
+                centerLabel={`${summary.overallPercent}%`}
+                ariaLabel={`${t.overallProgressLabel}: ${summary.overallPercent}%`}
               />
-            </M3Card>
+            </div>
           </div>
         </section>
       </ScrollReveal>
 
       {/* Continue learning banner */}
-      <ScrollReveal variant="blur" delay={180}>
+      <ScrollReveal variant="blur" delay={140}>
         <section aria-labelledby="dashboard-continue-heading">
-          <M3Card
-            variant="outlined"
-            className="card-hover-lift flex flex-col justify-between gap-4 border-[var(--md-sys-color-primary)]/35 bg-[var(--md-sys-color-surface-container-low)] p-6 sm:flex-row sm:items-center"
-          >
+          <div className="card-hover-lift flex flex-col justify-between gap-4 rounded-[24px] border border-[var(--md-sys-color-primary)]/35 bg-[var(--md-sys-color-surface-container-low)] p-6 sm:flex-row sm:items-center">
           {summary.continueLesson ? (
             <>
               <div className="min-w-0 flex-1 space-y-2">
@@ -306,12 +323,12 @@ export function DashboardClient({
               </p>
             </div>
           )}
-          </M3Card>
+          </div>
         </section>
       </ScrollReveal>
 
       {/* Continuous progress line chart over time */}
-      <ScrollReveal variant="blur" scrollDriven delay={100}>
+      <ScrollReveal variant="blur" delay={120}>
         <LearningProgressChart
           timeline={summary.progressTimeline}
           locale={locale}
@@ -320,8 +337,8 @@ export function DashboardClient({
       </ScrollReveal>
 
       {/* Technology progress */}
-      <section aria-labelledby="dashboard-tech-heading" className="space-y-4">
-        <ScrollReveal variant="blur" scrollDriven delay={80}>
+      <ScrollReveal variant="blur" delay={100}>
+        <section aria-labelledby="dashboard-tech-heading" className="space-y-4">
           <div className="space-y-1">
             <h2
               id="dashboard-tech-heading"
@@ -333,21 +350,12 @@ export function DashboardClient({
               {t.byTechSubtitle}
             </p>
           </div>
-        </ScrollReveal>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {summary.technologyProgress.map((item, techIndex) => (
-            <ScrollReveal
-              key={item.technology.id}
-              variant="blur"
-              scrollDriven
-              delay={100 + techIndex * 100}
-              staggerIndex={techIndex % 3}
-              className="h-full"
-            >
-              <M3Card
-                variant="outlined"
-                className="card-hover-lift h-full space-y-3 p-5"
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {summary.technologyProgress.map((item) => (
+              <div
+                key={item.technology.id}
+                className="card-hover-lift flex h-full flex-col justify-between gap-3 rounded-[20px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <Link
@@ -356,27 +364,29 @@ export function DashboardClient({
                   >
                     {item.technology.name}
                   </Link>
-                  <span className="md-typescale-label-large font-semibold text-[var(--md-sys-color-primary)]">
+                  <span className="md-typescale-label-large font-semibold tabular-nums text-[var(--md-sys-color-primary)]">
                     {item.percent}%
                   </span>
                 </div>
                 <M3LinearProgress
                   value={item.percent}
                   max={100}
+                  variant={item.percent > 0 && item.percent < 100 ? "wavy" : "standard"}
+                  showStopIndicator
                   ariaLabel={`${item.technology.name} ${item.percent}%`}
                 />
                 <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
                   {item.completedCount} {t.lessonsOfTotal} {item.totalCount}
                 </p>
-              </M3Card>
-            </ScrollReveal>
-          ))}
-        </div>
-      </section>
+              </div>
+            ))}
+          </div>
+        </section>
+      </ScrollReveal>
 
       {/* Learning paths */}
-      <section aria-labelledby="dashboard-paths-heading" className="space-y-4">
-        <ScrollReveal variant="blur" scrollDriven delay={80}>
+      <ScrollReveal variant="blur" delay={100}>
+        <section aria-labelledby="dashboard-paths-heading" className="space-y-4">
           <div className="space-y-1">
             <h2
               id="dashboard-paths-heading"
@@ -388,21 +398,12 @@ export function DashboardClient({
               {t.pathsSubtitle}
             </p>
           </div>
-        </ScrollReveal>
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {summary.pathProgress.map((pathItem, pathIndex) => (
-            <ScrollReveal
-              key={pathItem.path.id}
-              variant="blur"
-              scrollDriven
-              delay={100 + pathIndex * 110}
-              staggerIndex={pathIndex % 2}
-              className="h-full"
-            >
-              <M3Card
-                variant="outlined"
-                className="card-hover-lift flex h-full flex-col justify-between gap-4 p-5"
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {summary.pathProgress.map((pathItem) => (
+              <div
+                key={pathItem.path.id}
+                className="card-hover-lift flex h-full flex-col justify-between gap-4 rounded-[20px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-5"
               >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
@@ -414,14 +415,25 @@ export function DashboardClient({
                       {pathItem.path.description}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[var(--md-sys-color-surface-container-high)] px-2.5 py-1 text-xs font-semibold text-[var(--md-sys-color-on-surface)]">
-                    {pathItem.completedSteps}/{pathItem.totalSteps}
-                  </span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="rounded-full bg-[var(--md-sys-color-surface-container-high)] px-2.5 py-1 text-xs font-semibold tabular-nums text-[var(--md-sys-color-on-surface)]">
+                      {pathItem.completedSteps}/{pathItem.totalSteps}
+                    </span>
+                    <M3CircularProgressRing
+                      value={pathItem.percent}
+                      max={100}
+                      size={36}
+                      strokeWidth={3.5}
+                      ariaLabel={`${pathItem.path.title}: ${pathItem.percent}%`}
+                    />
+                  </div>
                 </div>
 
                 <M3LinearProgress
                   value={pathItem.percent}
                   max={100}
+                  variant={pathItem.percent > 0 && pathItem.percent < 100 ? "wavy" : "standard"}
+                  showStopIndicator
                   ariaLabel={`${pathItem.path.title} ${pathItem.percent}%`}
                 />
 
@@ -487,14 +499,14 @@ export function DashboardClient({
                   </span>
                 )}
               </div>
-              </M3Card>
-            </ScrollReveal>
-          ))}
-        </div>
-      </section>
+              </div>
+            ))}
+          </div>
+        </section>
+      </ScrollReveal>
 
       {/* Bottom 2-column grid: Learning Journey & Saved Bookmarks */}
-      <ScrollReveal variant="blur" scrollDriven delay={100}>
+      <ScrollReveal variant="blur" delay={100}>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section
           id="learning-journey"
@@ -514,14 +526,14 @@ export function DashboardClient({
           </div>
 
           {summary.journeyItems.length === 0 ? (
-            <M3Card variant="outlined" className="space-y-2 p-5">
+            <div className="space-y-2 rounded-[20px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-5">
               <p className="md-typescale-title-small font-semibold text-[var(--md-sys-color-on-surface)]">
                 {t.journeyEmptyTitle}
               </p>
               <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
                 {t.journeyEmptyBody}
               </p>
-            </M3Card>
+            </div>
           ) : (
             <ol
               data-testid="dashboard-journey-list"
@@ -533,7 +545,7 @@ export function DashboardClient({
                     aria-hidden="true"
                     className="absolute -left-[27px] top-4 flex h-3 w-3 items-center justify-center rounded-full bg-[var(--md-sys-color-primary)] ring-4 ring-[var(--md-sys-color-surface)]"
                   />
-                  <M3Card variant="outlined" className="space-y-1.5 p-4">
+                  <div className="space-y-1.5 rounded-[20px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--md-sys-color-on-surface-variant)]">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="rounded-full bg-[var(--md-sys-color-secondary-container)] px-2.5 py-0.5 font-medium text-[var(--md-sys-color-on-secondary-container)]">
@@ -560,7 +572,7 @@ export function DashboardClient({
                     >
                       {item.summary.translation.title}
                     </Link>
-                  </M3Card>
+                  </div>
                 </li>
               ))}
             </ol>
@@ -585,21 +597,20 @@ export function DashboardClient({
           </div>
 
           {bookmarks.length === 0 ? (
-            <M3Card variant="outlined" className="space-y-2 p-5">
+            <div className="space-y-2 rounded-[20px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-5">
               <p className="md-typescale-title-small font-semibold text-[var(--md-sys-color-on-surface)]">
                 {t.bookmarksEmptyTitle}
               </p>
               <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
                 {t.bookmarksEmptyBody}
               </p>
-            </M3Card>
+            </div>
           ) : (
             <div data-testid="dashboard-bookmarks-list" className="space-y-3">
               {bookmarks.map((item) => (
-                <M3Card
+                <div
                   key={item.summary.lesson.id}
-                  variant="outlined"
-                  className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center"
+                  className="flex flex-col justify-between gap-3 rounded-[20px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4 sm:flex-row sm:items-center"
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--md-sys-color-on-surface-variant)]">
@@ -644,7 +655,7 @@ export function DashboardClient({
                       {t.removeBookmark}
                     </M3Button>
                   </div>
-                </M3Card>
+                </div>
               ))}
             </div>
           )}
@@ -653,7 +664,7 @@ export function DashboardClient({
       </ScrollReveal>
 
       {/* Saved code snippets */}
-      <ScrollReveal variant="blur" scrollDriven delay={120}>
+      <ScrollReveal variant="blur" delay={120}>
         <section
           id="saved-snippets"
           aria-labelledby="dashboard-snippets-heading"
@@ -672,14 +683,14 @@ export function DashboardClient({
         </div>
 
         {snippets.length === 0 ? (
-          <M3Card variant="outlined" className="space-y-2 p-5">
+          <div className="space-y-2 rounded-[20px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-5">
             <p className="md-typescale-title-small font-semibold text-[var(--md-sys-color-on-surface)]">
               {s.emptyTitle}
             </p>
             <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
               {s.emptyBody}
             </p>
-          </M3Card>
+          </div>
         ) : (
           <div
             data-testid="dashboard-snippets-list"
@@ -693,10 +704,9 @@ export function DashboardClient({
               ].filter((x): x is string => Boolean(x));
 
               return (
-                <M3Card
+                <div
                   key={snippet.id}
-                  variant="outlined"
-                  className="flex flex-col justify-between gap-4 p-4"
+                  className="flex flex-col justify-between gap-4 rounded-[20px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface)] p-4"
                 >
                   <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--md-sys-color-on-surface-variant)]">
@@ -742,7 +752,7 @@ export function DashboardClient({
                       {s.deleteSnippet}
                     </M3Button>
                   </div>
-                </M3Card>
+                </div>
               );
             })}
           </div>

@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 import { getDb } from "@/db";
 import { userRoles } from "@/db/schema";
@@ -65,7 +66,9 @@ async function resolveSupabaseUser(): Promise<AuthUser | null> {
   };
 }
 
-export async function getSessionUser(): Promise<AuthUser | null> {
+export const getSessionUser = cache(resolveSessionUser);
+
+async function resolveSessionUser(): Promise<AuthUser | null> {
   const env = getServerEnv();
 
   if (env.AUTH_MODE === "supabase") {

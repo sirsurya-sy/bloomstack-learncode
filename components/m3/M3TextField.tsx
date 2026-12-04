@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 
 import { M3Icon } from "./M3Icon";
 import { useMaterialWebElement } from "./register";
@@ -11,6 +17,7 @@ export interface M3TextFieldProps {
   label: string;
   value: string;
   onValueChange: (value: string) => void;
+  onSubmit?: () => void;
   type?: "text" | "search" | "email" | "password" | "url" | "number" | "textarea";
   placeholder?: string;
   supportingText?: string;
@@ -30,6 +37,7 @@ export function M3TextField({
   label,
   value,
   onValueChange,
+  onSubmit,
   type = "text",
   placeholder,
   supportingText,
@@ -67,6 +75,29 @@ export function M3TextField({
     return () => el.removeEventListener("input", handleInput);
   }, [defined, onValueChange]);
 
+  function handleFieldKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (
+      type === "textarea" ||
+      event.key !== "Enter" ||
+      event.shiftKey ||
+      event.nativeEvent.isComposing
+    ) {
+      return;
+    }
+
+    if (onSubmit) {
+      event.preventDefault();
+      onSubmit();
+      return;
+    }
+
+    const form = event.currentTarget.closest("form");
+    if (form) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  }
+
   if (!defined) {
     const hint = error && errorText ? errorText : supportingText;
     return (
@@ -96,6 +127,7 @@ export function M3TextField({
               disabled={disabled}
               required={required}
               onChange={(e) => onValueChange(e.target.value)}
+              onKeyDown={handleFieldKeyDown}
               className="w-full bg-transparent text-sm outline-none"
             />
           ) : (
@@ -108,6 +140,7 @@ export function M3TextField({
               disabled={disabled}
               required={required}
               onChange={(e) => onValueChange(e.target.value)}
+              onKeyDown={handleFieldKeyDown}
               className="w-full bg-transparent text-sm outline-none"
             />
           )}
@@ -158,6 +191,7 @@ export function M3TextField({
       name={name}
       rows={rows}
       has-trailing-icon={isPassword || undefined}
+      onKeyDown={handleFieldKeyDown}
       className={className}
     >
       {leadingIcon ? <M3Icon slot="leading-icon" name={leadingIcon} /> : null}

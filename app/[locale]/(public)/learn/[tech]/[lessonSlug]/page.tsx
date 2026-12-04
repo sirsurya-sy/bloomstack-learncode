@@ -8,6 +8,7 @@ import {
 } from "@/components/learning/LessonCurriculumSidebar";
 import { LessonProgressControls } from "@/components/learning/LessonProgressControls";
 import { LessonQuizSection } from "@/components/learning/LessonQuizSection";
+import { LessonReadingProgressBar } from "@/components/learning/LessonReadingProgressBar";
 import { MissingTranslationNotice } from "@/components/learning/MissingTranslationNotice";
 import { M3Card, M3Divider, M3Icon } from "@/components/m3";
 import { InlinePlayground } from "@/components/playground/InlinePlayground";
@@ -211,7 +212,12 @@ export default async function LessonReaderPage({
           items={curriculumItems}
         />
 
-        <article className="w-full min-w-0 flex-1 space-y-6">
+        <article id="lesson-article" className="w-full min-w-0 flex-1 space-y-6">
+          <LessonReadingProgressBar
+            targetId="lesson-article"
+            title={translation.title}
+            label={dictionary.loading.readingProgressLabel}
+          />
           <header className="space-y-3">
             <LessonMotionBlock delay={0.16} duration={0.5} variant="fadeUp">
               <div className="flex flex-wrap items-center gap-2 text-xs font-medium">

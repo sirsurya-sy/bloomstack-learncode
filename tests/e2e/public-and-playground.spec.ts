@@ -7,6 +7,8 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
     await page.goto("/");
     await expect(page).toHaveURL(/\/en$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    // Launch intro renders cleanly on visit without blocking interaction
+    await expect(page.getByTestId("app-launch-intro")).toBeAttached();
     await expect(
       page.getByRole("heading", { name: "Learn the web clearly, step by step" }),
     ).toBeVisible();
@@ -35,8 +37,9 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
     await expect(
       page.getByRole("heading", { name: "Flexible Layouts with Flexbox" }),
     ).toBeVisible();
+    await expect(page.getByTestId("lesson-reading-progress")).toBeVisible();
 
-    // Public search from Home excludes draft/in_review/archived lessons
+    // Public search from Home submits via keyboard Enter key
     await page.goto("/en");
     await page
       .locator("md-outlined-text-field")
@@ -48,7 +51,7 @@ test.describe("Public learning journey, playground sandbox, theme & responsivene
       .or(page.getByRole("textbox", { name: "Search" }))
       .first();
     await searchInput.fill("event");
-    await page.locator("form").getByRole("button", { name: "Search" }).click();
+    await searchInput.press("Enter");
 
     await expect(page).toHaveURL(/\/en\/search\?q=event/);
     await expect(

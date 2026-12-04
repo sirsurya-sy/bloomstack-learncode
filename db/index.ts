@@ -24,7 +24,7 @@ export function getDb(): BloomDatabase {
   const client =
     globalForDb.__bloomstackSql ??
     postgres(env.DATABASE_URL, {
-      max: 5,
+      max: 10,
       idle_timeout: 20,
       connect_timeout: 10,
       prepare: false,

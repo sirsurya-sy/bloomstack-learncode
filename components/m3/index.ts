@@ -11,10 +11,16 @@ export {
 export {
   M3Checkbox,
   M3CircularProgress,
+  M3CircularProgressRing,
   M3Divider,
   M3LinearProgress,
   M3Switch,
 } from "./M3Controls";
+export {
+  M3LoadingIndicator,
+  type M3LoadingIndicatorSize,
+  type M3LoadingIndicatorVariant,
+} from "./M3LoadingIndicator";
 export { M3Dialog, type M3DialogProps } from "./M3Dialog";
 export { M3Icon, type M3IconProps } from "./M3Icon";
 export {

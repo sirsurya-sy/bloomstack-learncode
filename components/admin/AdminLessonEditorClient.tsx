@@ -422,6 +422,7 @@ export function AdminLessonEditorClient({
                   label={dictionary.admin.codeExampleTitleLabel}
                   value={exTitle}
                   onValueChange={setExTitle}
+                  onSubmit={() => void handleSaveCodeExample()}
                   className="w-full"
                 />
                 <M3TextField

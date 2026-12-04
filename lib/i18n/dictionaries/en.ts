@@ -274,6 +274,21 @@ export const enDictionary: Dictionary = {
     chartQuizzesSeries: "Quizzes passed",
     chartEmptyHint:
       "Complete or revisit lessons to build your continuous learning curve.",
+    quizMasteryLabel: "Quiz mastery",
+    chartTooltipDeltaLabel: "on this day",
+    chartTooltipHint: "Hover or focus a point to inspect daily progress.",
+  },
+  loading: {
+    launchStatus: "Preparing workspace...",
+    launchAriaLabel: "Loading BloomStack",
+    routeProgressLabel: "Loading page",
+    dashboardTitle: "Loading learning progress...",
+    catalogTitle: "Loading curriculum...",
+    lessonTitle: "Loading lesson...",
+    pathsTitle: "Loading learning paths...",
+    searchTitle: "Loading search...",
+    playgroundTitle: "Preparing code playground...",
+    readingProgressLabel: "Lesson reading progress",
   },
   lessonQuiz: {
     eyebrow: "Quick check",

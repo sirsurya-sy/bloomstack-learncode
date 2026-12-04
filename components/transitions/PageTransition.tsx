@@ -1,62 +1,40 @@
 "use client";
 
-import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
-import { LayoutRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { motion, useReducedMotion } from "framer-motion";
 import { usePathname } from "next/navigation";
-import { useContext, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import { useNavigationSource } from "@/lib/animations/use-navigation-source";
 
 const TRANSITION_EASE: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
-function FrozenRouter({ children }: { children: ReactNode }) {
-  const isPresent = useIsPresent();
-  const context = useContext(LayoutRouterContext);
-  const [snapshot] = useState(context);
-
-  const value = isPresent ? context : snapshot;
-
-  return (
-    <LayoutRouterContext.Provider value={value}>
-      {children}
-    </LayoutRouterContext.Provider>
-  );
-}
-
 /**
- * Coordinates smooth route handoffs across public pages without swipe clipping,
- * letting each page's fade-up reveal choreography lead cleanly.
+ * Non-blocking GPU-composited route entrance transition (opacity + subtle
+ * vertical offset). Avoids AnimatePresence mode="wait" so incoming routes render
+ * immediately while M3 route progress handles in-flight navigation feedback.
  */
 export function PageTransition({ children }: { children: ReactNode }) {
-  const pathname = usePathname() || "/";
-  const isNavigating = useNavigationSource();
+  const pathname = usePathname();
   const prefersReducedMotion = useReducedMotion();
+  const isNavigating = useNavigationSource();
 
   const shouldAnimate = isNavigating && !prefersReducedMotion;
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={pathname}
-        className="w-full"
-        initial={shouldAnimate ? { opacity: 0 } : false}
-        animate={{ opacity: 1 }}
-        exit={
-          prefersReducedMotion
-            ? { opacity: 0, transition: { duration: 0.01 } }
-            : {
-                opacity: 0,
-                transition: { duration: 0.16, ease: TRANSITION_EASE },
-              }
-        }
-        transition={
-          shouldAnimate
-            ? { duration: 0.25, ease: TRANSITION_EASE }
+    <motion.div
+      key={pathname}
+      className="w-full"
+      initial={shouldAnimate ? { opacity: 0, y: 6 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={
+        prefersReducedMotion
+          ? { duration: 0.01 }
+          : shouldAnimate
+            ? { duration: 0.16, ease: TRANSITION_EASE }
             : { duration: 0 }
-        }
-      >
-        <FrozenRouter>{children}</FrozenRouter>
-      </motion.div>
-    </AnimatePresence>
+      }
+    >
+      {children}
+    </motion.div>
   );
 }

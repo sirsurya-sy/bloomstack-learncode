@@ -7,8 +7,6 @@ import { useMaterialWebElement } from "./register";
 const loadSwitch = () => import("@material/web/switch/switch.js");
 const loadCheckbox = () => import("@material/web/checkbox/checkbox.js");
 const loadDivider = () => import("@material/web/divider/divider.js");
-const loadLinearProgress = () =>
-  import("@material/web/progress/linear-progress.js");
 const loadCircularProgress = () =>
   import("@material/web/progress/circular-progress.js");
 
@@ -137,39 +135,185 @@ export function M3Divider({
 }
 
 export function M3LinearProgress({
-  value,
+  value = 0,
   max = 1,
   indeterminate = false,
+  variant = "standard",
+  showStopIndicator = true,
   ariaLabel,
   className,
 }: {
   value?: number;
   max?: number;
   indeterminate?: boolean;
+  variant?: "standard" | "wavy";
+  showStopIndicator?: boolean;
   ariaLabel: string;
   className?: string;
 }) {
-  const defined = useMaterialWebElement("md-linear-progress", loadLinearProgress);
+  const safeMax = max > 0 ? max : 1;
+  const clamped = Math.min(Math.max(value ?? 0, 0), safeMax);
+  const percent = Math.round((clamped / safeMax) * 100);
+  const wavePatternId = useId();
 
-  if (!defined) {
+  if (variant === "wavy") {
     return (
-      <progress
+      <div
+        role="progressbar"
         aria-label={ariaLabel}
-        value={indeterminate ? undefined : value}
-        max={max}
-        className={`h-1 w-full accent-[var(--md-sys-color-primary)] ${className ?? ""}`}
-      />
+        aria-valuemin={0}
+        aria-valuemax={safeMax}
+        aria-valuenow={indeterminate ? undefined : clamped}
+        className={`relative flex h-3 w-full items-center overflow-hidden rounded-full bg-[var(--md-sys-color-secondary-container)] ${className ?? ""}`}
+      >
+        <div
+          className={`relative h-full overflow-hidden rounded-full transition-[width] duration-500 ease-out ${
+            indeterminate ? "m3-wavy-indeterminate w-[42%]" : ""
+          }`}
+          style={
+            indeterminate
+              ? undefined
+              : {
+                  width: `${percent > 0 ? Math.max(percent, 4) : 0}%`,
+                }
+          }
+        >
+          <svg
+            aria-hidden="true"
+            className="m3-wavy-wave h-full w-[calc(100%+24px)] shrink-0 text-[var(--md-sys-color-primary)]"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <pattern
+                id={wavePatternId}
+                width="24"
+                height="12"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  d="M 0 6 C 4.5 1.5, 7.5 1.5, 12 6 C 16.5 10.5, 19.5 10.5, 24 6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                />
+              </pattern>
+            </defs>
+            <rect width="100%" height="12" fill={`url(#${wavePatternId})`} />
+          </svg>
+        </div>
+
+        {!indeterminate && showStopIndicator && percent < 100 ? (
+          <span
+            aria-hidden="true"
+            className="absolute right-1 h-1.5 w-1.5 rounded-full bg-[var(--md-sys-color-primary)]"
+          />
+        ) : null}
+      </div>
     );
   }
 
   return (
-    <md-linear-progress
+    <div
+      role="progressbar"
       aria-label={ariaLabel}
-      value={indeterminate ? undefined : value}
-      max={max}
-      indeterminate={indeterminate || undefined}
-      className={className}
-    />
+      aria-valuemin={0}
+      aria-valuemax={safeMax}
+      aria-valuenow={indeterminate ? undefined : clamped}
+      className={`relative h-1.5 w-full overflow-hidden rounded-full bg-[var(--md-sys-color-secondary-container)] ${className ?? ""}`}
+    >
+      <div
+        className={`h-full rounded-full bg-[var(--md-sys-color-primary)] transition-[width] duration-500 ease-out ${
+          indeterminate ? "m3-wavy-indeterminate w-[42%]" : ""
+        }`}
+        style={
+          indeterminate
+            ? undefined
+            : {
+                width: `${percent > 0 ? Math.max(percent, 2) : 0}%`,
+              }
+        }
+      />
+      {!indeterminate && showStopIndicator && percent < 100 ? (
+        <span
+          aria-hidden="true"
+          className="absolute right-0.5 top-1/2 h-1 w-1 -translate-y-1/2 rounded-full bg-[var(--md-sys-color-primary)]"
+        />
+      ) : null}
+    </div>
+  );
+}
+
+export function M3CircularProgressRing({
+  value = 0,
+  max = 100,
+  size = 64,
+  strokeWidth = 6,
+  ariaLabel,
+  centerLabel,
+  className,
+}: {
+  value?: number;
+  max?: number;
+  size?: number;
+  strokeWidth?: number;
+  ariaLabel: string;
+  centerLabel?: string;
+  className?: string;
+}) {
+  const safeMax = max > 0 ? max : 100;
+  const clamped = Math.min(Math.max(value, 0), safeMax);
+  const ratio = clamped / safeMax;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - ratio);
+
+  return (
+    <div
+      role="progressbar"
+      aria-label={ariaLabel}
+      aria-valuemin={0}
+      aria-valuemax={safeMax}
+      aria-valuenow={clamped}
+      style={{ width: size, height: size }}
+      className={`relative inline-flex shrink-0 items-center justify-center ${className ?? ""}`}
+    >
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        aria-hidden="true"
+        className="-rotate-90"
+      >
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="var(--md-sys-color-secondary-container)"
+          strokeWidth={strokeWidth}
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="var(--md-sys-color-primary)"
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={ratio > 0 ? dashOffset : circumference - 0.1}
+          style={{
+            transition: "stroke-dashoffset 600ms var(--md-motion-easing-standard)",
+          }}
+        />
+      </svg>
+      {centerLabel ? (
+        <span className="md-typescale-label-medium absolute font-semibold text-[var(--md-sys-color-on-surface)]">
+          {centerLabel}
+        </span>
+      ) : null}
+    </div>
   );
 }
 

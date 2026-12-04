@@ -154,13 +154,13 @@ test.describe("Learner auth, progress tracking, bookmarks, and dashboard", () =>
       /Completed/i,
     );
 
-    // Save snippet directly from InlinePlayground on lesson page
+    // Save snippet directly from InlinePlayground on lesson page via Enter key
     await page.getByRole("button", { name: "Save snippet" }).first().click();
     const titleInput = page
       .locator('[name="snippetTitle"] input, input[name="snippetTitle"]')
       .first();
     await titleInput.fill("Semantic Layout Draft");
-    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await titleInput.press("Enter");
     await expect(
       page.getByText("Code snippet saved to your dashboard."),
     ).toBeVisible();
@@ -178,6 +178,18 @@ test.describe("Learner auth, progress tracking, bookmarks, and dashboard", () =>
     await expect(
       page.getByRole("img", { name: /Continuous learning progress/i }),
     ).toBeVisible();
+
+    // Hovering a data point on the progress line chart opens the interactive M3 tooltip
+    const lastChartPoint = page.getByTestId("dashboard-chart-point-6");
+    await lastChartPoint.hover();
+    await expect(page.getByTestId("dashboard-chart-tooltip")).toBeVisible();
+    await expect(page.getByTestId("dashboard-chart-tooltip")).toContainText(
+      "Completed lessons",
+    );
+    await expect(page.getByTestId("dashboard-chart-tooltip")).toContainText(
+      "+1 on this day",
+    );
+
     const dashboardMotionCount = await page.evaluate(
       () =>
         document.querySelectorAll(".reveal-element").length > 0 &&

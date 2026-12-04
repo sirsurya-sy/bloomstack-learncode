@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({
+  useParams: () => ({ locale: "en" }),
   useRouter: () => ({
     push: vi.fn(),
     refresh: vi.fn(),
@@ -15,6 +16,14 @@ vi.mock("next/navigation", () => ({
 import { DashboardClient } from "@/components/learning/DashboardClient";
 import { LearnerAuthClient } from "@/components/learning/LearnerAuthClient";
 import { LessonProgressControls } from "@/components/learning/LessonProgressControls";
+import { LessonReadingProgressBar } from "@/components/learning/LessonReadingProgressBar";
+import {
+  M3CircularProgressRing,
+  M3LinearProgress,
+  M3LoadingIndicator,
+} from "@/components/m3";
+import { AppLaunchIntro } from "@/components/transitions/AppLaunchIntro";
+import { PageLoadingState } from "@/components/ui/PageLoadingState";
 import { sanitizeNextPath } from "@/lib/auth/redirect";
 import { localDevPersonas } from "@/lib/auth/types";
 import { SeedContentRepository } from "@/db/repositories/seed-content-repository";
@@ -157,5 +166,69 @@ describe("Learner auth and dashboard UI SSR smoke tests", () => {
       }),
     );
     expect(idHtml).toContain(idDict.dashboard.title);
+    expect(idHtml).toContain(idDict.dashboard.quizMasteryLabel ?? "");
+    expect(summary.progressTimeline.at(-1)?.engagedOnDay).toBeTypeOf("number");
+  });
+
+  it("renders M3 Expressive loading indicators, wavy progress, circular ring, and launch intro", () => {
+    const enDict = getDictionary("en");
+
+    const loadingHtml = renderToStaticMarkup(
+      createElement(M3LoadingIndicator, {
+        variant: "contained",
+        size: "md",
+        ariaLabel: "Loading workspace",
+      }),
+    );
+    expect(loadingHtml).toContain("m3-loading-indicator");
+    expect(loadingHtml).toContain("m3-loading-shape");
+
+    const linearWavyHtml = renderToStaticMarkup(
+      createElement(M3LinearProgress, {
+        value: 64,
+        max: 100,
+        variant: "wavy",
+        showStopIndicator: true,
+        ariaLabel: "Lesson completion",
+      }),
+    );
+    expect(linearWavyHtml).toContain('aria-valuenow="64"');
+    expect(linearWavyHtml).toContain("m3-wavy-wave");
+
+    const ringHtml = renderToStaticMarkup(
+      createElement(M3CircularProgressRing, {
+        value: 75,
+        max: 100,
+        centerLabel: "75%",
+        ariaLabel: "Overall mastery",
+      }),
+    );
+    expect(ringHtml).toContain('role="progressbar"');
+    expect(ringHtml).toContain("75%");
+
+    const skeletonHtml = renderToStaticMarkup(
+      createElement(PageLoadingState, { kind: "dashboard" }),
+    );
+    expect(skeletonHtml).toContain("page-loading-dashboard");
+    expect(skeletonHtml).toContain(enDict.loading.dashboardTitle);
+
+    const launchHtml = renderToStaticMarkup(
+      createElement(AppLaunchIntro, {
+        brandName: enDict.brand.name,
+        statusLabel: enDict.loading.launchStatus,
+        ariaLabel: enDict.loading.launchAriaLabel,
+      }),
+    );
+    expect(launchHtml).toContain("app-launch-intro");
+    expect(launchHtml).toContain(enDict.loading.launchStatus);
+
+    const readingHtml = renderToStaticMarkup(
+      createElement(LessonReadingProgressBar, {
+        targetId: "lesson-article",
+        title: "Semantic Landmarks",
+        label: enDict.loading.readingProgressLabel,
+      }),
+    );
+    expect(readingHtml).toContain("lesson-reading-progress");
   });
 });

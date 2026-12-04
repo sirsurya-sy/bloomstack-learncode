@@ -276,6 +276,21 @@ export const idDictionary: Dictionary = {
     chartQuizzesSeries: "Kuis lulus",
     chartEmptyHint:
       "Selesaikan atau kunjungi materi untuk membentuk kurva perkembangan belajarmu.",
+    quizMasteryLabel: "Ketuntasan kuis",
+    chartTooltipDeltaLabel: "di hari ini",
+    chartTooltipHint: "Arahkan kursor atau fokus ke titik grafik untuk melihat detail.",
+  },
+  loading: {
+    launchStatus: "Menyiapkan ruang belajar...",
+    launchAriaLabel: "Memuat BloomStack",
+    routeProgressLabel: "Memuat halaman",
+    dashboardTitle: "Memuat progres belajar...",
+    catalogTitle: "Memuat daftar materi...",
+    lessonTitle: "Memuat materi...",
+    pathsTitle: "Memuat alur belajar...",
+    searchTitle: "Memuat pencarian...",
+    playgroundTitle: "Menyiapkan playground kode...",
+    readingProgressLabel: "Progres membaca materi",
   },
   lessonQuiz: {
     eyebrow: "Latihan singkat",

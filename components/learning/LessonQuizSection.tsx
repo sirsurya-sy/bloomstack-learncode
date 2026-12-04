@@ -112,9 +112,10 @@ export function LessonQuizSection({
     setValidationError(null);
   }
 
-  async function handleSubmit() {
+  async function handleSubmit(overrideAnswers?: Record<string, number>) {
+    const activeAnswers = overrideAnswers ?? answers;
     const allAnswered = quiz.questions.every(
-      (item) => typeof answers[item.id] === "number",
+      (item) => typeof activeAnswers[item.id] === "number",
     );
     if (!allAnswered) {
       setValidationError(labels.selectAllError);
@@ -124,7 +125,7 @@ export function LessonQuizSection({
     setValidationError(null);
 
     if (!user) {
-      setGraded(gradeLocallyForGuest(quiz, answers));
+      setGraded(gradeLocallyForGuest(quiz, activeAnswers));
       return;
     }
 
@@ -133,7 +134,7 @@ export function LessonQuizSection({
       const response = await fetch("/api/quizzes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lessonId, locale, answers }),
+        body: JSON.stringify({ lessonId, locale, answers: activeAnswers }),
       });
 
       if (!response.ok) {
@@ -158,7 +159,7 @@ export function LessonQuizSection({
           totalQuestions: data.grading.totalQuestions,
           passThreshold: data.grading.passThreshold,
           passed: data.grading.passed,
-          sanitizedAnswers: answers,
+          sanitizedAnswers: activeAnswers,
           results: data.grading.results,
         });
         setSnackbarMessage(labels.savedSuccessToast);
@@ -257,6 +258,21 @@ export function LessonQuizSection({
                           checked={isSelected}
                           disabled={Boolean(graded)}
                           onChange={() => handleSelectOption(question.id, optIndex)}
+                          onKeyDown={(e) => {
+                            if (e.key !== "Enter") return;
+                            e.preventDefault();
+                            if (graded) {
+                              handleRetake();
+                              return;
+                            }
+                            const nextAnswers = {
+                              ...answers,
+                              [question.id]: optIndex,
+                            };
+                            setValidationError(null);
+                            setAnswers(nextAnswers);
+                            void handleSubmit(nextAnswers);
+                          }}
                           className="mt-1 h-4 w-4 shrink-0 accent-[var(--md-sys-color-primary)]"
                         />
                         <span className="min-w-0 flex-1 break-words">{optionText}</span>

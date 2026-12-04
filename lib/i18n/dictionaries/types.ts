@@ -242,6 +242,21 @@ export interface Dictionary {
     chartEngagedSeries: string;
     chartQuizzesSeries: string;
     chartEmptyHint: string;
+    quizMasteryLabel: string;
+    chartTooltipDeltaLabel: string;
+    chartTooltipHint: string;
+  };
+  loading: {
+    launchStatus: string;
+    launchAriaLabel: string;
+    routeProgressLabel: string;
+    dashboardTitle: string;
+    catalogTitle: string;
+    lessonTitle: string;
+    pathsTitle: string;
+    searchTitle: string;
+    playgroundTitle: string;
+    readingProgressLabel: string;
   };
   lessonQuiz: {
     eyebrow: string;

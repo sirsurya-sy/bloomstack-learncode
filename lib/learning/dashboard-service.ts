@@ -65,6 +65,8 @@ export interface ProgressTimelinePoint {
   engagedCumulative: number;
   completedOnDay: number;
   quizzesPassedCumulative: number;
+  engagedOnDay?: number;
+  quizzesPassedOnDay?: number;
 }
 
 export interface LearnerDashboardSummary {
@@ -155,9 +157,11 @@ function buildProgressTimeline(input: {
   let cursor = cursorStart;
   while (cursor <= todayKey) {
     const completedOnDay = completedDeltaByDay.get(cursor) ?? 0;
+    const engagedOnDay = engagedDeltaByDay.get(cursor) ?? 0;
+    const quizzesPassedOnDay = quizPassedDeltaByDay.get(cursor) ?? 0;
     completedCumulative += completedOnDay;
-    engagedCumulative += engagedDeltaByDay.get(cursor) ?? 0;
-    quizzesPassedCumulative += quizPassedDeltaByDay.get(cursor) ?? 0;
+    engagedCumulative += engagedOnDay;
+    quizzesPassedCumulative += quizzesPassedOnDay;
 
     if (cursor >= windowStart) {
       points.push({
@@ -166,6 +170,8 @@ function buildProgressTimeline(input: {
         engagedCumulative,
         completedOnDay,
         quizzesPassedCumulative,
+        engagedOnDay,
+        quizzesPassedOnDay,
       });
     }
     cursor = shiftUtcDays(cursor, 1);

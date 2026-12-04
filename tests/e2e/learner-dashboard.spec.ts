@@ -55,11 +55,30 @@ test.describe("Learner auth, progress tracking, bookmarks, and dashboard", () =>
       progressControls.getByRole("button", { name: "Bookmarked" }),
     ).toBeVisible();
 
-    // Return to Dashboard via header control and confirm real records appear
+    // Return to Dashboard via header control and confirm loading skeleton mounts at most once
+    await page.evaluate(() => {
+      const state = window as unknown as { __dashLoadMounts: number };
+      state.__dashLoadMounts = 0;
+      let wasPresent = false;
+      const observer = new MutationObserver(() => {
+        const present = Boolean(
+          document.querySelector('[data-testid="page-loading-dashboard"]'),
+        );
+        if (present && !wasPresent) {
+          state.__dashLoadMounts += 1;
+        }
+        wasPresent = present;
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
     await page.getByTestId("header-account-link").click();
     await page.waitForURL("**/en/dashboard");
 
     await expect(page.getByTestId("dashboard-completed-count")).toHaveText("1");
+    const dashLoadMounts = await page.evaluate(
+      () => (window as unknown as { __dashLoadMounts: number }).__dashLoadMounts,
+    );
+    expect(dashLoadMounts).toBeLessThanOrEqual(1);
     await expect(page.getByTestId("dashboard-journey-list")).toContainText(
       lessonTitle,
     );

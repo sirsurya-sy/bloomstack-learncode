@@ -172,6 +172,19 @@ test.describe("Learner auth, progress tracking, bookmarks, and dashboard", () =>
     await expect(page.getByTestId("dashboard-journey-list")).toContainText(
       "Quiz: 2/2",
     );
+    await expect(page.getByTestId("dashboard-chart-readout")).toContainText(
+      "1 completed lessons",
+    );
+    await expect(
+      page.getByRole("img", { name: /Continuous learning progress/i }),
+    ).toBeVisible();
+    const dashboardMotionCount = await page.evaluate(
+      () =>
+        document.querySelectorAll(".reveal-element").length > 0 &&
+        document.querySelectorAll(".blur-text").length > 0,
+    );
+    expect(dashboardMotionCount).toBe(true);
+
     const snippetsList = page.getByTestId("dashboard-snippets-list");
     await expect(snippetsList).toContainText("Semantic Layout Draft");
 
@@ -180,6 +193,18 @@ test.describe("Learner auth, progress tracking, bookmarks, and dashboard", () =>
     await expect(
       page.getByRole("heading", { name: /Playground/i }),
     ).toBeVisible();
+
+    // Verify Save snippet dialog opens centered in viewport (not trapped top-left by ScrollReveal)
+    await page.getByRole("button", { name: "Save snippet" }).click();
+    const modalTitleInput = page
+      .locator('[name="snippetTitle"] input, input[name="snippetTitle"]')
+      .first();
+    await expect(modalTitleInput).toBeVisible();
+    const dialogBox = await modalTitleInput.boundingBox();
+    expect(dialogBox).not.toBeNull();
+    expect(dialogBox!.x).toBeGreaterThan(200);
+    expect(dialogBox!.y).toBeGreaterThan(80);
+    await page.getByRole("button", { name: "Cancel" }).click();
 
     await page.goto("/en/dashboard");
     await page

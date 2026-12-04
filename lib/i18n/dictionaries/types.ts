@@ -192,6 +192,8 @@ export interface Dictionary {
     backToLessons: string;
     genericError: string;
     registerSuccessFallback: string;
+    showPassword: string;
+    hidePassword: string;
   };
   dashboard: {
     navLabel: string;
@@ -234,6 +236,12 @@ export interface Dictionary {
     stepStatusTodo: string;
     quizzesPassedLabel: string;
     quizScorePrefix: string;
+    chartTitle: string;
+    chartSubtitle: string;
+    chartCompletedSeries: string;
+    chartEngagedSeries: string;
+    chartQuizzesSeries: string;
+    chartEmptyHint: string;
   };
   lessonQuiz: {
     eyebrow: string;

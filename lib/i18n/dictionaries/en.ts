@@ -216,6 +216,8 @@ export const enDictionary: Dictionary = {
     genericError:
       "We could not complete your request. Please check your details and try again.",
     registerSuccessFallback: "Account created. You can continue learning now.",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
   },
   dashboard: {
     navLabel: "Dashboard",
@@ -264,6 +266,14 @@ export const enDictionary: Dictionary = {
     stepStatusTodo: "Not started",
     quizzesPassedLabel: "Quizzes passed",
     quizScorePrefix: "Quiz",
+    chartTitle: "Continuous learning progress",
+    chartSubtitle:
+      "Cumulative lessons completed, started, and quizzes passed over time.",
+    chartCompletedSeries: "Completed lessons",
+    chartEngagedSeries: "Lessons started",
+    chartQuizzesSeries: "Quizzes passed",
+    chartEmptyHint:
+      "Complete or revisit lessons to build your continuous learning curve.",
   },
   lessonQuiz: {
     eyebrow: "Quick check",

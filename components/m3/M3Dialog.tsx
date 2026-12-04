@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { M3Button } from "./M3Button";
-import { useMaterialWebElement } from "./register";
 
-const loadDialog = () => import("@material/web/dialog/dialog.js");
+const emptySubscribe = () => () => {};
 
 export interface M3DialogProps {
   open: boolean;
@@ -26,8 +26,11 @@ export function M3Dialog({
   onClose,
   type,
 }: M3DialogProps) {
-  const defined = useMaterialWebElement("md-dialog", loadDialog);
-  const dialogRef = useRef<HTMLElement & { open: boolean }>(null);
+  const canPortal = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
   const lastFocusedRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -40,54 +43,46 @@ export function M3Dialog({
   }, [open]);
 
   useEffect(() => {
-    const el = dialogRef.current;
-    if (!el || !defined) return;
-
-    const handleClosed = () => {
-      onClose();
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
     };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
 
-    el.addEventListener("closed", handleClosed);
-    return () => el.removeEventListener("closed", handleClosed);
-  }, [defined, onClose]);
-
-  if (!defined) {
-    if (!open) return null;
-    return (
-      <div
-        role={type === "alert" ? "alertdialog" : "dialog"}
-        aria-modal="true"
-        aria-label={headline}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-      >
-        <div className="w-full max-w-md rounded-[28px] bg-[var(--md-sys-color-surface-container-high)] p-6 text-[var(--md-sys-color-on-surface)] shadow-xl">
-          <h2 className="md-typescale-headline-small mb-3">{headline}</h2>
-          <div className="md-typescale-body-medium mb-6 text-[var(--md-sys-color-on-surface-variant)]">
-            {children}
-          </div>
-          <div className="flex justify-end gap-2">
-            {actions ?? (
-              <M3Button variant="text" onClick={onClose}>
-                {closeLabel}
-              </M3Button>
-            )}
-          </div>
-        </div>
-      </div>
-    );
+  if (!canPortal || !open) {
+    return null;
   }
 
-  return (
-    <md-dialog ref={dialogRef} open={open || undefined} type={type}>
-      <div slot="headline">{headline}</div>
-      <div slot="content">{children}</div>
-      <div slot="actions">
-        {actions ?? (
-          <M3Button variant="text" onClick={onClose}>
-            {closeLabel}
-          </M3Button>
-        )}
+  return createPortal(
+    <div
+      role={type === "alert" ? "alertdialog" : "dialog"}
+      aria-modal="true"
+      aria-label={headline}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div className="m3-popover-enter w-full max-w-md rounded-[28px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-high)] p-6 text-[var(--md-sys-color-on-surface)] shadow-xl">
+        <h2 className="md-typescale-headline-small mb-3">{headline}</h2>
+        <div className="md-typescale-body-medium mb-6 text-[var(--md-sys-color-on-surface-variant)]">
+          {children}
+        </div>
+        <div className="flex flex-wrap justify-end gap-2">
+          {actions ?? (
+            <M3Button variant="text" onClick={onClose}>
+              {closeLabel}
+            </M3Button>
+          )}
+        </div>
       </div>
-    </md-dialog>
+    </div>,
+    document.body,
   );
 }

@@ -118,6 +118,8 @@ export function AdminLoginClient({
                 value={password}
                 onValueChange={setPassword}
                 required
+                showPasswordLabel={dictionary.auth.showPassword}
+                hidePasswordLabel={dictionary.auth.hidePassword}
                 className="w-full"
               />
             </>

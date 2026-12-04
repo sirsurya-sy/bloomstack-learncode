@@ -11,6 +11,8 @@ import {
   M3LinearProgress,
   M3Snackbar,
 } from "@/components/m3";
+import { BlurText } from "@/components/transitions/BlurText";
+import { ScrollReveal } from "@/components/transitions/ScrollReveal";
 import type { AuthUser } from "@/lib/auth/types";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locales";
@@ -22,6 +24,7 @@ import type {
 } from "@/lib/learning/dashboard-service";
 
 import { useLearnerSession } from "./LearnerSessionProvider";
+import { LearningProgressChart } from "./LearningProgressChart";
 
 function formatShortDate(isoTimestamp: string, locale: Locale): string {
   try {
@@ -130,114 +133,125 @@ export function DashboardClient({
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8 py-2">
       {/* Header & account bar */}
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-6">
-        <div className="min-w-0 flex-1 space-y-2">
-          <p className="md-typescale-label-large font-semibold tracking-wide text-[var(--md-sys-color-primary)] uppercase">
-            {t.eyebrow}
-          </p>
-          <h1 className="md-typescale-headline-medium text-[var(--md-sys-color-on-surface)]">
-            {t.title}
-          </h1>
-          <p className="md-typescale-body-large max-w-[65ch] text-[var(--md-sys-color-on-surface-variant)]">
-            {t.subtitle}
-          </p>
-          <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
-            {t.signedInAsLabel}:{" "}
-            <span className="font-semibold text-[var(--md-sys-color-on-surface)]">
-              {user.displayName}
-            </span>{" "}
-            ({user.email})
-          </p>
-        </div>
+      <ScrollReveal variant="blur" delay={60}>
+        <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--md-sys-color-outline-variant)] pb-6">
+          <div className="min-w-0 flex-1 space-y-2">
+            <p className="md-typescale-label-large font-semibold tracking-wide text-[var(--md-sys-color-primary)] uppercase">
+              {t.eyebrow}
+            </p>
+            <BlurText
+              text={t.title}
+              as="h1"
+              delay={40}
+              className="md-typescale-headline-medium text-[var(--md-sys-color-on-surface)]"
+            />
+            <p className="md-typescale-body-large max-w-[65ch] text-[var(--md-sys-color-on-surface-variant)]">
+              {t.subtitle}
+            </p>
+            <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
+              {t.signedInAsLabel}:{" "}
+              <span className="font-semibold text-[var(--md-sys-color-on-surface)]">
+                {user.displayName}
+              </span>{" "}
+              ({user.email})
+            </p>
+          </div>
 
-        <M3Button
-          variant="outlined"
-          leadingIcon="logout"
-          disabled={signingOut}
-          onClick={() => void handleSignOut()}
-        >
-          {dictionary.auth.signOut}
-        </M3Button>
-      </header>
+          <M3Button
+            variant="outlined"
+            leadingIcon="logout"
+            disabled={signingOut}
+            onClick={() => void handleSignOut()}
+          >
+            {dictionary.auth.signOut}
+          </M3Button>
+        </header>
+      </ScrollReveal>
 
       {/* Real progress metrics strip */}
-      <section aria-label={t.overallProgressLabel} className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-          <M3Card variant="filled" className="space-y-1 p-5">
-            <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
-              {t.completedStatLabel}
-            </span>
-            <p
-              data-testid="dashboard-completed-count"
-              className="md-typescale-headline-medium font-semibold text-[var(--md-sys-color-primary)]"
-            >
-              {summary.completedLessonsCount}
-            </p>
-            <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
-              {t.lessonsOfTotal} {summary.totalPublishedLessons}
-            </p>
-          </M3Card>
-
-          <M3Card variant="filled" className="space-y-1 p-5">
-            <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
-              {t.quizzesPassedLabel}
-            </span>
-            <p
-              data-testid="dashboard-quizzes-passed-count"
-              className="md-typescale-headline-medium font-semibold text-[var(--md-sys-color-primary)]"
-            >
-              {summary.passedQuizzesCount}
-            </p>
-            <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
-              {t.lessonsOfTotal} {summary.totalPublishedLessons}
-            </p>
-          </M3Card>
-
-          <M3Card variant="filled" className="space-y-1 p-5">
-            <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
-              {t.inProgressStatLabel}
-            </span>
-            <p className="md-typescale-headline-medium font-semibold text-[var(--md-sys-color-on-surface)]">
-              {summary.inProgressLessonsCount}
-            </p>
-            <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
-              {dictionary.lesson.inProgressBadge}
-            </p>
-          </M3Card>
-
-          <M3Card variant="filled" className="space-y-1 p-5">
-            <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
-              {t.studyMinutesStatLabel}
-            </span>
-            <p className="md-typescale-headline-medium font-semibold text-[var(--md-sys-color-on-surface)]">
-              {summary.completedMinutes} {t.minutesUnit}
-            </p>
-          </M3Card>
-
-          <M3Card variant="filled" className="justify-between space-y-3 p-5">
-            <div className="flex items-baseline justify-between gap-2">
+      <ScrollReveal variant="blur" delay={120}>
+        <section aria-label={t.overallProgressLabel} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+            <M3Card variant="filled" className="card-hover-lift space-y-1 p-5">
               <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
-                {t.overallProgressLabel}
+                {t.completedStatLabel}
               </span>
-              <span className="md-typescale-title-medium font-semibold text-[var(--md-sys-color-primary)]">
-                {summary.overallPercent}%
+              <p
+                data-testid="dashboard-completed-count"
+                className="md-typescale-headline-medium font-semibold text-[var(--md-sys-color-primary)]"
+              >
+                {summary.completedLessonsCount}
+              </p>
+              <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
+                {t.lessonsOfTotal} {summary.totalPublishedLessons}
+              </p>
+            </M3Card>
+
+            <M3Card variant="filled" className="card-hover-lift space-y-1 p-5">
+              <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
+                {t.quizzesPassedLabel}
               </span>
-            </div>
-            <M3LinearProgress
-              value={summary.overallPercent}
-              max={100}
-              ariaLabel={t.overallProgressLabel}
-            />
-          </M3Card>
-        </div>
-      </section>
+              <p
+                data-testid="dashboard-quizzes-passed-count"
+                className="md-typescale-headline-medium font-semibold text-[var(--md-sys-color-primary)]"
+              >
+                {summary.passedQuizzesCount}
+              </p>
+              <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
+                {t.lessonsOfTotal} {summary.totalPublishedLessons}
+              </p>
+            </M3Card>
+
+            <M3Card variant="filled" className="card-hover-lift space-y-1 p-5">
+              <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
+                {t.inProgressStatLabel}
+              </span>
+              <p className="md-typescale-headline-medium font-semibold text-[var(--md-sys-color-on-surface)]">
+                {summary.inProgressLessonsCount}
+              </p>
+              <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
+                {dictionary.lesson.inProgressBadge}
+              </p>
+            </M3Card>
+
+            <M3Card variant="filled" className="card-hover-lift space-y-1 p-5">
+              <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
+                {t.studyMinutesStatLabel}
+              </span>
+              <p className="md-typescale-headline-medium font-semibold text-[var(--md-sys-color-on-surface)]">
+                {summary.completedMinutes} {t.minutesUnit}
+              </p>
+            </M3Card>
+
+            <M3Card
+              variant="filled"
+              className="card-hover-lift justify-between space-y-3 p-5"
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="md-typescale-label-medium text-[var(--md-sys-color-on-surface-variant)]">
+                  {t.overallProgressLabel}
+                </span>
+                <span className="md-typescale-title-medium font-semibold text-[var(--md-sys-color-primary)]">
+                  {summary.overallPercent}%
+                </span>
+              </div>
+              <M3LinearProgress
+                value={summary.overallPercent}
+                max={100}
+                ariaLabel={t.overallProgressLabel}
+              />
+            </M3Card>
+          </div>
+        </section>
+      </ScrollReveal>
 
       {/* Continue learning banner */}
-      <section aria-labelledby="dashboard-continue-heading">
-        <M3Card
-          variant="outlined"
-          className="flex flex-col justify-between gap-4 border-[var(--md-sys-color-primary)]/35 bg-[var(--md-sys-color-surface-container-low)] p-6 sm:flex-row sm:items-center"
-        >
+      <ScrollReveal variant="blur" delay={180}>
+        <section aria-labelledby="dashboard-continue-heading">
+          <M3Card
+            variant="outlined"
+            className="card-hover-lift flex flex-col justify-between gap-4 border-[var(--md-sys-color-primary)]/35 bg-[var(--md-sys-color-surface-container-low)] p-6 sm:flex-row sm:items-center"
+          >
           {summary.continueLesson ? (
             <>
               <div className="min-w-0 flex-1 space-y-2">
@@ -292,71 +306,104 @@ export function DashboardClient({
               </p>
             </div>
           )}
-        </M3Card>
-      </section>
+          </M3Card>
+        </section>
+      </ScrollReveal>
+
+      {/* Continuous progress line chart over time */}
+      <ScrollReveal variant="blur" scrollDriven delay={100}>
+        <LearningProgressChart
+          timeline={summary.progressTimeline}
+          locale={locale}
+          labels={t}
+        />
+      </ScrollReveal>
 
       {/* Technology progress */}
       <section aria-labelledby="dashboard-tech-heading" className="space-y-4">
-        <div className="space-y-1">
-          <h2
-            id="dashboard-tech-heading"
-            className="md-typescale-title-large text-[var(--md-sys-color-on-surface)]"
-          >
-            {t.byTechTitle}
-          </h2>
-          <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
-            {t.byTechSubtitle}
-          </p>
-        </div>
+        <ScrollReveal variant="blur" scrollDriven delay={80}>
+          <div className="space-y-1">
+            <h2
+              id="dashboard-tech-heading"
+              className="md-typescale-title-large text-[var(--md-sys-color-on-surface)]"
+            >
+              {t.byTechTitle}
+            </h2>
+            <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+              {t.byTechSubtitle}
+            </p>
+          </div>
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {summary.technologyProgress.map((item) => (
-            <M3Card key={item.technology.id} variant="outlined" className="space-y-3 p-5">
-              <div className="flex items-center justify-between gap-2">
-                <Link
-                  href={localePath(locale, `/learn/${item.technology.slug}`)}
-                  className="md-typescale-title-medium font-semibold text-[var(--md-sys-color-on-surface)] no-underline hover:text-[var(--md-sys-color-primary)] hover:underline"
-                >
-                  {item.technology.name}
-                </Link>
-                <span className="md-typescale-label-large font-semibold text-[var(--md-sys-color-primary)]">
-                  {item.percent}%
-                </span>
-              </div>
-              <M3LinearProgress
-                value={item.percent}
-                max={100}
-                ariaLabel={`${item.technology.name} ${item.percent}%`}
-              />
-              <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
-                {item.completedCount} {t.lessonsOfTotal} {item.totalCount}
-              </p>
-            </M3Card>
+          {summary.technologyProgress.map((item, techIndex) => (
+            <ScrollReveal
+              key={item.technology.id}
+              variant="blur"
+              scrollDriven
+              delay={100 + techIndex * 100}
+              staggerIndex={techIndex % 3}
+              className="h-full"
+            >
+              <M3Card
+                variant="outlined"
+                className="card-hover-lift h-full space-y-3 p-5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <Link
+                    href={localePath(locale, `/learn/${item.technology.slug}`)}
+                    className="md-typescale-title-medium font-semibold text-[var(--md-sys-color-on-surface)] no-underline hover:text-[var(--md-sys-color-primary)] hover:underline"
+                  >
+                    {item.technology.name}
+                  </Link>
+                  <span className="md-typescale-label-large font-semibold text-[var(--md-sys-color-primary)]">
+                    {item.percent}%
+                  </span>
+                </div>
+                <M3LinearProgress
+                  value={item.percent}
+                  max={100}
+                  ariaLabel={`${item.technology.name} ${item.percent}%`}
+                />
+                <p className="md-typescale-body-small text-[var(--md-sys-color-on-surface-variant)]">
+                  {item.completedCount} {t.lessonsOfTotal} {item.totalCount}
+                </p>
+              </M3Card>
+            </ScrollReveal>
           ))}
         </div>
       </section>
 
       {/* Learning paths */}
       <section aria-labelledby="dashboard-paths-heading" className="space-y-4">
-        <div className="space-y-1">
-          <h2
-            id="dashboard-paths-heading"
-            className="md-typescale-title-large text-[var(--md-sys-color-on-surface)]"
-          >
-            {t.pathsTitle}
-          </h2>
-          <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
-            {t.pathsSubtitle}
-          </p>
-        </div>
+        <ScrollReveal variant="blur" scrollDriven delay={80}>
+          <div className="space-y-1">
+            <h2
+              id="dashboard-paths-heading"
+              className="md-typescale-title-large text-[var(--md-sys-color-on-surface)]"
+            >
+              {t.pathsTitle}
+            </h2>
+            <p className="md-typescale-body-medium text-[var(--md-sys-color-on-surface-variant)]">
+              {t.pathsSubtitle}
+            </p>
+          </div>
+        </ScrollReveal>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {summary.pathProgress.map((pathItem) => (
-            <M3Card
+          {summary.pathProgress.map((pathItem, pathIndex) => (
+            <ScrollReveal
               key={pathItem.path.id}
-              variant="outlined"
-              className="flex flex-col justify-between gap-4 p-5"
+              variant="blur"
+              scrollDriven
+              delay={100 + pathIndex * 110}
+              staggerIndex={pathIndex % 2}
+              className="h-full"
             >
+              <M3Card
+                variant="outlined"
+                className="card-hover-lift flex h-full flex-col justify-between gap-4 p-5"
+              >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1">
@@ -440,13 +487,15 @@ export function DashboardClient({
                   </span>
                 )}
               </div>
-            </M3Card>
+              </M3Card>
+            </ScrollReveal>
           ))}
         </div>
       </section>
 
       {/* Bottom 2-column grid: Learning Journey & Saved Bookmarks */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <ScrollReveal variant="blur" scrollDriven delay={100}>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section
           id="learning-journey"
           aria-labelledby="dashboard-journey-heading"
@@ -600,14 +649,16 @@ export function DashboardClient({
             </div>
           )}
         </section>
-      </div>
+        </div>
+      </ScrollReveal>
 
       {/* Saved code snippets */}
-      <section
-        id="saved-snippets"
-        aria-labelledby="dashboard-snippets-heading"
-        className="space-y-4"
-      >
+      <ScrollReveal variant="blur" scrollDriven delay={120}>
+        <section
+          id="saved-snippets"
+          aria-labelledby="dashboard-snippets-heading"
+          className="space-y-4"
+        >
         <div className="space-y-1">
           <h2
             id="dashboard-snippets-heading"
@@ -696,7 +747,8 @@ export function DashboardClient({
             })}
           </div>
         )}
-      </section>
+        </section>
+      </ScrollReveal>
 
       <M3Snackbar
         open={Boolean(snackbarMessage)}

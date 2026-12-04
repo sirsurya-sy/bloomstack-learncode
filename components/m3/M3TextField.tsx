@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { M3Icon } from "./M3Icon";
 import { useMaterialWebElement } from "./register";
@@ -21,6 +21,8 @@ export interface M3TextFieldProps {
   name?: string;
   rows?: number;
   leadingIcon?: string;
+  showPasswordLabel?: string;
+  hidePasswordLabel?: string;
   className?: string;
 }
 
@@ -38,11 +40,20 @@ export function M3TextField({
   name,
   rows,
   leadingIcon,
+  showPasswordLabel = "Show password",
+  hidePasswordLabel = "Hide password",
   className,
 }: M3TextFieldProps) {
   const defined = useMaterialWebElement("md-outlined-text-field", loadTextField);
   const inputId = useId();
   const fieldRef = useRef<HTMLElement & { value: string }>(null);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+
+  const isPassword = type === "password";
+  const resolvedType = isPassword && passwordVisible ? "text" : type;
+  const toggleAriaLabel = passwordVisible
+    ? hidePasswordLabel
+    : showPasswordLabel;
 
   useEffect(() => {
     const el = fieldRef.current;
@@ -75,7 +86,7 @@ export function M3TextField({
           } bg-[var(--md-sys-color-surface)] text-[var(--md-sys-color-on-surface)]`}
         >
           {leadingIcon ? <M3Icon name={leadingIcon} /> : null}
-          {type === "textarea" ? (
+          {resolvedType === "textarea" ? (
             <textarea
               id={inputId}
               name={name}
@@ -91,7 +102,7 @@ export function M3TextField({
             <input
               id={inputId}
               name={name}
-              type={type}
+              type={resolvedType}
               value={value}
               placeholder={placeholder}
               disabled={disabled}
@@ -100,6 +111,22 @@ export function M3TextField({
               className="w-full bg-transparent text-sm outline-none"
             />
           )}
+          {isPassword ? (
+            <button
+              type="button"
+              aria-label={toggleAriaLabel}
+              aria-pressed={passwordVisible}
+              title={toggleAriaLabel}
+              disabled={disabled}
+              onClick={() => setPasswordVisible((prev) => !prev)}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/10 focus-visible:outline-2 focus-visible:outline-[var(--md-sys-color-primary)]"
+            >
+              <M3Icon
+                name={passwordVisible ? "visibility_off" : "visibility"}
+                className="text-[18px]"
+              />
+            </button>
+          ) : null}
         </div>
         {hint ? (
           <p
@@ -121,7 +148,7 @@ export function M3TextField({
       ref={fieldRef}
       label={label}
       value={value}
-      type={type}
+      type={resolvedType}
       placeholder={placeholder}
       supportingText={supportingText}
       error={error || undefined}
@@ -130,9 +157,27 @@ export function M3TextField({
       required={required || undefined}
       name={name}
       rows={rows}
+      has-trailing-icon={isPassword || undefined}
       className={className}
     >
       {leadingIcon ? <M3Icon slot="leading-icon" name={leadingIcon} /> : null}
+      {isPassword ? (
+        <button
+          type="button"
+          slot="trailing-icon"
+          aria-label={toggleAriaLabel}
+          aria-pressed={passwordVisible}
+          title={toggleAriaLabel}
+          disabled={disabled}
+          onClick={() => setPasswordVisible((prev) => !prev)}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:bg-[var(--md-sys-color-on-surface)]/10 focus-visible:outline-2 focus-visible:outline-[var(--md-sys-color-primary)]"
+        >
+          <M3Icon
+            name={passwordVisible ? "visibility_off" : "visibility"}
+            className="text-[20px]"
+          />
+        </button>
+      ) : null}
     </md-outlined-text-field>
   );
 }

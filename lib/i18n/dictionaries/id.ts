@@ -218,6 +218,8 @@ export const idDictionary: Dictionary = {
       "Permintaan belum dapat diproses. Periksa data kamu lalu coba lagi.",
     registerSuccessFallback:
       "Akun berhasil dibuat. Kamu dapat langsung melanjutkan belajar.",
+    showPassword: "Tampilkan kata sandi",
+    hidePassword: "Sembunyikan kata sandi",
   },
   dashboard: {
     navLabel: "Dasbor",
@@ -266,6 +268,14 @@ export const idDictionary: Dictionary = {
     stepStatusTodo: "Belum dimulai",
     quizzesPassedLabel: "Kuis lulus",
     quizScorePrefix: "Kuis",
+    chartTitle: "Perkembangan belajar berkelanjutan",
+    chartSubtitle:
+      "Jumlah kumulatif materi selesai, materi mulai dipelajari, dan kuis lulus terhadap waktu.",
+    chartCompletedSeries: "Materi selesai",
+    chartEngagedSeries: "Materi dipelajari",
+    chartQuizzesSeries: "Kuis lulus",
+    chartEmptyHint:
+      "Selesaikan atau kunjungi materi untuk membentuk kurva perkembangan belajarmu.",
   },
   lessonQuiz: {
     eyebrow: "Latihan singkat",

@@ -213,6 +213,8 @@ export function LearnerAuthClient({
                     onValueChange={setPassword}
                     required
                     name="password"
+                    showPasswordLabel={dictionary.auth.showPassword}
+                    hidePasswordLabel={dictionary.auth.hidePassword}
                     className="w-full"
                   />
                 ) : null}
@@ -251,6 +253,8 @@ export function LearnerAuthClient({
                   onValueChange={setPassword}
                   required
                   name="password"
+                  showPasswordLabel={dictionary.auth.showPassword}
+                  hidePasswordLabel={dictionary.auth.hidePassword}
                   className="w-full"
                 />
               </>

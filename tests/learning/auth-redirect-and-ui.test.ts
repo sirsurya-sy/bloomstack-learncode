@@ -68,6 +68,7 @@ describe("Learner auth and dashboard UI SSR smoke tests", () => {
     );
     expect(registerHtml).toContain(idDict.auth.registerTitle);
     expect(registerHtml).toContain(idDict.auth.passwordHint);
+    expect(registerHtml).toContain(idDict.auth.showPassword);
   });
 
   it("renders LessonProgressControls guest prompt cleanly", () => {
@@ -140,8 +141,11 @@ describe("Learner auth and dashboard UI SSR smoke tests", () => {
       }),
     );
     expect(enHtml).toContain(enDict.dashboard.title);
+    expect(enHtml).toContain(enDict.dashboard.chartTitle);
     expect(enHtml).toContain(learner.displayName);
     expect(enHtml).toContain(firstLesson.translation.title);
+    expect(summary.progressTimeline.length).toBeGreaterThanOrEqual(7);
+    expect(summary.progressTimeline.at(-1)?.completedCumulative).toBe(1);
 
     const idDict = getDictionary("id");
     const idHtml = renderToStaticMarkup(

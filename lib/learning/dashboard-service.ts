@@ -59,6 +59,14 @@ export interface SavedSnippetItem {
   lessonSummary: PublishedLessonSummary | null;
 }
 
+export interface ProgressTimelinePoint {
+  dateKey: string;
+  completedCumulative: number;
+  engagedCumulative: number;
+  completedOnDay: number;
+  quizzesPassedCumulative: number;
+}
+
 export interface LearnerDashboardSummary {
   totalPublishedLessons: number;
   completedLessonsCount: number;
@@ -73,6 +81,97 @@ export interface LearnerDashboardSummary {
   journeyItems: LearningJourneyItem[];
   bookmarkedItems: BookmarkedLessonItem[];
   savedSnippets: SavedSnippetItem[];
+  progressTimeline: ProgressTimelinePoint[];
+}
+
+function shiftUtcDays(dayKey: string, deltaDays: number): string {
+  const [year, month, day] = dayKey.split("-").map(Number);
+  const dt = new Date(Date.UTC(year ?? 2026, (month ?? 1) - 1, day ?? 1));
+  dt.setUTCDate(dt.getUTCDate() + deltaDays);
+  return dt.toISOString().slice(0, 10);
+}
+
+function buildProgressTimeline(input: {
+  validLessonIds: Set<string>;
+  progressRecords: readonly UserLessonProgressRecord[];
+  quizAttempts: readonly UserQuizAttemptRecord[];
+  now?: Date;
+}): ProgressTimelinePoint[] {
+  const todayKey = (input.now ?? new Date()).toISOString().slice(0, 10);
+  const completedDeltaByDay = new Map<string, number>();
+  const engagedDeltaByDay = new Map<string, number>();
+  const quizPassedDeltaByDay = new Map<string, number>();
+  const eventDays: string[] = [];
+
+  for (const rec of input.progressRecords) {
+    if (!input.validLessonIds.has(rec.lessonId)) continue;
+    const visitedDay = rec.lastVisitedAt.slice(0, 10);
+    const completedDay =
+      rec.status === "completed" && rec.completedAt
+        ? rec.completedAt.slice(0, 10)
+        : null;
+    const engagedDay =
+      completedDay && completedDay < visitedDay ? completedDay : visitedDay;
+
+    engagedDeltaByDay.set(engagedDay, (engagedDeltaByDay.get(engagedDay) ?? 0) + 1);
+    eventDays.push(engagedDay);
+
+    if (completedDay) {
+      completedDeltaByDay.set(
+        completedDay,
+        (completedDeltaByDay.get(completedDay) ?? 0) + 1,
+      );
+      eventDays.push(completedDay);
+    }
+  }
+
+  for (const attempt of input.quizAttempts) {
+    if (!input.validLessonIds.has(attempt.lessonId) || !attempt.passed) continue;
+    const day = attempt.completedAt.slice(0, 10);
+    quizPassedDeltaByDay.set(day, (quizPassedDeltaByDay.get(day) ?? 0) + 1);
+    eventDays.push(day);
+  }
+
+  eventDays.sort();
+  const defaultStart = shiftUtcDays(todayKey, -6);
+  const maxHistoryStart = shiftUtcDays(todayKey, -29);
+  const earliestEvent = eventDays[0];
+  const windowStart = !earliestEvent
+    ? defaultStart
+    : earliestEvent < maxHistoryStart
+      ? maxHistoryStart
+      : earliestEvent < defaultStart
+        ? earliestEvent
+        : defaultStart;
+
+  const cursorStart =
+    earliestEvent && earliestEvent < windowStart ? earliestEvent : windowStart;
+
+  const points: ProgressTimelinePoint[] = [];
+  let completedCumulative = 0;
+  let engagedCumulative = 0;
+  let quizzesPassedCumulative = 0;
+
+  let cursor = cursorStart;
+  while (cursor <= todayKey) {
+    const completedOnDay = completedDeltaByDay.get(cursor) ?? 0;
+    completedCumulative += completedOnDay;
+    engagedCumulative += engagedDeltaByDay.get(cursor) ?? 0;
+    quizzesPassedCumulative += quizPassedDeltaByDay.get(cursor) ?? 0;
+
+    if (cursor >= windowStart) {
+      points.push({
+        dateKey: cursor,
+        completedCumulative,
+        engagedCumulative,
+        completedOnDay,
+        quizzesPassedCumulative,
+      });
+    }
+    cursor = shiftUtcDays(cursor, 1);
+  }
+
+  return points;
 }
 
 export function buildDashboardSummary(input: {
@@ -246,6 +345,12 @@ export function buildDashboardSummary(input: {
         : null,
     }));
 
+  const progressTimeline = buildProgressTimeline({
+    validLessonIds: new Set(summaryByLessonId.keys()),
+    progressRecords: input.progressRecords,
+    quizAttempts: input.quizAttempts ?? [],
+  });
+
   return {
     totalPublishedLessons,
     completedLessonsCount,
@@ -260,6 +365,7 @@ export function buildDashboardSummary(input: {
     journeyItems,
     bookmarkedItems,
     savedSnippets,
+    progressTimeline,
   };
 }
 

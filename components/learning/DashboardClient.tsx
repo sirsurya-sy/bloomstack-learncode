@@ -17,6 +17,7 @@ import type { AuthUser } from "@/lib/auth/types";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
+import { hasPermission } from "@/lib/permissions/rbac";
 import type {
   BookmarkedLessonItem,
   LearnerDashboardSummary,
@@ -164,14 +165,25 @@ export function DashboardClient({
             </p>
           </div>
 
-          <M3Button
-            variant="outlined"
-            leadingIcon="logout"
-            disabled={signingOut}
-            onClick={() => void handleSignOut()}
-          >
-            {dictionary.auth.signOut}
-          </M3Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {hasPermission(user.role, "content:read_drafts") ? (
+              <M3Button
+                variant="tonal"
+                leadingIcon="admin_panel_settings"
+                href={localePath(locale, "/admin")}
+              >
+                {dictionary.admin.navPanelLabel}
+              </M3Button>
+            ) : null}
+            <M3Button
+              variant="outlined"
+              leadingIcon="logout"
+              disabled={signingOut}
+              onClick={() => void handleSignOut()}
+            >
+              {dictionary.auth.signOut}
+            </M3Button>
+          </div>
         </header>
       </ScrollReveal>
 

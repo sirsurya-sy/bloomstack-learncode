@@ -9,6 +9,7 @@ import { NavigationProgressBar } from "@/components/transitions/NavigationProgre
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locales";
 import { localePath } from "@/lib/i18n/routing";
+import { hasPermission } from "@/lib/permissions/rbac";
 
 import { AccountNavControl } from "./AccountNavControl";
 import {
@@ -100,6 +101,17 @@ function PublicShellInner({
             href: dashboardHref,
             active: pathname.startsWith(dashboardHref),
           },
+          ...(hasPermission(user.role, "content:read_drafts")
+            ? [
+                {
+                  id: "admin",
+                  label: dictionary.admin.navPanelLabel,
+                  icon: "admin_panel_settings",
+                  href: localePath(locale, "/admin"),
+                  active: false,
+                },
+              ]
+            : []),
         ]
       : []),
   ];
@@ -110,6 +122,7 @@ function PublicShellInner({
         locale={locale}
         signInLabel={dictionary.auth.signInLink}
         dashboardLabel={dictionary.auth.accountLink}
+        adminPanelLabel={dictionary.admin.navPanelLabel}
       />
       <Suspense fallback={null}>
         <LocaleSwitcher

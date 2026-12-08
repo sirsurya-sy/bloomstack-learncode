@@ -167,7 +167,20 @@ describe("Learner auth and dashboard UI SSR smoke tests", () => {
     );
     expect(idHtml).toContain(idDict.dashboard.title);
     expect(idHtml).toContain(idDict.dashboard.quizMasteryLabel ?? "");
+    expect(idHtml).not.toContain('href="/id/admin"');
     expect(summary.progressTimeline.at(-1)?.engagedOnDay).toBeTypeOf("number");
+
+    const superAdmin = localDevPersonas.find((p) => p.role === "super_admin")!;
+    const adminDashboardHtml = renderToStaticMarkup(
+      createElement(DashboardClient, {
+        user: superAdmin,
+        locale: "id",
+        dictionary: idDict,
+        summary,
+      }),
+    );
+    expect(adminDashboardHtml).toContain('href="/id/admin"');
+    expect(adminDashboardHtml).toContain(idDict.admin.navPanelLabel);
   });
 
   it("renders M3 Expressive loading indicators, wavy progress, circular ring, and launch intro", () => {

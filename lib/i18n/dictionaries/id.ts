@@ -216,6 +216,8 @@ export const idDictionary: Dictionary = {
     backToLessons: "Lihat materi",
     genericError:
       "Permintaan belum dapat diproses. Periksa data kamu lalu coba lagi.",
+    adminPortalRequiredError:
+      "Akun admin dan super admin harus masuk melalui halaman login admin.",
     registerSuccessFallback:
       "Akun berhasil dibuat. Kamu dapat langsung melanjutkan belajar.",
     showPassword: "Tampilkan kata sandi",
@@ -341,6 +343,7 @@ export const idDictionary: Dictionary = {
     navPaths: "Jalur Belajar",
     navAudit: "Log Audit",
     navPublicSite: "Situs Publik",
+    navPanelLabel: "Panel Admin",
     signOut: "Keluar",
     signedInAs: "Masuk sebagai",
     loginTitle: "Masuk Editorial BloomStack",
@@ -352,6 +355,8 @@ export const idDictionary: Dictionary = {
     loginPasswordLabel: "Kata sandi",
     loginSubmit: "Masuk",
     loginRoleLabel: "Pilih peran pengembangan lokal",
+    loginPermissionDeniedError:
+      "Akun ini tidak memiliki izin admin atau editorial.",
     unauthorizedTitle: "Izin editorial tidak mencukupi",
     unauthorizedBody:
       "Akun Anda saat ini tidak memiliki hak akses untuk membuka ruang CMS.",

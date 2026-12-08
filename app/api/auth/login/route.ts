@@ -1,26 +1,56 @@
 import { createServerClient } from "@supabase/ssr";
+import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { getDb } from "@/db";
 import { ensureUserRecord } from "@/db/repositories/learner-repository";
+import { userRoles } from "@/db/schema";
+import {
+  checkLoginPortalAccess,
+  type LoginPortal,
+} from "@/lib/auth/guards";
 import { createLocalDevSessionToken } from "@/lib/auth/local-dev-token";
+import { selectEffectiveRole } from "@/lib/auth/session";
 import { localDevPersonas, SESSION_COOKIE_NAME } from "@/lib/auth/types";
 import { getServerEnv } from "@/lib/env";
 import { logger } from "@/lib/observability/logger";
+import type { Role } from "@/lib/permissions/rbac";
+
+const loginPortalSchema = z.enum(["public", "admin"]).optional();
 
 const loginRequestSchema = z.discriminatedUnion("mode", [
   z.object({
     mode: z.literal("local-dev"),
     role: z.enum(["user", "editor", "reviewer", "admin", "super_admin"]),
+    portal: loginPortalSchema,
   }),
   z.object({
     mode: z.literal("supabase"),
     email: z.email(),
     password: z.string().min(8),
+    portal: loginPortalSchema,
   }),
 ]);
+
+function denyPortalAccessIfNeeded(
+  portal: LoginPortal | undefined,
+  role: Role,
+): NextResponse | null {
+  const portalCheck = checkLoginPortalAccess(portal, role);
+  if (portalCheck.allowed) {
+    return null;
+  }
+  logger.warn("auth.portal_access_denied", {
+    portal: portal ?? null,
+    role,
+  });
+  return NextResponse.json(
+    { error: portalCheck.error, code: portalCheck.code },
+    { status: portalCheck.status },
+  );
+}
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -57,6 +87,9 @@ export async function POST(request: Request) {
     if (!persona) {
       return NextResponse.json({ error: "Unknown role." }, { status: 400 });
     }
+
+    const denied = denyPortalAccessIfNeeded(parsed.data.portal, persona.role);
+    if (denied) return denied;
 
     const token = createLocalDevSessionToken(persona);
     const response = NextResponse.json({ user: persona });
@@ -113,6 +146,18 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ error: "Invalid credentials." }, { status: 401 });
   }
+
+  let effectiveRole: Role = "user";
+  if (env.CONTENT_SOURCE === "postgres" && data.user) {
+    const assignedRows = await getDb()
+      .select({ roleId: userRoles.roleId })
+      .from(userRoles)
+      .where(eq(userRoles.userId, data.user.id));
+    effectiveRole = selectEffectiveRole(assignedRows.map((row) => row.roleId));
+  }
+
+  const denied = denyPortalAccessIfNeeded(parsed.data.portal, effectiveRole);
+  if (denied) return denied;
 
   if (env.CONTENT_SOURCE === "postgres" && data.user?.email) {
     try {

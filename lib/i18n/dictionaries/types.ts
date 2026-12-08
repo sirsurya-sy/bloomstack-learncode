@@ -191,6 +191,7 @@ export interface Dictionary {
     emailConfirmationBody: string;
     backToLessons: string;
     genericError: string;
+    adminPortalRequiredError: string;
     registerSuccessFallback: string;
     showPassword: string;
     hidePassword: string;
@@ -303,6 +304,7 @@ export interface Dictionary {
     navPaths: string;
     navAudit: string;
     navPublicSite: string;
+    navPanelLabel: string;
     signOut: string;
     signedInAs: string;
     loginTitle: string;
@@ -312,6 +314,7 @@ export interface Dictionary {
     loginPasswordLabel: string;
     loginSubmit: string;
     loginRoleLabel: string;
+    loginPermissionDeniedError: string;
     unauthorizedTitle: string;
     unauthorizedBody: string;
     queueTitle: string;

@@ -41,8 +41,8 @@ export function AdminLoginClient({
     try {
       const payload =
         authMode === "local-dev"
-          ? { mode: "local-dev", role: selectedRole }
-          : { mode: "supabase", email, password };
+          ? { mode: "local-dev", role: selectedRole, portal: "admin" }
+          : { mode: "supabase", email: email.trim(), password, portal: "admin" };
 
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -51,8 +51,15 @@ export function AdminLoginClient({
       });
 
       if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { error?: string };
-        setError(data.error ?? dictionary.admin.actionError);
+        const data = (await res.json().catch(() => ({}))) as {
+          error?: string;
+          code?: string;
+        };
+        if (data.code === "ADMIN_PERMISSION_REQUIRED") {
+          setError(dictionary.admin.loginPermissionDeniedError);
+        } else {
+          setError(data.error ?? dictionary.admin.actionError);
+        }
         setSubmitting(false);
         return;
       }

@@ -171,13 +171,21 @@ export async function ensureUserRecord(
       },
     });
 
-  await db
-    .insert(userRoles)
-    .values({
-      userId: actor.userId,
-      roleId: actor.role,
-    })
-    .onConflictDoNothing();
+  const [existingRole] = await db
+    .select({ roleId: userRoles.roleId })
+    .from(userRoles)
+    .where(eq(userRoles.userId, actor.userId))
+    .limit(1);
+
+  if (!existingRole) {
+    await db
+      .insert(userRoles)
+      .values({
+        userId: actor.userId,
+        roleId: actor.role,
+      })
+      .onConflictDoNothing();
+  }
 }
 
 export class PostgresLearnerRepository implements LearnerProgressRepository {

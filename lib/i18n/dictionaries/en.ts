@@ -215,6 +215,8 @@ export const enDictionary: Dictionary = {
     backToLessons: "Browse lessons",
     genericError:
       "We could not complete your request. Please check your details and try again.",
+    adminPortalRequiredError:
+      "Admin and super admin accounts must sign in through the admin login page.",
     registerSuccessFallback: "Account created. You can continue learning now.",
     showPassword: "Show password",
     hidePassword: "Hide password",
@@ -339,6 +341,7 @@ export const enDictionary: Dictionary = {
     navPaths: "Learning Paths",
     navAudit: "Audit Logs",
     navPublicSite: "Public Site",
+    navPanelLabel: "Admin Panel",
     signOut: "Sign out",
     signedInAs: "Signed in as",
     loginTitle: "BloomStack Editorial Sign-In",
@@ -350,6 +353,8 @@ export const enDictionary: Dictionary = {
     loginPasswordLabel: "Password",
     loginSubmit: "Sign in",
     loginRoleLabel: "Select local development role",
+    loginPermissionDeniedError:
+      "This account does not have admin or editorial permissions.",
     unauthorizedTitle: "Insufficient editorial permissions",
     unauthorizedBody:
       "Your current account does not have permission to open the CMS workspace.",

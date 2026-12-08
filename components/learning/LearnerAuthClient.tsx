@@ -86,8 +86,13 @@ export function LearnerAuthClient({
               password,
             }
         : authMode === "local-dev"
-          ? { mode: "local-dev", role: selectedRole }
-          : { mode: "supabase", email: email.trim(), password };
+          ? { mode: "local-dev", role: selectedRole, portal: "public" }
+          : {
+              mode: "supabase",
+              email: email.trim(),
+              password,
+              portal: "public",
+            };
 
       const response = await fetch(endpoint, {
         method: "POST",
@@ -97,11 +102,16 @@ export function LearnerAuthClient({
 
       const data = (await response.json().catch(() => ({}))) as {
         error?: string;
+        code?: string;
         requiresEmailConfirmation?: boolean;
       };
 
       if (!response.ok) {
-        setError(data.error ?? dictionary.auth.genericError);
+        if (data.code === "ADMIN_PORTAL_REQUIRED") {
+          setError(dictionary.auth.adminPortalRequiredError);
+        } else {
+          setError(data.error ?? dictionary.auth.genericError);
+        }
         setSubmitting(false);
         return;
       }

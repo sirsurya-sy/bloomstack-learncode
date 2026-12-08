@@ -6,11 +6,23 @@ import { cache } from "react";
 import { getDb } from "@/db";
 import { userRoles } from "@/db/schema";
 import { getServerEnv } from "@/lib/env";
-import type { Permission } from "@/lib/permissions/rbac";
+import { roles, type Permission, type Role } from "@/lib/permissions/rbac";
 
 import { requirePermissionForUser } from "./guards";
 import { verifyLocalDevSessionToken } from "./local-dev-token";
 import { SESSION_COOKIE_NAME, type AuthUser } from "./types";
+
+/**
+ * Resolves the highest-precedence role from a user's assigned roles, defaulting to "user".
+ */
+export function selectEffectiveRole(assignedRoles: readonly Role[]): Role {
+  if (assignedRoles.length === 0) {
+    return "user";
+  }
+  return assignedRoles.reduce((best, current) =>
+    roles.indexOf(current) > roles.indexOf(best) ? current : best,
+  );
+}
 
 async function resolveSupabaseUser(): Promise<AuthUser | null> {
   const env = getServerEnv();
@@ -45,16 +57,14 @@ async function resolveSupabaseUser(): Promise<AuthUser | null> {
   } = await supabase.auth.getUser();
   if (!user || !user.email) return null;
 
-  let role: "user" | "guest" | "editor" | "reviewer" | "admin" | "super_admin" =
-    "user";
+  let role: Role = "user";
   if (env.CONTENT_SOURCE === "postgres") {
     const db = getDb();
-    const [assigned] = await db
-      .select()
+    const assignedRows = await db
+      .select({ roleId: userRoles.roleId })
       .from(userRoles)
-      .where(eq(userRoles.userId, user.id))
-      .limit(1);
-    role = assigned?.roleId ?? "user";
+      .where(eq(userRoles.userId, user.id));
+    role = selectEffectiveRole(assignedRows.map((row) => row.roleId));
   }
 
   return {

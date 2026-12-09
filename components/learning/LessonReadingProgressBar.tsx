@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useSyncExternalStore } from "react";
 
 import {
   M3CircularProgressRing,
@@ -12,7 +11,6 @@ import { computeLessonReadingPercent } from "@/lib/learning/reading-progress";
 
 import { useLearnerSession } from "./LearnerSessionProvider";
 
-const emptySubscribe = () => () => {};
 const readProgressListeners = new Set<() => void>();
 const memoryReadRatios = new Map<string, number>();
 
@@ -68,11 +66,11 @@ function writeStoredRatio(
 }
 
 /**
- * Fixed Material Design 3 reading progress bar + compact circular ring pinned
- * directly beneath the top header without shifting during scroll. Reading scroll
- * progress advances monotonically (never drops on upward scroll) up to 80% when
- * a lesson has a quiz, reaching 100% only after reading through the material and
- * answering the quiz correctly.
+ * Sticky Material Design 3 reading progress bar + compact circular ring
+ * positioned cleanly beneath the fixed header inside the lesson article.
+ * Reading scroll progress advances monotonically (never drops on upward scroll)
+ * up to 80% when a lesson has a quiz, reaching 100% only after reading through
+ * the material and answering the quiz correctly.
  */
 export function LessonReadingProgressBar({
   targetId,
@@ -89,20 +87,6 @@ export function LessonReadingProgressBar({
   title: string;
   label: string;
 }) {
-  const canPortal = useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false,
-  );
-
-  const slotRef = useRef<HTMLDivElement>(null);
-  const barRef = useRef<HTMLDivElement>(null);
-  const [fixedBox, setFixedBox] = useState<{
-    left: number;
-    width: number;
-    height: number;
-  } | null>(null);
-
   const {
     user,
     progressByLessonId,
@@ -140,50 +124,6 @@ export function LessonReadingProgressBar({
     quizPassed,
     isCompleted,
   });
-
-  useEffect(() => {
-    const slotEl = slotRef.current;
-    if (!slotEl) return;
-
-    const updateBox = () => {
-      const rect = slotEl.getBoundingClientRect();
-      const measuredHeight = barRef.current?.offsetHeight ?? 66;
-      if (rect.width <= 0) return;
-      setFixedBox((prev) => {
-        const nextLeft = Math.round(rect.left);
-        const nextWidth = Math.round(rect.width);
-        const nextHeight = Math.max(60, Math.round(measuredHeight));
-        if (
-          prev &&
-          prev.left === nextLeft &&
-          prev.width === nextWidth &&
-          prev.height === nextHeight
-        ) {
-          return prev;
-        }
-        return { left: nextLeft, width: nextWidth, height: nextHeight };
-      });
-    };
-
-    const rafId = window.requestAnimationFrame(updateBox);
-
-    let observer: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(updateBox);
-      observer.observe(slotEl);
-      observer.observe(document.documentElement);
-      if (barRef.current) {
-        observer.observe(barRef.current);
-      }
-    }
-    window.addEventListener("resize", updateBox, { passive: true });
-
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      observer?.disconnect();
-      window.removeEventListener("resize", updateBox);
-    };
-  }, [canPortal, title]);
 
   useEffect(() => {
     let rafId = 0;
@@ -241,20 +181,10 @@ export function LessonReadingProgressBar({
     };
   }, [persistInStorage, progressKey, quizSectionId, targetId]);
 
-  const barMarkup = (
+  return (
     <div
-      ref={barRef}
       data-testid="lesson-reading-progress"
-      style={
-        fixedBox
-          ? { left: `${fixedBox.left}px`, width: `${fixedBox.width}px` }
-          : undefined
-      }
-      className={`fixed top-[4.5rem] z-20 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/85 bg-[var(--md-sys-color-surface-container)]/95 px-3.5 py-2.5 shadow-sm backdrop-blur-md ${
-        fixedBox
-          ? ""
-          : "left-4 right-4 sm:left-[9rem] sm:right-12 lg:left-[19.5rem] lg:right-14"
-      }`}
+      className="sticky top-[4.5rem] z-20 rounded-2xl border border-[var(--md-sys-color-outline-variant)]/80 bg-[var(--md-sys-color-surface-container)]/95 px-3.5 py-2.5 shadow-xs backdrop-blur-md"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -294,17 +224,5 @@ export function LessonReadingProgressBar({
         </div>
       </div>
     </div>
-  );
-
-  return (
-    <>
-      <div
-        ref={slotRef}
-        aria-hidden="true"
-        style={{ height: `${fixedBox?.height ?? 66}px` }}
-        className="w-full"
-      />
-      {canPortal ? createPortal(barMarkup, document.body) : barMarkup}
-    </>
   );
 }

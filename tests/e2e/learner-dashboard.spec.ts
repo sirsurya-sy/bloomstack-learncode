@@ -46,17 +46,24 @@ test.describe("Learner auth, progress tracking, bookmarks, and dashboard", () =>
     const progressControls = page.getByTestId("lesson-progress-controls");
     await expect(progressControls).toBeVisible();
 
-    // Reading bar stays fixed in viewport during scroll, increases monotonically,
-    // does not drop when scrolling back up, and caps at 80% before quiz is passed
+    // Reading bar starts below breadcrumbs without overlapping them, sticks beneath
+    // the header while scrolling, increases monotonically, does not drop on scroll up,
+    // and caps at 80% before quiz is passed
     const progressBar = page.getByTestId("lesson-reading-progress");
+    const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" }).first();
     const initialBarBox = await progressBar.boundingBox();
+    const breadcrumbBox = await breadcrumb.boundingBox();
     expect(initialBarBox).not.toBeNull();
+    expect(breadcrumbBox).not.toBeNull();
+    expect(initialBarBox!.y).toBeGreaterThanOrEqual(
+      breadcrumbBox!.y + breadcrumbBox!.height - 1,
+    );
     const markCompleteBtn = progressControls.getByRole("button", {
       name: "Mark as completed",
     });
     await expect(markCompleteBtn).toHaveAttribute("disabled", "");
 
-    // Scroll down partway and confirm progress increases while bar top stays fixed
+    // Scroll down partway and confirm progress increases while bar sticks under header
     await page.evaluate(() => window.scrollTo(0, 600));
     await expect
       .poll(async () => {
@@ -75,7 +82,8 @@ test.describe("Learner auth, progress tracking, bookmarks, and dashboard", () =>
     expect(midPercent).toBeLessThanOrEqual(80);
     const scrolledBarBox = await progressBar.boundingBox();
     expect(scrolledBarBox).not.toBeNull();
-    expect(Math.abs(scrolledBarBox!.y - initialBarBox!.y)).toBeLessThanOrEqual(2);
+    expect(scrolledBarBox!.y).toBeGreaterThanOrEqual(64);
+    expect(scrolledBarBox!.y).toBeLessThanOrEqual(84);
 
     // Scroll back up: monotonic reading progress must NOT decrease
     await page.evaluate(() => window.scrollTo(0, 0));

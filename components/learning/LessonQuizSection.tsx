@@ -74,6 +74,7 @@ export function LessonQuizSection({
     snapshotReady,
     quizByLessonId,
     setLessonQuizLocal,
+    setGuestQuizPassedLocal,
   } = useLearnerSession();
 
   const cachedAttempt = quizByLessonId[lessonId] ?? null;
@@ -154,7 +155,12 @@ export function LessonQuizSection({
     setValidationError(null);
 
     if (!user) {
-      setLocalGraded(gradeLocallyForGuest(quiz, activeAnswers));
+      const guestGraded = gradeLocallyForGuest(quiz, activeAnswers);
+      setLocalGraded(guestGraded);
+      setGuestQuizPassedLocal(
+        lessonId,
+        guestGraded.passed && guestGraded.score >= guestGraded.totalQuestions,
+      );
       return;
     }
 
@@ -211,7 +217,11 @@ export function LessonQuizSection({
   );
 
   return (
-    <section aria-labelledby="lesson-quiz-heading" data-testid="lesson-quiz-section">
+    <section
+      id="lesson-quiz-section"
+      aria-labelledby="lesson-quiz-heading"
+      data-testid="lesson-quiz-section"
+    >
       <M3Card variant="outlined" className="space-y-5 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">

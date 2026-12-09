@@ -58,6 +58,7 @@ function M3DrawerList({
             <Link
               href={item.href}
               aria-current={item.active ? "page" : undefined}
+              data-active={item.active ? "true" : undefined}
               onClick={onNavigate}
               className={`flex h-12 items-center gap-3 rounded-full px-4 text-sm font-medium ${
                 item.active
@@ -102,6 +103,7 @@ function DefinedM3DrawerList({
           type="link"
           href={item.href}
           aria-current={item.active ? "page" : undefined}
+          data-active={item.active ? "true" : undefined}
           onMouseEnter={() => {
             if (isInternalHref(item.href)) router.prefetch(item.href);
           }}

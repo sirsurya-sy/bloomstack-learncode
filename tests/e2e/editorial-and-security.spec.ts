@@ -48,6 +48,26 @@ test.describe("Admin security guardrails and end-to-end editorial lifecycle", ()
     await expect(
       page.getByRole("heading", { name: "Editorial & Translation Queue" }),
     ).toBeVisible();
+
+    // Navigate from Public Site -> Admin Panel via shortcut and verify sidebar navigation marks
+    await page.goto("/en");
+    await page.getByTestId("header-admin-link").click();
+    await page.waitForURL("**/en/admin");
+    await expect(
+      page.getByRole("heading", { name: "Editorial & Translation Queue" }),
+    ).toBeVisible();
+    const queueActive = page.locator('aside [data-active="true"]');
+    await expect(queueActive).toHaveCount(1);
+    await expect(queueActive.first()).toContainText("Editorial Queue");
+
+    await page.locator("aside").getByText("New Lesson").click();
+    await page.waitForURL("**/en/admin/lessons/new");
+    await expect(
+      page.getByRole("heading", { name: "Create Lesson Draft" }),
+    ).toBeVisible();
+    const newLessonActive = page.locator('aside [data-active="true"]');
+    await expect(newLessonActive).toHaveCount(1);
+    await expect(newLessonActive.first()).toContainText("New Lesson");
   });
 
   test("completes full draft -> review -> changes -> resubmit -> publish -> public search -> archive -> hidden + audit flow", async ({
@@ -58,13 +78,17 @@ test.describe("Admin security guardrails and end-to-end editorial lifecycle", ()
     const initialTitle = `E2E Meter Element ${suffix}`;
     const updatedTitle = `E2E Accessible Meter ${suffix}`;
 
-    // 1. Editor creates a new lesson draft
+    // 1. Editor creates a new lesson draft and verifies ONLY "New Lesson" nav item is marked active
     await signInAsPersona(page, "editor");
     await page.goto("/en/admin/lessons/new");
     await page
       .locator("md-outlined-text-field")
       .first()
       .waitFor({ state: "visible" });
+
+    const activeNavItemsOnNew = page.locator('aside [data-active="true"]');
+    await expect(activeNavItemsOnNew).toHaveCount(1);
+    await expect(activeNavItemsOnNew.first()).toContainText("New Lesson");
 
     await fillM3Field(page, "URL Slug", slug);
     await fillM3Field(page, "Title", initialTitle);
@@ -94,6 +118,10 @@ test.describe("Admin security guardrails and end-to-end editorial lifecycle", ()
     await expect(
       page.getByRole("heading", { name: new RegExp(slug) }),
     ).toBeVisible();
+
+    const activeNavItemsOnEdit = page.locator('aside [data-active="true"]');
+    await expect(activeNavItemsOnEdit).toHaveCount(1);
+    await expect(activeNavItemsOnEdit.first()).toContainText("Editorial Queue");
 
     // Editor submits draft for review
     await page.getByRole("button", { name: "Submit for Review" }).click();

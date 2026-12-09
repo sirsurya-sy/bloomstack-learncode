@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { M3Card } from "@/components/m3";
 import { getContentRepository } from "@/db/repositories";
-import { requireServerPermission } from "@/lib/auth/session";
+import { requireAdminPageAccess } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale } from "@/lib/i18n/locales";
 
@@ -18,7 +18,8 @@ export default async function AdminAuditPage({
     notFound();
   }
 
-  const user = await requireServerPermission("audit:read");
+  const user = await requireAdminPageAccess(locale, "audit:read");
+  if (!user) return null;
   const dictionary = getDictionary(locale);
   const logs = await getContentRepository().listAuditLogs(user.role);
 

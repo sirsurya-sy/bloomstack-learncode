@@ -12,6 +12,7 @@ import { useLearnerSession } from "./LearnerSessionProvider";
 export interface LessonProgressControlsProps {
   lessonId: string;
   locale: Locale;
+  hasQuiz?: boolean;
   loginHref: string;
   dashboardHref: string;
   labels: Dictionary["lesson"];
@@ -22,6 +23,7 @@ export interface LessonProgressControlsProps {
 export function LessonProgressControls({
   lessonId,
   locale,
+  hasQuiz = false,
   loginHref,
   dashboardHref,
   labels,
@@ -34,6 +36,7 @@ export function LessonProgressControls({
     snapshotReady,
     progressByLessonId,
     bookmarkedByLessonId,
+    quizByLessonId,
     setLessonProgressLocal,
     setLessonBookmarkLocal,
     markLessonVisitedOnce,
@@ -46,6 +49,13 @@ export function LessonProgressControls({
   const status = progressByLessonId[lessonId] ?? "not_started";
   const bookmarked = Boolean(bookmarkedByLessonId[lessonId]);
   const loadedState = snapshotReady && Boolean(user);
+  const quizAttempt = quizByLessonId[lessonId];
+  const quizPassedAll = Boolean(
+    quizAttempt?.passed && quizAttempt.score >= quizAttempt.totalQuestions,
+  );
+  const requiresQuizFirst = Boolean(
+    hasQuiz && !quizPassedAll && status !== "completed",
+  );
 
   useEffect(() => {
     if (sessionLoading || !snapshotReady || !user) {
@@ -56,9 +66,16 @@ export function LessonProgressControls({
 
   async function handleToggleComplete() {
     if (!user || pendingProgress) return;
+    const nextAction = status === "completed" ? "reset" : "complete";
+    if (nextAction === "complete" && hasQuiz && !quizPassedAll) {
+      setSnackbarMessage(
+        labels.quizRequiredToComplete ?? labels.progressLoadError,
+      );
+      return;
+    }
+
     setPendingProgress(true);
     const previousStatus = status;
-    const nextAction = status === "completed" ? "reset" : "complete";
     const optimisticStatus =
       nextAction === "complete" ? "completed" : "in_progress";
 
@@ -161,58 +178,74 @@ export function LessonProgressControls({
   return (
     <div
       data-testid="lesson-progress-controls"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3"
+      className="space-y-2.5 rounded-2xl border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] px-4 py-3"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        {loadedState ? (
-          <span
-            data-testid="lesson-status-badge"
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-              status === "completed"
-                ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
-                : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
-            }`}
-          >
-            <M3Icon
-              name={status === "completed" ? "check_circle" : "history"}
-              className="text-[15px]"
-            />
-            <span>
-              {status === "completed"
-                ? labels.completedBadge
-                : labels.inProgressBadge}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {loadedState ? (
+            <span
+              data-testid="lesson-status-badge"
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                status === "completed"
+                  ? "bg-[var(--md-sys-color-secondary-container)] text-[var(--md-sys-color-on-secondary-container)]"
+                  : "bg-[var(--md-sys-color-surface-container-high)] text-[var(--md-sys-color-on-surface-variant)]"
+              }`}
+            >
+              <M3Icon
+                name={status === "completed" ? "check_circle" : "history"}
+                className="text-[15px]"
+              />
+              <span>
+                {status === "completed"
+                  ? labels.completedBadge
+                  : labels.inProgressBadge}
+              </span>
             </span>
-          </span>
-        ) : null}
+          ) : null}
 
-        <Link
-          href={dashboardHref}
-          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-[var(--md-sys-color-primary)] no-underline hover:underline"
-        >
-          <M3Icon name="fact_check" className="text-[15px]" />
-          <span>{dashboardLabel}</span>
-        </Link>
+          <Link
+            href={dashboardHref}
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-[var(--md-sys-color-primary)] no-underline hover:underline"
+          >
+            <M3Icon name="fact_check" className="text-[15px]" />
+            <span>{dashboardLabel}</span>
+          </Link>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <M3Button
+            variant={status === "completed" ? "outlined" : "filled"}
+            leadingIcon={status === "completed" ? "restart_alt" : "task_alt"}
+            disabled={pendingProgress || requiresQuizFirst}
+            onClick={() => void handleToggleComplete()}
+          >
+            {status === "completed" ? labels.undoCompleted : labels.markCompleted}
+          </M3Button>
+
+          <M3Button
+            variant={bookmarked ? "tonal" : "outlined"}
+            leadingIcon={bookmarked ? "check" : "save"}
+            disabled={pendingBookmark}
+            onClick={() => void handleToggleBookmark()}
+          >
+            {bookmarked ? labels.savedBookmark : labels.saveBookmark}
+          </M3Button>
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <M3Button
-          variant={status === "completed" ? "outlined" : "filled"}
-          leadingIcon={status === "completed" ? "restart_alt" : "task_alt"}
-          disabled={pendingProgress}
-          onClick={() => void handleToggleComplete()}
-        >
-          {status === "completed" ? labels.undoCompleted : labels.markCompleted}
-        </M3Button>
-
-        <M3Button
-          variant={bookmarked ? "tonal" : "outlined"}
-          leadingIcon={bookmarked ? "check" : "save"}
-          disabled={pendingBookmark}
-          onClick={() => void handleToggleBookmark()}
-        >
-          {bookmarked ? labels.savedBookmark : labels.saveBookmark}
-        </M3Button>
-      </div>
+      {requiresQuizFirst && labels.quizRequiredToComplete ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--md-sys-color-outline-variant)]/60 pt-2 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+          <span>{labels.quizRequiredToComplete}</span>
+          {labels.goToQuizCta ? (
+            <a
+              href="#lesson-quiz-section"
+              className="font-semibold text-[var(--md-sys-color-primary)] no-underline hover:underline"
+            >
+              {labels.goToQuizCta}
+            </a>
+          ) : null}
+        </div>
+      ) : null}
 
       <M3Snackbar
         open={Boolean(snackbarMessage)}

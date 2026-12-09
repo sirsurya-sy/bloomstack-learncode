@@ -1,5 +1,8 @@
 import type { MouseEvent } from "react";
 
+import type { Locale } from "@/lib/i18n/locales";
+import { localePath } from "@/lib/i18n/routing";
+
 /**
  * Returns true when an href targets an internal App Router route rather than
  * an external origin, custom protocol, or same-page hash anchor.
@@ -27,4 +30,55 @@ export function shouldHandleClientNavigation(
     return false;
   }
   return true;
+}
+
+export function normalizePathname(pathname: string): string {
+  const withoutQuery = pathname.split(/[?#]/)[0] ?? "/";
+  const trimmed = withoutQuery.replace(/\/+$/, "");
+  return trimmed === "" ? "/" : trimmed;
+}
+
+export function isRouteActive(pathname: string, href: string): boolean {
+  const current = normalizePathname(pathname);
+  const target = normalizePathname(href);
+  return current === target || current.startsWith(`${target}/`);
+}
+
+export interface AdminNavActiveState {
+  queue: boolean;
+  newLesson: boolean;
+  paths: boolean;
+  audit: boolean;
+}
+
+/**
+ * Resolves exact sidebar active marks for Admin CMS routes so `/admin/lessons/new`
+ * highlights only "New Lesson" while `/admin` and `/admin/lessons/[id]` highlight
+ * "Editorial Queue".
+ */
+export function getAdminNavActiveState(
+  pathname: string,
+  locale: Locale,
+): AdminNavActiveState {
+  const current = normalizePathname(pathname);
+  const queueHref = normalizePathname(localePath(locale, "/admin"));
+  const newLessonHref = normalizePathname(
+    localePath(locale, "/admin/lessons/new"),
+  );
+  const pathsHref = normalizePathname(localePath(locale, "/admin/paths"));
+  const auditHref = normalizePathname(localePath(locale, "/admin/audit"));
+
+  const newLesson = isRouteActive(current, newLessonHref);
+  const paths = isRouteActive(current, pathsHref);
+  const audit = isRouteActive(current, auditHref);
+  const queue =
+    current === queueHref ||
+    (current.startsWith(`${queueHref}/lessons/`) && !newLesson);
+
+  return {
+    queue,
+    newLesson,
+    paths,
+    audit,
+  };
 }

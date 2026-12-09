@@ -200,6 +200,52 @@ describe("Learner progress repository and dashboard aggregation", () => {
     expect(summary.bookmarkedItems).toHaveLength(1);
     expect(summary.pathProgress[0]?.completedSteps).toBeGreaterThanOrEqual(1);
     expect(summary.pathProgress[0]?.nextStep?.lesson.id).toBe(secondStep!.lesson.id);
+
+    // Timeline tracks 30+ days for horizontal scrolling and drops daily counts
+    // back to 0 on days when no learning activity occurred
+    expect(summary.progressTimeline.length).toBeGreaterThanOrEqual(30);
+    const yesterdayISO = new Date(Date.now() - 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    const threeDaysAgoISO = new Date(Date.now() - 3 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    const syntheticSummary = buildDashboardSummary({
+      technologies,
+      publishedLessons,
+      publishedPaths,
+      progressRecords: [
+        {
+          id: "p1",
+          userId: "u-hist",
+          lessonId: firstStep!.lesson.id,
+          status: "completed",
+          lastLocale: "en",
+          lastVisitedAt: `${threeDaysAgoISO}T10:00:00.000Z`,
+          completedAt: `${threeDaysAgoISO}T10:15:00.000Z`,
+        },
+        {
+          id: "p2",
+          userId: "u-hist",
+          lessonId: secondStep!.lesson.id,
+          status: "in_progress",
+          lastLocale: "en",
+          lastVisitedAt: `${threeDaysAgoISO}T11:00:00.000Z`,
+          completedAt: null,
+        },
+      ],
+      bookmarkRecords: [],
+    });
+    const activePoint = syntheticSummary.progressTimeline.find(
+      (pt) => pt.dateKey === threeDaysAgoISO,
+    );
+    const inactiveNextDay = syntheticSummary.progressTimeline.find(
+      (pt) => pt.dateKey === yesterdayISO,
+    );
+    expect(activePoint?.completedOnDay).toBe(1);
+    expect(activePoint?.engagedOnDay).toBe(2);
+    expect(inactiveNextDay?.completedOnDay).toBe(0);
+    expect(inactiveNextDay?.engagedOnDay).toBe(0);
   });
 });
 

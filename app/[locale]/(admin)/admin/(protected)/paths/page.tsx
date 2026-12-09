@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { AdminPathsClient } from "@/components/admin/AdminPathsClient";
 import { getContentRepository } from "@/db/repositories";
-import { requireServerPermission } from "@/lib/auth/session";
+import { requireAdminPageAccess } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale } from "@/lib/i18n/locales";
 
@@ -18,7 +18,8 @@ export default async function AdminPathsPage({
     notFound();
   }
 
-  const user = await requireServerPermission("content:read_drafts");
+  const user = await requireAdminPageAccess(locale, "content:read_drafts");
+  if (!user) return null;
   const dictionary = getDictionary(locale);
   const workspace = await getContentRepository().listAdminWorkspaceData(
     user.role,

@@ -1,12 +1,20 @@
 import { createServerClient } from "@supabase/ssr";
 import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { getDb } from "@/db";
 import { userRoles } from "@/db/schema";
 import { getServerEnv } from "@/lib/env";
-import { roles, type Permission, type Role } from "@/lib/permissions/rbac";
+import type { Locale } from "@/lib/i18n/locales";
+import { localePath } from "@/lib/i18n/routing";
+import {
+  hasPermission,
+  roles,
+  type Permission,
+  type Role,
+} from "@/lib/permissions/rbac";
 
 import { requirePermissionForUser } from "./guards";
 import { verifyLocalDevSessionToken } from "./local-dev-token";
@@ -99,4 +107,24 @@ export async function requireServerPermission(
 ): Promise<AuthUser> {
   const user = await getSessionUser();
   return requirePermissionForUser(user, permission);
+}
+
+/**
+ * Page-safe Admin CMS guard compatible with concurrent layout + loading.tsx
+ * streaming: redirects unauthenticated visitors to `/[locale]/admin/login` and
+ * returns `null` for authenticated users without the required permission so the
+ * protected layout renders its unauthorized state cleanly without throwing.
+ */
+export async function requireAdminPageAccess(
+  locale: Locale,
+  permission: Permission,
+): Promise<AuthUser | null> {
+  const user = await getSessionUser();
+  if (!user) {
+    redirect(localePath(locale, "/admin/login"));
+  }
+  if (!hasPermission(user.role, permission)) {
+    return null;
+  }
+  return user;
 }

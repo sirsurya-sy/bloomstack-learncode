@@ -121,6 +121,9 @@ export const enDictionary: Dictionary = {
     signInToTrackBody:
       "Sign in to track completed lessons, bookmark guides, and view your learning journey.",
     signInToTrackCta: "Sign in to track",
+    quizRequiredToComplete:
+      "Read the material and answer all quiz questions below correctly to reach 100% completion.",
+    goToQuizCta: "Go to quiz",
   },
   paths: {
     title: "Learning Paths",
@@ -270,15 +273,19 @@ export const enDictionary: Dictionary = {
     quizScorePrefix: "Quiz",
     chartTitle: "Continuous learning progress",
     chartSubtitle:
-      "Cumulative lessons completed, started, and quizzes passed over time.",
+      "Daily lessons completed, started, and quizzes passed — drag or scroll horizontally for history.",
     chartCompletedSeries: "Completed lessons",
     chartEngagedSeries: "Lessons started",
     chartQuizzesSeries: "Quizzes passed",
     chartEmptyHint:
-      "Complete or revisit lessons to build your continuous learning curve.",
+      "Complete or revisit lessons to build your daily learning activity curve.",
     quizMasteryLabel: "Quiz mastery",
     chartTooltipDeltaLabel: "on this day",
-    chartTooltipHint: "Hover or focus a point to inspect daily progress.",
+    chartTooltipHint:
+      "Hover, focus, or drag left/right to inspect daily learning history.",
+    chartScrollLeftLabel: "Scroll chart earlier",
+    chartScrollRightLabel: "Scroll chart newer",
+    chartCumulativeTotalLabel: "Total",
   },
   loading: {
     launchStatus: "Preparing workspace...",

@@ -46,8 +46,70 @@ test.describe("Learner auth, progress tracking, bookmarks, and dashboard", () =>
     const progressControls = page.getByTestId("lesson-progress-controls");
     await expect(progressControls).toBeVisible();
 
+    // Reading bar stays fixed in viewport during scroll, increases monotonically,
+    // does not drop when scrolling back up, and caps at 80% before quiz is passed
+    const progressBar = page.getByTestId("lesson-reading-progress");
+    const initialBarBox = await progressBar.boundingBox();
+    expect(initialBarBox).not.toBeNull();
+    const markCompleteBtn = progressControls.getByRole("button", {
+      name: "Mark as completed",
+    });
+    await expect(markCompleteBtn).toHaveAttribute("disabled", "");
+
+    // Scroll down partway and confirm progress increases while bar top stays fixed
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect
+      .poll(async () => {
+        const text = await page
+          .getByTestId("lesson-reading-progress-percent")
+          .textContent();
+        return Number.parseInt(text ?? "0", 10);
+      })
+      .toBeGreaterThan(0);
+    const midPercent = Number.parseInt(
+      (await page
+        .getByTestId("lesson-reading-progress-percent")
+        .textContent()) ?? "0",
+      10,
+    );
+    expect(midPercent).toBeLessThanOrEqual(80);
+    const scrolledBarBox = await progressBar.boundingBox();
+    expect(scrolledBarBox).not.toBeNull();
+    expect(Math.abs(scrolledBarBox!.y - initialBarBox!.y)).toBeLessThanOrEqual(2);
+
+    // Scroll back up: monotonic reading progress must NOT decrease
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(150);
+    const afterScrollUpPercent = Number.parseInt(
+      (await page
+        .getByTestId("lesson-reading-progress-percent")
+        .textContent()) ?? "0",
+      10,
+    );
+    expect(afterScrollUpPercent).toBeGreaterThanOrEqual(midPercent);
+
+    // Scroll to the quiz section at the bottom: still capped at 80% until quiz passed
+    const quizSection = page.getByTestId("lesson-quiz-section");
+    await quizSection.scrollIntoViewIfNeeded();
+    await expect(
+      page.getByTestId("lesson-reading-progress-percent"),
+    ).toHaveText("80%");
+
+    // Answer quiz correctly -> progress bar reaches 100% and Mark as completed enables
+    const quizOptions = quizSection.locator('[role="radiogroup"]');
+    await quizSection.getByLabel("Exactly one visible <main>").check();
+    await quizSection.getByLabel("<nav>").check();
+    expect(await quizOptions.count()).toBe(2);
+    await quizSection.getByRole("button", { name: "Submit quiz" }).click();
+    await expect(page.getByTestId("lesson-quiz-result-badge")).toContainText(
+      "Passed",
+    );
+    await expect(
+      page.getByTestId("lesson-reading-progress-percent"),
+    ).toHaveText("100%");
+
     // Mark completed and bookmark
-    await progressControls.getByRole("button", { name: "Mark as completed" }).click();
+    await markCompleteBtn.click();
     await expect(page.getByTestId("lesson-status-badge")).toHaveText(/Completed/i);
     await expect(page.getByTestId("lesson-reading-progress-percent")).toHaveText(
       "100%",
@@ -218,8 +280,14 @@ test.describe("Learner auth, progress tracking, bookmarks, and dashboard", () =>
       page.getByRole("img", { name: /Continuous learning progress/i }),
     ).toBeVisible();
 
-    // Hovering a data point on the progress line chart opens the interactive M3 tooltip
-    const lastChartPoint = page.getByTestId("dashboard-chart-point-6");
+    // Hovering today's data point on the horizontally scrollable progress line chart
+    // opens the interactive M3 tooltip and supports left/right history scrolling
+    const chartScroll = page.getByTestId("dashboard-chart-scroll");
+    await expect(chartScroll).toBeVisible();
+    const initialScrollLeft = await chartScroll.evaluate((el) => el.scrollLeft);
+    expect(initialScrollLeft).toBeGreaterThan(0);
+
+    const lastChartPoint = page.locator('[data-last-point="true"]');
     await lastChartPoint.hover();
     await expect(page.getByTestId("dashboard-chart-tooltip")).toBeVisible();
     await expect(page.getByTestId("dashboard-chart-tooltip")).toContainText(
@@ -228,6 +296,11 @@ test.describe("Learner auth, progress tracking, bookmarks, and dashboard", () =>
     await expect(page.getByTestId("dashboard-chart-tooltip")).toContainText(
       "+1 on this day",
     );
+
+    await page.getByTestId("dashboard-chart-scroll-left").click();
+    await expect
+      .poll(async () => chartScroll.evaluate((el) => el.scrollLeft))
+      .toBeLessThan(initialScrollLeft);
 
     const dashboardMotionCount = await page.evaluate(
       () =>

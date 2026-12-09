@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import { M3AppShell, type M3NavItem } from "@/components/m3";
+import { isRouteActive, normalizePathname } from "@/components/m3/navigation";
 import { AppLaunchIntro } from "@/components/transitions/AppLaunchIntro";
 import { NavigationProgressBar } from "@/components/transitions/NavigationProgressBar";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -56,41 +57,43 @@ function PublicShellInner({
   const playgroundHref = localePath(locale, "/playground");
   const dashboardHref = localePath(locale, "/dashboard");
 
+  const normalizedPathname = normalizePathname(pathname);
+
   const navItems: readonly M3NavItem[] = [
     {
       id: "home",
       label: dictionary.nav.home,
       icon: "home",
       href: homeHref,
-      active: pathname === homeHref || pathname === `${homeHref}/`,
+      active: normalizedPathname === normalizePathname(homeHref),
     },
     {
       id: "learn",
       label: dictionary.nav.learn,
       icon: "menu_book",
       href: learnHref,
-      active: pathname.startsWith(learnHref),
+      active: isRouteActive(normalizedPathname, learnHref),
     },
     {
       id: "paths",
       label: dictionary.nav.paths,
       icon: "route",
       href: pathsHref,
-      active: pathname.startsWith(pathsHref),
+      active: isRouteActive(normalizedPathname, pathsHref),
     },
     {
       id: "search",
       label: dictionary.nav.search,
       icon: "search",
       href: searchHref,
-      active: pathname.startsWith(searchHref),
+      active: isRouteActive(normalizedPathname, searchHref),
     },
     {
       id: "playground",
       label: dictionary.nav.playground,
       icon: "code",
       href: playgroundHref,
-      active: pathname.startsWith(playgroundHref),
+      active: isRouteActive(normalizedPathname, playgroundHref),
     },
     ...(user
       ? [
@@ -99,7 +102,7 @@ function PublicShellInner({
             label: dictionary.dashboard.navLabel,
             icon: "fact_check",
             href: dashboardHref,
-            active: pathname.startsWith(dashboardHref),
+            active: isRouteActive(normalizedPathname, dashboardHref),
           },
           ...(hasPermission(user.role, "content:read_drafts")
             ? [

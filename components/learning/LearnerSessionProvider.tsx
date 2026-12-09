@@ -30,10 +30,12 @@ export interface LearnerSessionContextValue {
   progressByLessonId: Record<string, LessonProgressStatus>;
   bookmarkedByLessonId: Record<string, boolean>;
   quizByLessonId: Record<string, UserQuizAttemptRecord>;
+  guestQuizPassedByLessonId: Record<string, boolean>;
   refreshSession: () => Promise<void>;
   setLessonProgressLocal: (lessonId: string, status: LessonProgressStatus) => void;
   setLessonBookmarkLocal: (lessonId: string, bookmarked: boolean) => void;
   setLessonQuizLocal: (lessonId: string, attempt: UserQuizAttemptRecord) => void;
+  setGuestQuizPassedLocal: (lessonId: string, passed: boolean) => void;
   markLessonVisitedOnce: (lessonId: string, locale: Locale) => void;
 }
 
@@ -44,10 +46,12 @@ const LearnerSessionContext = createContext<LearnerSessionContextValue>({
   progressByLessonId: {},
   bookmarkedByLessonId: {},
   quizByLessonId: {},
+  guestQuizPassedByLessonId: {},
   refreshSession: async () => {},
   setLessonProgressLocal: () => {},
   setLessonBookmarkLocal: () => {},
   setLessonQuizLocal: () => {},
+  setGuestQuizPassedLocal: () => {},
   markLessonVisitedOnce: () => {},
 });
 
@@ -79,6 +83,9 @@ export function LearnerSessionProvider({ children }: { children: ReactNode }) {
   const [quizByLessonId, setQuizByLessonId] = useState<
     Record<string, UserQuizAttemptRecord>
   >({});
+  const [guestQuizPassedByLessonId, setGuestQuizPassedByLessonId] = useState<
+    Record<string, boolean>
+  >({});
 
   const visitedKeysRef = useRef<Set<string>>(new Set());
   const inFlightVisitKeysRef = useRef<Set<string>>(new Set());
@@ -99,6 +106,7 @@ export function LearnerSessionProvider({ children }: { children: ReactNode }) {
     setProgressByLessonId(data.progressByLessonId ?? {});
     setBookmarkedByLessonId(buildBookmarkMap(data.bookmarkedLessonIds));
     setQuizByLessonId(data.quizByLessonId ?? {});
+    setGuestQuizPassedByLessonId({});
     setSnapshotReady(true);
   }, []);
 
@@ -179,6 +187,15 @@ export function LearnerSessionProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const setGuestQuizPassedLocal = useCallback(
+    (lessonId: string, passed: boolean) => {
+      setGuestQuizPassedByLessonId((prev) =>
+        prev[lessonId] === passed ? prev : { ...prev, [lessonId]: passed },
+      );
+    },
+    [],
+  );
+
   const markLessonVisitedOnce = useCallback(
     (lessonId: string, locale: Locale) => {
       if (!user || !snapshotReady) return;
@@ -244,10 +261,12 @@ export function LearnerSessionProvider({ children }: { children: ReactNode }) {
         progressByLessonId,
         bookmarkedByLessonId,
         quizByLessonId,
+        guestQuizPassedByLessonId,
         refreshSession,
         setLessonProgressLocal,
         setLessonBookmarkLocal,
         setLessonQuizLocal,
+        setGuestQuizPassedLocal,
         markLessonVisitedOnce,
       }}
     >

@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 
 import { AdminShell } from "@/components/admin/AdminShell";
 import { M3Button, M3Card } from "@/components/m3";
+import { PageTransition } from "@/components/transitions/PageTransition";
+import { SmoothScroll } from "@/components/transitions/SmoothScroll";
 import { getSessionUser } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale } from "@/lib/i18n/locales";
@@ -54,8 +56,10 @@ export default async function ProtectedAdminLayout({
   }
 
   return (
-    <AdminShell locale={locale} dictionary={dictionary} user={user}>
-      {children}
-    </AdminShell>
+    <SmoothScroll>
+      <AdminShell locale={locale} dictionary={dictionary} user={user}>
+        <PageTransition>{children}</PageTransition>
+      </AdminShell>
+    </SmoothScroll>
   );
 }

@@ -5,6 +5,8 @@ import { Suspense, type ReactNode } from "react";
 
 import { LocaleSwitcher } from "@/components/learning/LocaleSwitcher";
 import { M3AppShell, M3Button, type M3NavItem } from "@/components/m3";
+import { getAdminNavActiveState } from "@/components/m3/navigation";
+import { NavigationProgressBar } from "@/components/transitions/NavigationProgressBar";
 import type { AuthUser } from "@/lib/auth/types";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locales";
@@ -30,6 +32,7 @@ export function AdminShell({
   const pathsHref = localePath(locale, "/admin/paths");
   const auditHref = localePath(locale, "/admin/audit");
   const publicHref = localePath(locale, "/");
+  const activeNav = getAdminNavActiveState(pathname, locale);
 
   const navItems: M3NavItem[] = [
     {
@@ -37,7 +40,7 @@ export function AdminShell({
       label: dictionary.admin.navQueue,
       icon: "fact_check",
       href: queueHref,
-      active: pathname === queueHref || pathname.startsWith(`${queueHref}/lessons/`),
+      active: activeNav.queue,
     },
     ...(hasPermission(user.role, "content:write_draft")
       ? [
@@ -46,7 +49,7 @@ export function AdminShell({
             label: dictionary.admin.navNewLesson,
             icon: "note_add",
             href: newLessonHref,
-            active: pathname === newLessonHref,
+            active: activeNav.newLesson,
           },
         ]
       : []),
@@ -55,7 +58,7 @@ export function AdminShell({
       label: dictionary.admin.navPaths,
       icon: "route",
       href: pathsHref,
-      active: pathname.startsWith(pathsHref),
+      active: activeNav.paths,
     },
     ...(hasPermission(user.role, "audit:read")
       ? [
@@ -64,7 +67,7 @@ export function AdminShell({
             label: dictionary.admin.navAudit,
             icon: "history",
             href: auditHref,
-            active: pathname.startsWith(auditHref),
+            active: activeNav.audit,
           },
         ]
       : []),
@@ -107,19 +110,22 @@ export function AdminShell({
   );
 
   return (
-    <M3AppShell
-      navItems={navItems}
-      locale={locale}
-      brandHref={queueHref}
-      brandTitle={`${dictionary.brand.name} CMS`}
-      skipToMainLabel={dictionary.nav.skipToMain}
-      openMenuLabel={dictionary.nav.openMenu}
-      closeMenuLabel={dictionary.nav.closeMenu}
-      navigationAriaLabel={dictionary.nav.ariaLabel}
-      themeLabels={dictionary.theme}
-      headerActions={headerActions}
-    >
-      {children}
-    </M3AppShell>
+    <>
+      <NavigationProgressBar ariaLabel={dictionary.loading.routeProgressLabel} />
+      <M3AppShell
+        navItems={navItems}
+        locale={locale}
+        brandHref={queueHref}
+        brandTitle={`${dictionary.brand.name} CMS`}
+        skipToMainLabel={dictionary.nav.skipToMain}
+        openMenuLabel={dictionary.nav.openMenu}
+        closeMenuLabel={dictionary.nav.closeMenu}
+        navigationAriaLabel={dictionary.nav.ariaLabel}
+        themeLabels={dictionary.theme}
+        headerActions={headerActions}
+      >
+        {children}
+      </M3AppShell>
+    </>
   );
 }

@@ -135,16 +135,16 @@ function buildProgressTimeline(input: {
   }
 
   eventDays.sort();
-  const defaultStart = shiftUtcDays(todayKey, -6);
-  const maxHistoryStart = shiftUtcDays(todayKey, -29);
+  const defaultHistoryStart = shiftUtcDays(todayKey, -29);
+  const maxHistoryStart = shiftUtcDays(todayKey, -179);
   const earliestEvent = eventDays[0];
   const windowStart = !earliestEvent
-    ? defaultStart
+    ? defaultHistoryStart
     : earliestEvent < maxHistoryStart
       ? maxHistoryStart
-      : earliestEvent < defaultStart
+      : earliestEvent < defaultHistoryStart
         ? earliestEvent
-        : defaultStart;
+        : defaultHistoryStart;
 
   const cursorStart =
     earliestEvent && earliestEvent < windowStart ? earliestEvent : windowStart;

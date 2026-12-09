@@ -43,6 +43,7 @@ export interface M3IconButtonProps {
   disabled?: boolean;
   href?: string;
   className?: string;
+  dataTestId?: string;
   children?: ReactNode;
   onClick?: MouseEventHandler<HTMLElement>;
 }
@@ -60,6 +61,7 @@ export function M3IconButton({
   disabled = false,
   href,
   className,
+  dataTestId,
   children,
   onClick,
 }: M3IconButtonProps) {
@@ -78,6 +80,7 @@ export function M3IconButton({
             href={href}
             aria-label={ariaLabel}
             title={title ?? ariaLabel}
+            data-testid={dataTestId}
             className={fallbackClass}
             onClick={onClick}
           >
@@ -91,6 +94,7 @@ export function M3IconButton({
           href={href}
           aria-label={ariaLabel}
           title={title ?? ariaLabel}
+          data-testid={dataTestId}
           className={fallbackClass}
           onClick={onClick}
         >
@@ -107,6 +111,7 @@ export function M3IconButton({
         aria-expanded={ariaExpanded}
         aria-pressed={toggle ? selected : undefined}
         title={title ?? ariaLabel}
+        data-testid={dataTestId}
         onClick={onClick}
         className={fallbackClass}
       >
@@ -129,6 +134,7 @@ export function M3IconButton({
       disabled={disabled}
       href={href}
       className={className}
+      dataTestId={dataTestId}
       onClick={onClick}
     >
       {children}
@@ -149,6 +155,7 @@ function DefinedM3IconButton({
   disabled,
   href,
   className,
+  dataTestId,
   children,
   onClick,
 }: Omit<M3IconButtonProps, "variant"> & {
@@ -166,6 +173,7 @@ function DefinedM3IconButton({
       aria-label={selected && ariaLabelSelected ? ariaLabelSelected : ariaLabel}
       aria-expanded={ariaExpanded}
       title={title ?? ariaLabel}
+      data-testid={dataTestId}
       className={className}
       onMouseEnter={() => {
         if (internalHref) router.prefetch(href);

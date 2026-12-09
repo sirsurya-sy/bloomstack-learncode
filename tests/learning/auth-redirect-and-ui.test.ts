@@ -15,6 +15,10 @@ vi.mock("next/navigation", () => ({
 
 import { DashboardClient } from "@/components/learning/DashboardClient";
 import { LearnerAuthClient } from "@/components/learning/LearnerAuthClient";
+import {
+  computeNiceYAxis,
+  LearningProgressChart,
+} from "@/components/learning/LearningProgressChart";
 import { LessonProgressControls } from "@/components/learning/LessonProgressControls";
 import { LessonReadingProgressBar } from "@/components/learning/LessonReadingProgressBar";
 import {
@@ -22,6 +26,7 @@ import {
   M3LinearProgress,
   M3LoadingIndicator,
 } from "@/components/m3";
+import { getAdminNavActiveState } from "@/components/m3/navigation";
 import { AppLaunchIntro } from "@/components/transitions/AppLaunchIntro";
 import { PageLoadingState } from "@/components/ui/PageLoadingState";
 import { sanitizeNextPath } from "@/lib/auth/redirect";
@@ -30,6 +35,7 @@ import { SeedContentRepository } from "@/db/repositories/seed-content-repository
 import { SeedLearnerRepository } from "@/db/repositories/learner-repository";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { buildDashboardSummary } from "@/lib/learning/dashboard-service";
+import { computeLessonReadingPercent } from "@/lib/learning/reading-progress";
 
 describe("sanitizeNextPath", () => {
   it("keeps safe internal destinations and blocks external/protocol-relative redirects", () => {
@@ -258,5 +264,134 @@ describe("Learner auth and dashboard UI SSR smoke tests", () => {
       }),
     );
     expect(readingHtml).toContain("lesson-reading-progress");
+
+    const adminSkeletonHtml = renderToStaticMarkup(
+      createElement(PageLoadingState, { kind: "admin" }),
+    );
+    expect(adminSkeletonHtml).toContain("page-loading-admin");
+    expect(adminSkeletonHtml).toContain("Loading admin workspace...");
+  });
+
+  it("resolves exact Admin CMS navigation marks without dual-highlighting New Lesson", () => {
+    expect(getAdminNavActiveState("/en/admin", "en")).toEqual({
+      queue: true,
+      newLesson: false,
+      paths: false,
+      audit: false,
+    });
+    expect(getAdminNavActiveState("/en/admin/lessons/new", "en")).toEqual({
+      queue: false,
+      newLesson: true,
+      paths: false,
+      audit: false,
+    });
+    expect(
+      getAdminNavActiveState("/en/admin/lessons/lesson-html-landmarks", "en"),
+    ).toEqual({
+      queue: true,
+      newLesson: false,
+      paths: false,
+      audit: false,
+    });
+    expect(getAdminNavActiveState("/id/admin/paths", "id")).toEqual({
+      queue: false,
+      newLesson: false,
+      paths: true,
+      audit: false,
+    });
+    expect(getAdminNavActiveState("/id/admin/audit/", "id")).toEqual({
+      queue: false,
+      newLesson: false,
+      paths: false,
+      audit: true,
+    });
+  });
+
+  it("enforces reading + quiz gating for 100% progress and spacious scrollable chart axes", () => {
+    expect(
+      computeLessonReadingPercent({
+        maxReadRatio: 0.5,
+        hasQuiz: true,
+        quizPassed: false,
+        isCompleted: false,
+      }),
+    ).toBe(40);
+    expect(
+      computeLessonReadingPercent({
+        maxReadRatio: 1,
+        hasQuiz: true,
+        quizPassed: false,
+        isCompleted: true,
+      }),
+    ).toBe(80);
+    expect(
+      computeLessonReadingPercent({
+        maxReadRatio: 0.5,
+        hasQuiz: true,
+        quizPassed: true,
+        isCompleted: false,
+      }),
+    ).toBe(60);
+    expect(
+      computeLessonReadingPercent({
+        maxReadRatio: 1,
+        hasQuiz: true,
+        quizPassed: true,
+        isCompleted: false,
+      }),
+    ).toBe(100);
+    expect(
+      computeLessonReadingPercent({
+        maxReadRatio: 1,
+        hasQuiz: false,
+        quizPassed: false,
+        isCompleted: false,
+      }),
+    ).toBe(100);
+
+    const axisSmall = computeNiceYAxis(0);
+    expect(axisSmall.yMax).toBeGreaterThanOrEqual(4);
+    const axisSeven = computeNiceYAxis(7);
+    expect(axisSeven.yMax).toBeGreaterThanOrEqual(10);
+
+    const enDict = getDictionary("en");
+    const chartHtml = renderToStaticMarkup(
+      createElement(LearningProgressChart, {
+        locale: "en",
+        labels: enDict.dashboard,
+        timeline: [
+          {
+            dateKey: "2026-12-03",
+            completedCumulative: 0,
+            engagedCumulative: 0,
+            completedOnDay: 0,
+            quizzesPassedCumulative: 0,
+            engagedOnDay: 0,
+            quizzesPassedOnDay: 0,
+          },
+          {
+            dateKey: "2026-12-04",
+            completedCumulative: 3,
+            engagedCumulative: 7,
+            completedOnDay: 3,
+            quizzesPassedCumulative: 3,
+            engagedOnDay: 7,
+            quizzesPassedOnDay: 3,
+          },
+          {
+            dateKey: "2026-12-05",
+            completedCumulative: 3,
+            engagedCumulative: 7,
+            completedOnDay: 0,
+            quizzesPassedCumulative: 3,
+            engagedOnDay: 0,
+            quizzesPassedOnDay: 0,
+          },
+        ],
+      }),
+    );
+    expect(chartHtml).toContain("dashboard-chart-scroll");
+    expect(chartHtml).toContain("dashboard-chart-scroll-left");
+    expect(chartHtml).toContain("dashboard-chart-scroll-right");
   });
 });

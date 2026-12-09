@@ -10,7 +10,8 @@ export type PageLoadingKind =
   | "lesson"
   | "paths"
   | "search"
-  | "playground";
+  | "playground"
+  | "admin";
 
 const DEFAULT_TITLES: Record<"en" | "id", Record<PageLoadingKind, string>> = {
   en: {
@@ -20,6 +21,7 @@ const DEFAULT_TITLES: Record<"en" | "id", Record<PageLoadingKind, string>> = {
     paths: "Loading learning paths...",
     search: "Loading search...",
     playground: "Preparing code playground...",
+    admin: "Loading admin workspace...",
   },
   id: {
     dashboard: "Memuat progres belajar...",
@@ -28,6 +30,7 @@ const DEFAULT_TITLES: Record<"en" | "id", Record<PageLoadingKind, string>> = {
     paths: "Memuat alur belajar...",
     search: "Memuat pencarian...",
     playground: "Menyiapkan playground kode...",
+    admin: "Memuat ruang admin...",
   },
 };
 
@@ -204,6 +207,45 @@ export function PageLoadingState({
           <div className="flex flex-col gap-4">
             <SkeletonBlock className="h-[260px] w-full rounded-[24px]" />
             <SkeletonBlock className="h-[144px] w-full rounded-[24px]" />
+          </div>
+        </div>
+      ) : null}
+
+      {kind === "admin" ? (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-2">
+              <SkeletonBlock className="h-7 w-64" />
+              <SkeletonBlock className="h-4 w-96 max-w-full" />
+            </div>
+            <SkeletonBlock className="h-10 w-36 rounded-full" />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <SkeletonBlock className="h-8 w-20 rounded-full" />
+            <SkeletonBlock className="h-8 w-24 rounded-full" />
+            <SkeletonBlock className="h-8 w-28 rounded-full" />
+            <SkeletonBlock className="h-8 w-24 rounded-full" />
+          </div>
+          <div className="space-y-3">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div
+                key={idx}
+                className="flex flex-col justify-between gap-3 rounded-[20px] border border-[var(--md-sys-color-outline-variant)] bg-[var(--md-sys-color-surface-container-low)] p-5 sm:flex-row sm:items-center"
+              >
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="flex gap-2">
+                    <SkeletonBlock className="h-5 w-16 rounded-full" />
+                    <SkeletonBlock className="h-5 w-24 rounded-full" />
+                  </div>
+                  <SkeletonBlock className="h-5 w-2/3" />
+                  <SkeletonBlock className="h-4 w-1/2" />
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <SkeletonBlock className="h-10 w-28 rounded-full" />
+                  <SkeletonBlock className="h-10 w-24 rounded-full" />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       ) : null}

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { AdminLessonEditorClient } from "@/components/admin/AdminLessonEditorClient";
 import { getContentRepository } from "@/db/repositories";
-import { requireServerPermission } from "@/lib/auth/session";
+import { requireAdminPageAccess } from "@/lib/auth/session";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { isSupportedLocale, type Locale } from "@/lib/i18n/locales";
 import type {
@@ -23,7 +23,8 @@ export default async function AdminEditLessonPage({
     notFound();
   }
 
-  const user = await requireServerPermission("content:read_drafts");
+  const user = await requireAdminPageAccess(locale, "content:read_drafts");
+  if (!user) return null;
   const dictionary = getDictionary(locale);
   const repo = getContentRepository();
   const workspace = await repo.listAdminWorkspaceData(user.role);

@@ -110,6 +110,8 @@ export interface Dictionary {
     signInToTrackTitle: string;
     signInToTrackBody: string;
     signInToTrackCta: string;
+    quizRequiredToComplete?: string;
+    goToQuizCta?: string;
   };
   paths: {
     title: string;
@@ -246,6 +248,9 @@ export interface Dictionary {
     quizMasteryLabel: string;
     chartTooltipDeltaLabel: string;
     chartTooltipHint: string;
+    chartScrollLeftLabel?: string;
+    chartScrollRightLabel?: string;
+    chartCumulativeTotalLabel?: string;
   };
   loading: {
     launchStatus: string;

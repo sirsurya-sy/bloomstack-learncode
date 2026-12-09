@@ -222,6 +222,7 @@ export default async function LessonReaderPage({
           <LessonReadingProgressBar
             targetId="lesson-article"
             lessonId={lesson.id}
+            hasQuiz={Boolean(quiz)}
             title={translation.title}
             label={dictionary.loading.readingProgressLabel}
           />
@@ -255,6 +256,7 @@ export default async function LessonReaderPage({
           <LessonProgressControls
             lessonId={lesson.id}
             locale={locale}
+            hasQuiz={Boolean(quiz)}
             loginHref={`${localePath(locale, "/login")}?next=${encodeURIComponent(localePath(locale, `/learn/${tech}/${lesson.slug}`))}`}
             dashboardHref={localePath(locale, "/dashboard")}
             labels={dictionary.lesson}

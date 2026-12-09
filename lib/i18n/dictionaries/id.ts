@@ -122,6 +122,9 @@ export const idDictionary: Dictionary = {
     signInToTrackBody:
       "Masuk untuk mencatat materi selesai, menyimpan panduan, dan melihat perjalanan belajarmu.",
     signInToTrackCta: "Masuk untuk melacak",
+    quizRequiredToComplete:
+      "Baca seluruh materi dan jawab semua soal kuis di bawah dengan benar untuk mencapai 100%.",
+    goToQuizCta: "Kerjakan kuis",
   },
   paths: {
     title: "Jalur Belajar",
@@ -272,15 +275,19 @@ export const idDictionary: Dictionary = {
     quizScorePrefix: "Kuis",
     chartTitle: "Perkembangan belajar berkelanjutan",
     chartSubtitle:
-      "Jumlah kumulatif materi selesai, materi mulai dipelajari, dan kuis lulus terhadap waktu.",
+      "Aktivitas harian materi selesai, materi dipelajari, dan kuis lulus — geser kiri/kanan untuk melihat riwayat.",
     chartCompletedSeries: "Materi selesai",
     chartEngagedSeries: "Materi dipelajari",
     chartQuizzesSeries: "Kuis lulus",
     chartEmptyHint:
-      "Selesaikan atau kunjungi materi untuk membentuk kurva perkembangan belajarmu.",
+      "Selesaikan atau pelajari materi untuk membentuk grafik aktivitas belajar harianmu.",
     quizMasteryLabel: "Ketuntasan kuis",
     chartTooltipDeltaLabel: "di hari ini",
-    chartTooltipHint: "Arahkan kursor atau fokus ke titik grafik untuk melihat detail.",
+    chartTooltipHint:
+      "Arahkan kursor, fokus, atau geser kiri/kanan untuk melihat riwayat belajar harian.",
+    chartScrollLeftLabel: "Geser grafik ke riwayat sebelumnya",
+    chartScrollRightLabel: "Geser grafik ke hari terbaru",
+    chartCumulativeTotalLabel: "Total",
   },
   loading: {
     launchStatus: "Menyiapkan ruang belajar...",

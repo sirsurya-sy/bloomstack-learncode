@@ -27,9 +27,12 @@ function NavigationProgressBarInner({ ariaLabel }: { ariaLabel: string }) {
       }
 
       const target = event.target as HTMLElement | null;
-      const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
+      const anchor = target?.closest<HTMLElement>(
+        "a[href], md-filled-button[href], md-filled-tonal-button[href], md-outlined-button[href], md-text-button[href], md-elevated-button[href], md-icon-button[href], md-list-item[href]",
+      );
       if (!anchor) return;
-      if (anchor.target && anchor.target !== "_self") return;
+      const linkTarget = anchor.getAttribute("target");
+      if (linkTarget && linkTarget !== "_self") return;
       if (anchor.hasAttribute("download")) return;
 
       const rawHref = anchor.getAttribute("href");
@@ -38,7 +41,7 @@ function NavigationProgressBarInner({ ariaLabel }: { ariaLabel: string }) {
       }
 
       try {
-        const dest = new URL(anchor.href);
+        const dest = new URL(rawHref, window.location.origin);
         if (dest.origin !== window.location.origin) return;
         const currentFull = `${window.location.pathname}${window.location.search}`;
         const destFull = `${dest.pathname}${dest.search}`;
